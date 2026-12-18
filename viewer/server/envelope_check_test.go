@@ -129,13 +129,13 @@ func TestCheckOutcomeZones(t *testing.T) {
 	zone := map[string][2]int{}
 	for _, s := range ss {
 		for _, sh := range analyse(s, nil, cat).Shots {
-			if sh.RmaxM == nil || sh.RneM == nil || sh.RangeM == nil || sh.Reason == "target_down" ||
+			if sh.RmaxM == nil || sh.RneM == nil || sh.HorizontalRangeM == nil || sh.Reason == "target_down" ||
 				(sh.Outcome != "kill" && sh.Outcome != "miss" && sh.Outcome != "close") {
 				continue
 			}
-			R, rmax, rne := *sh.RangeM, *sh.RmaxM, *sh.RneM
+			R, rmax, rne := *sh.HorizontalRangeM, *sh.RmaxM, *sh.RneM
 			z := "beyond"
-			if R <= rne {
+			if rne > 0 && R <= rne {
 				z = "inside NEZ"
 			} else if R <= 0.85*rmax {
 				z = "NEZ-85% max"

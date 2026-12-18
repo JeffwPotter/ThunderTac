@@ -1240,7 +1240,7 @@ export class Viewer {
           this.dlzCache = { key, at: now, rmax, rne, missile: ph.name };
         }
         const dc = this.dlzCache!;
-        this.dlzInfo = { missile: dc.missile, rmax: dc.rmax, rne: dc.rne, range: Math.hypot(sel.px - tgt.px, sel.py - tgt.py, sel.pz - tgt.pz) };
+        this.dlzInfo = { missile: dc.missile, rmax: dc.rmax, rne: dc.rne, range: Math.hypot(sel.px - tgt.px, sel.pz - tgt.pz) };
         const col = new THREE.Color(sel.color), dim = col.clone().multiplyScalar(0.6);
         const ring = (r: number, c: THREE.Color, dashed: boolean) => {
           if (r <= 0) return; const N = 96;

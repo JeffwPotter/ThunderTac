@@ -90,7 +90,7 @@
       "id": "ground_gun_on_target",
       "name": "Gun points at the victim when a kill shot is fired",
       "status": "pass",
-      "value": "62 of 63 kill shots within 3°",
+      "value": "61 of 62 kill shots within 3°",
       "expected": "at least 80%"
     },
     {
@@ -115,9 +115,9 @@
     "ground": 132,
     "groundImpacts": 0,
     "missile": 32,
-    "shots": 5456,
-    "shotsCannon": 2670,
-    "shotsMG": 2590
+    "shots": 4902,
+    "shotsCannon": 2250,
+    "shotsMG": 2588
   },
   "replayVersion": 101404,
   "session": "0be95b080017e6c6"

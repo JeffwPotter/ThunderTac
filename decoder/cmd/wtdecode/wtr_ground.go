@@ -216,7 +216,10 @@ func wtrBuildShots(in wtrInput, units []wtrUnit, unitKey map[int]uint64, live ma
 		if all[i].s.FiredAtS != all[j].s.FiredAtS {
 			return all[i].s.FiredAtS < all[j].s.FiredAtS
 		}
-		return all[i].unit < all[j].unit
+		if all[i].unit != all[j].unit {
+			return all[i].unit < all[j].unit
+		}
+		return all[i].s.Weapon < all[j].s.Weapon
 	})
 
 	weaponOf := func(unit, idx int) *groundCatWeapon {
@@ -228,7 +231,7 @@ func wtrBuildShots(in wtrInput, units []wtrUnit, unitKey map[int]uint64, live ma
 	}
 
 	// Learn which ammunition slot holds which shell from kills: the kill names
-	// the shell, the killer's last shot before it names the slot.
+	// the shell, the best compatible firing record names the slot.
 	// Slots follow the player's own loadout order, so what is learned for one
 	// spawn holds for the same player's later spawns in the same vehicle.
 	type slotKey struct {
@@ -245,12 +248,11 @@ func wtrBuildShots(in wtrInput, units []wtrUnit, unitKey map[int]uint64, live ma
 	}
 	slotShell := map[slotKey]string{}
 	killShot := map[int]int{} // index in all -> kill event index
-	for ei, ev := range events {
-		if ev.Type != "kill" || ev.Killer == nil || ev.Weapon == "" {
-			continue
-		}
+	for _, ei := range groundKillReports(events) {
+		ev := events[ei]
 		k := *ev.Killer
 		best := -1
+		bestError := math.Inf(1)
 		for i := range all {
 			if all[i].unit != k {
 				continue
@@ -260,10 +262,30 @@ func wtrBuildShots(in wtrInput, units []wtrUnit, unitKey map[int]uint64, live ma
 				continue
 			}
 			w := weaponOf(k, int(all[i].s.Weapon))
-			if w == nil || !weaponHasShell(w, ev.Weapon) {
+			if w == nil {
 				continue
 			}
-			best = i
+			shell := findShell(w, ev.Weapon)
+			if shell == nil {
+				continue
+			}
+			// Use geometry for ballistic rounds. Guided missiles, missing
+			// tracks and unknown shell speeds retain the latest-shot fallback.
+			score := float64(ev.T-ft) + shotKillWindowMs
+			if ev.Victim != nil && (w.Class == "cannon" || w.Class == "mg") && shell.Speed > 0 {
+				from, okFrom := wtrInterpolate(live[k], ft)
+				to, okTo := wtrInterpolate(live[*ev.Victim], ev.T)
+				if okFrom && okTo {
+					err, possible := shellKillTiming(from, to, shell, ev.T-ft)
+					if !possible {
+						continue
+					}
+					score = err
+				}
+			}
+			if score < bestError {
+				best, bestError = i, score
+			}
 		}
 		if best < 0 {
 			continue
@@ -340,7 +362,8 @@ func wtrBuildShots(in wtrInput, units []wtrUnit, unitKey map[int]uint64, live ma
 				xs, ys, zs = append(xs, float32(p[0])), append(ys, float32(p[1])), append(zs, float32(p[2]))
 			}
 			shot.N, shot.End, shot.TEnd = len(pts), end, tEnd
-			if hit >= 0 && shot.Hit == nil {
+			// A simulated intersection cannot identify an untracked kill victim.
+			if hit >= 0 && !shot.Kill {
 				h := hit
 				shot.Hit = &h
 			}
@@ -358,7 +381,60 @@ func wtrBuildShots(in wtrInput, units []wtrUnit, unitKey map[int]uint64, live ma
 	return file, map[string]int{"shots": stats["shots"], "shotsCannon": stats["shots_cannon"], "shotsMG": stats["shots_mg"]}
 }
 
-func weaponHasShell(w *groundCatWeapon, name string) bool { return findShell(w, name) != nil }
+// A single firing can generate simultaneous reports with and without a
+// tracked victim (Sinai at 375751 ms). Do not let the latest-shot fallback
+// mark an extra round when the same report already has a timed candidate.
+// Keep distinct tracked victims and leave the original event stream intact.
+func groundKillReports(events []wtrEvent) []int {
+	type key struct {
+		t      uint32
+		killer int
+		weapon string
+	}
+	keys := func(e wtrEvent) key {
+		return key{e.T, *e.Killer, strings.ToLower(strings.TrimSpace(e.Weapon))}
+	}
+	tracked := make(map[key]bool)
+	var eligible []int
+	for i, e := range events {
+		if e.Type != "kill" || e.Killer == nil || e.Weapon == "" {
+			continue
+		}
+		eligible = append(eligible, i)
+		if e.Victim != nil {
+			tracked[keys(e)] = true
+		}
+	}
+	out := eligible[:0]
+	for _, i := range eligible {
+		e := events[i]
+		if e.Victim != nil || !tracked[keys(e)] {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// shellKillTiming estimates flight time for a direct shot with quadratic drag
+// at mean altitude. This ranks alternatives, it does not change the arc.
+func shellKillTiming(from, to [3]float64, shell *groundCatShell, elapsedMs uint32) (float64, bool) {
+	d := wtrNorm([3]float64{to[0] - from[0], to[1] - from[1] - shotGunHeightM, to[2] - from[2]})
+	t := float64(elapsedMs) / 1000
+	// Even in vacuum a shell cannot cover more than this. Allow for
+	// hitting the near side of a vehicle and for acceleration downhill.
+	if d > shell.Speed*t+4.905*t*t+shotAirRadiusM {
+		return 0, false
+	}
+	flight := d / shell.Speed
+	if shell.MassKg > 0 && shell.Cx > 0 {
+		k := 0.5 * shellAirDensity((from[1]+to[1])/2) * shell.Cx * shell.dragArea() / shell.MassKg
+		if k > 0 {
+			flight = math.Expm1(k*d) / (k * shell.Speed)
+		}
+	}
+	// Kill reports usually follow impact by about one 24 Hz update.
+	return math.Abs(t-flight-1.0/24) * 1000, true
+}
 
 func findShell(w *groundCatWeapon, name string) *groundCatShell {
 	n := strings.ToLower(strings.TrimSpace(name))

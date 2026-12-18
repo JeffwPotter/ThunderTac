@@ -2,8 +2,46 @@ package main
 
 import (
 	"math"
+	"reflect"
 	"testing"
 )
+
+func TestGroundKillReports(t *testing.T) {
+	k, other, v, v2 := 592, 593, 8, 9
+	unknown := wtrEvent{Type: "kill", T: 375751, Killer: &k, Weapon: "ap_i_t_ball_M20"}
+	known, second, later, different, gun := unknown, unknown, unknown, unknown, unknown
+	known.Victim, second.Victim = &v, &v2
+	later.T++
+	different.Killer = &other
+	gun.Weapon = "other"
+	events := []wtrEvent{unknown, known, unknown, second, later, different, gun, {Type: "launch"}}
+	if got := groundKillReports(events); !reflect.DeepEqual(got, []int{1, 3, 4, 5, 6}) {
+		t.Fatalf("unexpected report indices %v", got)
+	}
+}
+
+func TestShellKillTiming(t *testing.T) {
+	for _, c := range []struct {
+		distance, speed float64
+		early, credible uint32
+	}{
+		{417, 1770, 62, 270}, // Sinai, ZTZ96B
+		{416, 1585, 40, 283}, // Eastern Europe, Leopard
+		{588, 1120, 116, 532},
+		{220, 970, 5, 255},
+	} {
+		sh := &groundCatShell{Speed: c.speed}
+		from, to := [3]float64{}, [3]float64{c.distance, 2, 0}
+		if _, ok := shellKillTiming(from, to, sh, c.early); ok {
+			t.Errorf("accepted %v", c)
+		}
+		score, ok := shellKillTiming(from, to, sh, c.credible)
+		older, _ := shellKillTiming(from, to, sh, c.credible+200)
+		if !ok || score >= older {
+			t.Errorf("bad ranking: %v", c)
+		}
+	}
+}
 
 // A 120 mm dart (M829A3 figures) fired level drops about 1.5–2 m over 1 km;
 // a slow HE round drops far more. Checks gravity and drag act as expected.

@@ -58,7 +58,13 @@ export function multipathAt(m: Phys, agl: number | null | undefined): number {
   return e0 + (e1 - e0) * (agl - x0) / (x1 - x0);
 }
 
-// [max range (target keeps flying), no-escape range (target turns away)], metres
+// Convert the Pk form's direct distance to the horizontal plane of the rings.
+export function horizontalRange(direct: number, altitudeDifference: number): number | null {
+  const square = direct * direct - altitudeDifference * altitudeDifference;
+  return square < 0 ? null : Math.sqrt(square);
+}
+
+// Horizontal [max range (target keeps flying), no-escape range (target turns away)], metres
 export function envelope(m: Phys, shooterAlt: number, shooterSpeed: number, targetAlt: number, targetSpeed: number, aspectDeg: number): [number, number] {
   if (!m || m.thrust <= 0 || m.caliber <= 0 || m.mass <= 0) return [0, 0];
   const a = aspectDeg * Math.PI / 180;

@@ -347,7 +347,8 @@ func runACMIMain() (retErr error) {
 	destroyedAircraft := applyAircraftDestructions(tracks, aircraftDeaths)
 	tracks = appendMissileTracks(tracks, decodedMissileTracks(missileMetadata, missilePositions, groundMetadata))
 	bombs := decodedBombTracks(missileMetadata, missilePositions)
-	applyMissileModelNamesWithAliases(tracks, missileNames, missileModelTable.killAliases())
+	killAliases := missileModelTable.killAliases()
+	applyMissileModelNamesWithAliases(tracks, missileNames, killAliases)
 	applyMissileModelsForReplay(tracks, missileModelTable, replaySHA)
 	applyMissileModelAssociations(tracks, missileModelTable)
 	applyMissileFamilyNames(tracks, missileModelTable)
@@ -436,7 +437,8 @@ func runACMIMain() (retErr error) {
 		checks, counts, err := writeWTR(*wtrPath, wtrInput{
 			header: replay.Header, directory: input.directory, results: replay.Results,
 			tracks: tracks, slot: slot, names: names, kills: kills.Kills, timeline: messageEvents,
-			cm: cmExport, radarLocks: radarExport, radarModes: radarModesExport, ecs: ecs,
+			killAliases: killAliases,
+			cm:          cmExport, radarLocks: radarExport, radarModes: radarModesExport, ecs: ecs,
 			airfields:   airportMarkers,
 			groundPoses: paths.GroundPoses, groundShots: paths.GroundShots,
 		})

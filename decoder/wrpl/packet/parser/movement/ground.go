@@ -383,7 +383,7 @@ func alignReader(r *danet.BitReader) { r.BitOffset = (r.BitOffset + 7) &^ 7 }
 // vehicle's commonWeapons list in its tankmodels .blk. Each entry holds the
 // replay-clock time (s) the weapon last fired, the time it is ready again, and
 // the remaining rounds per ammunition type. A shot is recorded when the fired
-// time changes; the ammunition type is the one whose count dropped.
+// time changes and the comparable ammunition counters confirm consumption.
 func (p *PositionRetainerParser) readGroundWeapons(r *danet.BitReader, count int, key uint64, now uint32) error {
 	if count < 0 || count > 255 {
 		return fmt.Errorf("invalid turret count %d", count)
@@ -432,12 +432,17 @@ func (p *PositionRetainerParser) observeWeapon(key uint64, idx uint8, firedAt, r
 		return
 	}
 	slot := -1
-	if seen && len(last.ammo) == len(ammo) {
+	if seen && len(ammo) > 0 && len(last.ammo) == len(ammo) {
 		for j := range ammo {
 			if ammo[j] < last.ammo[j] {
 				slot = j
 				break
 			}
+		}
+		// During a reload both timestamps may slide forward every packet.
+		// This is a state update, even when it lasts longer than one reload.
+		if slot < 0 {
+			return
 		}
 	}
 	left := -1

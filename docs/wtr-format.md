@@ -93,6 +93,11 @@ Array sorted by `t`. `type` is one of:
   `missile?` (the killer's missile unit that reached the victim) and `missDistanceM?` (closest recorded approach);
   from decoder 0.5.0 also `victimAltM?`, `killerAltM?` and `rangeM?` (killer aircraft to victim at that moment).
   A kill with no `victim` refers to an object that has no track (for example a destroyed missile or a scenery object).
+  The missile link is inferred. Among the killer's missiles launched by the kill time
+  and passing within 150 m of the victim within ±4 s, the decoder prefers a match
+  to the recorded weapon, accounting for aliases. For equally identified missiles,
+  closest approaches within 250 ms take priority, ordered by timing, track end
+  timing and distance. Wider time gaps retain the proximity fallback for delayed kills.
 - `launch`: `unit` (the missile or bomb), `parent?`.
 - `countermeasure`: `unit`, `parent?`.
 - `message`: `text`, `units[]` — chat, joins, damage reports, radar designation notes.

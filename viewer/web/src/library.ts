@@ -4,7 +4,7 @@ import { loadTerrain, Terrain } from './data';
 import { Settings, fmtAlt, fmtDist } from './scene';
 import { chart, PAL } from './charts';
 import { loadLibrary, usableShots, estimatePk, family, scopeNames, PkScope, LibShot } from './pk';
-import { loadWeapons, physFor, envelope, multipathAt } from './envelope';
+import { loadWeapons, physFor, envelope, multipathAt, horizontalRange } from './envelope';
 
 function h(tag: string, cls = '', text = ''): HTMLElement { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 const pct = (v: number | null | undefined) => v == null || !isFinite(v) ? '—' : Math.round(v * 100) + '%';
@@ -128,7 +128,8 @@ export class Library {
       kills: s.kills || 0, deaths: s.deaths || 0, shots: s.shots || 0,
       killRate: s.shots ? (s.missileKills || 0) / s.shots : NaN,
       poorShare: s.shots ? (s.shotsPoor || 0) / s.shots : NaN,
-      shotRangeKm: s.avgShotRangeM ? s.avgShotRangeM / 1000 : NaN,
+      shotRangeKm: s.avgShotRangeM != null ? s.avgShotRangeM / 1000 : NaN,
+      shotsWithRange: s.shotsWithRange || 0, totalShotRangeM: s.totalShotRangeM || 0,
       rangeRatio: s.avgRangeRatio ?? NaN,
       reaction: s.avgReactionS ?? NaN, notch: s.avgNotchShare ?? NaN, survived: s.missilesSurvivedShare ?? NaN,
       alone: s.aloneShare ?? NaN, alt: s.meanAltM ?? NaN, firstShot: s.engagements ? s.firstShotShare : NaN,
@@ -151,7 +152,9 @@ export class Library {
     tile('Kills / deaths', sum('kills') + ' / ' + sum('deaths'), 'K/D ' + (sum('deaths') ? (sum('kills') / sum('deaths')).toFixed(2) : '∞') + (tk ? ' · ' + tk + ' team kills' : ''));
     tile('Missiles fired', String(sum('shots')), (sum('shots') ? Math.round(mk / sum('shots') * 100) : 0) + '% killed');
     tile('Poor shots', pct(sum('shots') ? poor / sum('shots') : NaN), 'graded poor at launch');
-    tile('Average shot range', isFinite(avg(ms.map(m => m.shotRangeKm))) ? fmtDist(avg(ms.map(m => m.shotRangeKm)) * 1000, units) : '—', pct(avg(ms.map(m => m.rangeRatio))) + ' of max range');
+    const ranged = sum('shotsWithRange');
+    tile('Average direct range', ranged ? fmtDist(sum('totalShotRangeM') / ranged, units) : '—',
+      ranged + ' of ' + sum('shots') + ' launches with range · ' + pct(avg(ms.map(m => m.rangeRatio))) + ' of horizontal max');
     tile('Reaction to launches', isFinite(avg(ms.map(m => m.reaction))) ? avg(ms.map(m => m.reaction)).toFixed(1) + ' s' : '—');
     tile('Notch held', pct(avg(ms.map(m => m.notch))));
     tile('Missiles survived', pct(avg(ms.map(m => m.survived))));
@@ -218,7 +221,7 @@ export class Library {
     sc.value = this.host.settings.pkScope || 'all';
     sc.onchange = () => { this.host.settings.pkScope = sc.value as PkScope; this.host.saveSettings?.(); update(); };
     const sw = h('label', 'pkf'); sw.append(h('span', '', 'Shots from'), sc); form.appendChild(sw);
-    fld('Range', 'range', 500, 1000, 90000, v => fmtDist(v, units));
+    fld('Direct range', 'range', 500, 1000, 90000, v => fmtDist(v, units));
     fld('Target aspect (0 = flying at you)', 'aspect', 5, 0, 180, v => v + '°');
     fld('Your altitude', 'shooterAlt', 250, 0, 14000, v => fmtAlt(v, units));
     fld('Target altitude', 'targetAlt', 250, 0, 14000, v => fmtAlt(v, units));
@@ -230,6 +233,11 @@ export class Library {
     const table = h('div', ''); b.appendChild(table);
     const update = () => {
       out.innerHTML = '';
+      const horizontal = horizontalRange(st.range, st.shooterAlt - st.targetAlt);
+      if (horizontal == null) {
+        out.appendChild(h('div', 'pkEnv warn', 'Direct range must be at least the difference in altitude.'));
+        return;
+      }
       const pool = shots;
       const phq = physFor(undefined, st.model);
       const q = { model: st.model, guidance: pool.find(s => s.model === st.model)?.guidance || '', range: st.range, aspect: st.aspect, shooterAlt: st.shooterAlt, targetAlt: st.targetAlt, shooterMach: st.shooterMach, targetMach: st.targetMach, targetAgl: st.targetAgl, multipath: phq ? multipathAt(phq, st.targetAgl) : undefined };
@@ -246,8 +254,8 @@ export class Library {
         const [snd] = [Math.sqrt(1.4 * 287.05 * (288.15 - 0.0065 * Math.min(st.shooterAlt, 11000)))];
         const [sndT] = [Math.sqrt(1.4 * 287.05 * (288.15 - 0.0065 * Math.min(st.targetAlt, 11000)))];
         const [rmax, rne] = envelope(ph, st.shooterAlt, st.shooterMach * snd, st.targetAlt, st.targetMach * sndT, st.aspect);
-        const zone = st.range <= rne ? 'inside no-escape range' : st.range <= rmax ? 'inside max range, but the target can outrun it' : 'beyond max range';
-        out.appendChild(h('div', 'pkEnv', 'Fly-out estimate: max range ' + fmtDist(rmax, units) + ', no-escape range ' + fmtDist(rne, units) + ' — ' + zone + '.'));
+        const zone = rne > 0 && horizontal <= rne ? 'inside no-escape range' : horizontal <= rmax ? 'inside max range, but the target can outrun it' : 'beyond max range';
+        out.appendChild(h('div', 'pkEnv', rmax > 0 ? 'Horizontal range ' + fmtDist(horizontal, units) + ' · estimated max ' + fmtDist(rmax, units) + ' · no-escape ' + fmtDist(rne, units) + ' — ' + zone + '.' : 'No range estimate available.'));
         if (ph.multipath && ph.multipath.length === 4 && st.targetAgl < ph.multipath[2] && ph.guidance !== 'IR')
           out.appendChild(h('div', 'pkEnv warn', 'Target below ' + Math.round(ph.multipath[2]) + ' m above ground: this radar missile suffers multipath.'));
       }
@@ -385,7 +393,7 @@ export class Library {
     const lines: [string, string, (v: number) => string, boolean][] = [
       ['Kills', 'kills', v => v.toFixed(2), true], ['Deaths', 'deaths', v => v.toFixed(2), false], ['Missiles fired', 'shots', v => v.toFixed(1), true],
       ['Share of missiles that killed', 'killRate', v => pct(v), true], ['Share of poor shots', 'poorShare', v => pct(v), false],
-      ['Average shot range', 'shotRangeKm', v => fmtDist(v * 1000, units), true], ['Shot range as share of max range', 'rangeRatio', v => pct(v), false],
+      ['Average direct range', 'shotRangeKm', v => fmtDist(v * 1000, units), true], ['Horizontal range as share of max range', 'rangeRatio', v => pct(v), false],
       ['Reaction time to launches', 'reaction', v => v.toFixed(1) + ' s', false], ['Notch held', 'notch', v => pct(v), true], ['Missiles survived', 'survived', v => pct(v), true],
       ['First shot in engagements', 'firstShot', v => pct(v), true], ['Flying alone', 'alone', v => pct(v), false], ['Average altitude', 'alt', v => fmtAlt(v, units), true],
     ];

@@ -10,11 +10,27 @@ three Ground RB matches (Sinai, Eastern Europe, Soviet suburbs, replay version
 | Position | vehicle body record | sits on the 2 m terrain (median 0.005 m) |
 | Hull heading | first 16-bit angle: `raw × 360/65536 + 90°` | matches direction of travel on 99% of moving samples |
 | Hull pitch, roll | second and third 16-bit angles (roll sign flipped) | follow the terrain slope under the tank (correlation 0.85 / 0.87) |
-| Gun bearing and elevation | 4-float block after the body: bearing = `90° − q0`, elevation = `q1` | at 146 of 147 kill shots the gun points within 3° of the victim |
+| Gun bearing and elevation | 4-float block after the body: bearing = `90° − q0`, elevation = `q1` | at 145 of 146 checked kill shots the gun points within 3° of the tracked victim |
 | Every firing, per weapon | per-weapon block: time fired, time ready again, rounds left per ammo type | main-gun reloads 5.3–7.5 s, machine guns ~0.05 s; weapon index = entry in the vehicle's `commonWeapons` list |
 
 Not recorded: shell flight, where a shell hit, penetration. Kills name the
 killer, the victim and the shell (`120mm_m829a3`).
+
+A changed firing timestamp is counted only when a round was consumed if
+consecutive ammunition counters are available and comparable. Both timestamps
+can advance during reload without a shot. With missing or changed counter
+layouts the timestamp remains a fallback and the ammunition slot is unknown.
+
+When multiple shots could explain a gun kill, the decoder compares elapsed
+time with estimated direct flight time (quadratic drag at mean altitude plus
+one 24 Hz update of reporting delay). A shot that could not reach the victim
+even without drag is excluded, allowing 10 m for target size. This is an
+estimate, especially for delayed kills. Without positions or shell speed,
+and for missile launchers, the latest compatible shot remains the fallback.
+When the same shooter and weapon have both tracked and unidentified victims
+at the same millisecond, only the tracked reports assign shots. Both reports
+remain in the event list. An arc crossing a vehicle cannot establish the
+identity of an unidentified kill victim.
 
 ## Kills and deaths
 Kill reports carry the victim's and killer's ground ID. The decoder used to look

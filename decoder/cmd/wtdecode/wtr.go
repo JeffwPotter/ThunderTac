@@ -30,7 +30,7 @@ import (
 
 const (
 	wtrSchemaVersion  = 1
-	wtrDecoderVersion = "0.9.0"
+	wtrDecoderVersion = "0.10.3"
 	wtrSnapshotOrigin = "wrpl-acmi dev @ 9ed43b9f108b062b408b1d4d0c2a62d46b00bfe4 (2026-11-02), AGPL-3.0"
 )
 
@@ -141,19 +141,20 @@ type wtrCheck struct {
 }
 
 type wtrInput struct {
-	header     wrpl.WRPLHeader
-	directory  *wrpl.ReplayDirectoryInfo
-	results    []byte
-	tracks     []*track
-	slot       *packetslot.PacketSlotParser
-	names      map[string]string
-	kills      []packetkill.KillEntry
-	timeline   []timelineEvent
-	cm         countermeasureExport
-	radarLocks *radarLockExport
-	radarModes *radarModeExport
-	ecs        *packetecs2.PacketECSParser
-	airfields  []airfieldMarker
+	header      wrpl.WRPLHeader
+	directory   *wrpl.ReplayDirectoryInfo
+	results     []byte
+	tracks      []*track
+	slot        *packetslot.PacketSlotParser
+	names       map[string]string
+	kills       []packetkill.KillEntry
+	killAliases map[string]missileWeaponAlias
+	timeline    []timelineEvent
+	cm          countermeasureExport
+	radarLocks  *radarLockExport
+	radarModes  *radarModeExport
+	ecs         *packetecs2.PacketECSParser
+	airfields   []airfieldMarker
 	// ground battles: attitude per sample and weapon firings, by ground key
 	groundPoses map[uint64][]packetmovement.GroundPose
 	groundShots map[uint64][]packetmovement.GroundShot
@@ -642,26 +643,7 @@ func writeWTR(path string, in wtrInput) ([]wtrCheck, map[string]int, error) {
 		}
 		// link the kill to the killer's missile that reached the victim
 		if killerUnit != nil && victimUnit != nil {
-			best, bestID := math.Inf(1), -1
-			for _, mid := range missilesByParent[killerUnit.ID] {
-				for _, s := range live[mid] {
-					if absDiffU32(s.t, kill.CurrentTime) > 4000 {
-						continue
-					}
-					vp, ok := wtrInterpolate(full[victimUnit.ID], s.t)
-					if !ok {
-						continue
-					}
-					d := math.Sqrt((s.x-vp[0])*(s.x-vp[0]) + (s.y-vp[1])*(s.y-vp[1]) + (s.z-vp[2])*(s.z-vp[2]))
-					if d < best {
-						best, bestID = d, mid
-					}
-				}
-			}
-			if bestID >= 0 && best < 150 {
-				d := int(math.Round(best))
-				ev.Missile, ev.MissDist = &bestID, &d
-			}
+			wtrLinkMissileKill(&ev, missilesByParent[killerUnit.ID], units, live, full[victimUnit.ID], in.killAliases, cat)
 		}
 		events = append(events, ev)
 	}

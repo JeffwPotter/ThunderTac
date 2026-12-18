@@ -456,8 +456,8 @@ function renderMeasure() {
     document.createTextNode('   range ' + fmtDist(r1, settings.units) + ' · bearing ' + String(Math.round(brg)).padStart(3, '0') + '° · ' + (dAlt >= 0 ? '+' : '−') + fmtAlt(Math.abs(dAlt), settings.units) + ' · closing ' + fmtSpeed(closure, settings.units)));
   const dz = viewer.dlzInfo;
   if (dz && dz.rmax > 0) {
-    const where = dz.range <= dz.rne ? 'inside no-escape range' : dz.range <= dz.rmax ? 'inside max range only' : 'out of range';
-    box.appendChild(el('div', 'dlz', dz.missile + ': max ' + fmtDist(dz.rmax, settings.units) + ' · no-escape ' + fmtDist(dz.rne, settings.units) + ' — ' + where + ' (estimate)'));
+    const where = dz.rne > 0 && dz.range <= dz.rne ? 'inside no-escape range' : dz.range <= dz.rmax ? 'inside max range only' : 'out of range';
+    box.appendChild(el('div', 'dlz', dz.missile + ' · horizontal max ' + fmtDist(dz.rmax, settings.units) + ' · no-escape ' + fmtDist(dz.rne, settings.units) + ' — ' + where + ' (estimate)'));
   }
   const x = el('button', '', '×') as HTMLButtonElement; x.onclick = () => { viewer.measure = -1; viewer.restyle(); }; box.appendChild(x);
 }
