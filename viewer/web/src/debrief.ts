@@ -117,7 +117,8 @@ export class Debrief {
     tile('Engagements', String(s.engagements || 0), (s.engagementsWon || 0) + ' won · ' + (s.engagementsLost || 0) + ' lost · first shot ' + pct(s.firstShotShare));
     tile('Average altitude', s.meanAltM != null ? fmtAlt(s.meanAltM, units) : '—');
     tile('Flying alone', pct(s.aloneShare), 'no teammate within 20 km');
-    if (s.avgShotRangeM) tile('Average shot range', fmtDist(s.avgShotRangeM, units), s.avgRangeRatio != null ? Math.round(s.avgRangeRatio * 100) + '% of estimated max range' : '');
+    if (s.shots) tile('Average direct range', s.avgShotRangeM != null ? fmtDist(s.avgShotRangeM, units) : '—',
+      s.shotsWithRange + ' of ' + s.shots + ' launches with range' + (s.avgRangeRatio != null ? ' · ' + Math.round(s.avgRangeRatio * 100) + '% of horizontal max' : ''));
     b.appendChild(tiles);
     b.appendChild(h('h3', '', 'Biggest mistakes'));
     const ms = p.mistakes || [];
@@ -141,7 +142,7 @@ export class Debrief {
   private shots(b: HTMLElement, p: any) {
     const list = (p.shots || []).map((i: number) => this.ana.shots[i]);
     if (!list.length) { b.appendChild(h('div', 'muted', this.ana.hasShots ? 'No missiles fired.' : 'No shot records in this file.')); return; }
-    b.appendChild(h('p', 'fine', 'Range bar: green = inside the estimated no-escape range, amber = the target can still outrun it, red = beyond the estimated max range. Pk from history = share of similar shots in your library that killed.'));
+    b.appendChild(h('p', 'fine', 'The bar shows horizontal range. Green is inside the estimated no-escape range, amber means the target can still outrun it, and red is beyond maximum range. Hover for direct range. Historical Pk is the share of similar shots that killed.'));
     const tbl = h('div', 'tbl shots');
     const head = h('div', 'tr th');
     for (const c of ['Time', 'Missile', 'Target', 'Range vs envelope', 'Aspect', 'Alt you / target', 'Target above ground', 'Pk (history)', 'Grade', 'Result']) head.appendChild(h('div', '', c));
@@ -179,12 +180,13 @@ export class Debrief {
     if (s.rangeM == null) { c.textContent = '—'; return c; }
     const units = this.host.settings.units;
     if (!s.rmaxM) { c.textContent = fmtDist(s.rangeM, units) + ' (no envelope)'; return c; }
-    const top = Math.max(s.rangeM, s.rmaxM) * 1.1;
+    const top = Math.max(s.horizontalRangeM, s.rmaxM) * 1.1;
     const bar = h('div', 'rbar');
     const seg = (a: number, z: number, cls: string) => { const d = h('div', 'rs ' + cls); d.style.left = (a / top * 100) + '%'; d.style.width = (Math.max(0, z - a) / top * 100) + '%'; bar.appendChild(d); };
     seg(0, s.rneM || 0, 'ok'); seg(s.rneM || 0, s.rmaxM, 'mid'); seg(s.rmaxM, top, 'bad');
-    const dot = h('div', 'rdot'); dot.style.left = (s.rangeM / top * 100) + '%'; bar.appendChild(dot);
-    c.append(bar, h('span', 'rtxt', fmtDist(s.rangeM, units) + ' · max ' + fmtDist(s.rmaxM, units) + ' · NEZ ' + fmtDist(s.rneM || 0, units)));
+    const dot = h('div', 'rdot'); dot.style.left = (s.horizontalRangeM / top * 100) + '%'; bar.appendChild(dot);
+    c.append(bar, h('span', 'rtxt', fmtDist(s.horizontalRangeM, units) + ' · max ' + fmtDist(s.rmaxM, units) + ' · NEZ ' + fmtDist(s.rneM || 0, units)));
+    c.title = 'Direct range ' + fmtDist(s.rangeM, units);
     return c;
   }
   private pkFor(s: any, scope: PkScope = 'all') {

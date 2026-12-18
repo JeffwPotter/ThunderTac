@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-const analysisVersion = "a5" // a5: SARH dropped lock, guessed targets (v0.9.0)
+const analysisVersion = "a7" // Horizontal envelope comparisons and measured-range averages.
 
 const (
 	nearKm          = 40.0 // "enemy nearby"
@@ -65,6 +65,7 @@ type shotA struct {
 	T                            float64
 	Model, Guidance              string
 	RangeM, AspectDeg, ClosureMs opt
+	HorizontalRangeM             opt
 	OffBoresightDeg              opt
 	ShooterAltM, TargetAltM      opt
 	TargetAglM, TargetAglMinM    opt
@@ -500,8 +501,11 @@ func (c *ctx) shot(l wLaunch) shotA {
 	ps, pt := S.pos(t0), T.pos(t0)
 	vs, vt := S.vel(t0), T.vel(t0)
 	los := pt.sub(ps)
-	R := los.norm()
-	sh.RangeM = ofi(R)
+	// Direct range is what the pilot sees. The fly-out model already
+	// accounts for the altitude difference when solving for horizontal reach.
+	sh.RangeM = ofi(los.norm())
+	R := los.hnorm()
+	sh.HorizontalRangeM = ofi(R)
 	sh.ShooterAltM, sh.TargetAltM = ofi(ps[1]), ofi(pt[1])
 	sh.ShooterMach, sh.TargetMach = of(machAt(vs.norm(), ps[1])), of(machAt(vt.norm(), pt[1]))
 	asp := angleDeg(vt, los.mul(-1))
@@ -1342,6 +1346,7 @@ func (c *ctx) summarise(a *analysis, pa *playerA) {
 	sm["shots"] = float64(len(pa.Shots))
 	sm["missilesAtMe"] = float64(len(pa.Incoming))
 	var good, fair, poor, missileKills, rangeRatioSum, rrN, rangeSum float64
+	rangeN := 0
 	for _, si := range pa.Shots {
 		sh := a.Shots[si]
 		switch sh.Grade {
@@ -1361,14 +1366,17 @@ func (c *ctx) summarise(a *analysis, pa *playerA) {
 		}
 		if sh.RangeM != nil {
 			rangeSum += *sh.RangeM
+			rangeN++
 		}
 	}
 	sm["shotsGood"], sm["shotsFair"], sm["shotsPoor"], sm["missileKills"] = good, fair, poor, missileKills
 	if rrN > 0 {
 		sm["avgRangeRatio"] = math.Round(rangeRatioSum/rrN*100) / 100
 	}
-	if len(pa.Shots) > 0 {
-		sm["avgShotRangeM"] = math.Round(rangeSum / float64(len(pa.Shots)))
+	sm["shotsWithRange"] = float64(rangeN)
+	sm["totalShotRangeM"] = rangeSum
+	if rangeN > 0 {
+		sm["avgShotRangeM"] = math.Round(rangeSum / float64(rangeN))
 	}
 	var notchSum, notchN, survived float64
 	reacts := []float64{}

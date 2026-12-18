@@ -37,6 +37,16 @@ this (and the outcome check below) on any folder of matches:
 
 - **Max range**: the target keeps flying as it is at launch.
 - **No-escape range (NEZ)**: the target turns away at launch and runs at its speed.
+
+Both limits are horizontal distances. The model accounts for the altitude
+difference during flight. The grade, range ratio, range bar and live rings
+compare horizontal separation to these limits. The Pk calculator takes
+direct range and converts it for the envelope comparison only.
+
+Average launch distance uses direct (three-dimensional) range. Only launches
+with a range contribute to the average. The debrief shows how many qualified
+and shows a dash when no launch has a range. The Library pools those launches
+across the selected matches, so each measured launch has equal weight.
 - A hit needs the missile to reach the target before its guidance time runs
   out and while it is faster than 280 m/s and 1.1 × the target.
 - Lofting missiles: drag is taken at a higher altitude for long shots (rough).
