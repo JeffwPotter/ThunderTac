@@ -26,7 +26,7 @@ export interface Settings {
   shade: boolean; grid: boolean;
   view: '3d' | '2d';
   scanZone: boolean; airfields: boolean; areas: boolean;
-  trailStyle: 'line' | 'ribbon'; lineWidth: number; vector: boolean; dlz: boolean;
+  trailStyle: 'line' | 'ribbon'; lineWidth: number; vector: boolean; dlz: boolean; notchAssist: boolean;
   // ground battles
   shells: boolean;            // cannon shell arcs (calibre above 14.7 mm)
   mgRounds: boolean;          // machine-gun rounds (14.7 mm and smaller)
@@ -160,6 +160,8 @@ export class Viewer {
   session: Session | null = null;
   settings: Settings;
   vis: Vis[] = [];
+  notchRingTarget = -1;
+  updateNotch?: (s:Session, t:number) => void;
   byKind: { [k: string]: Vis[] } = {};
   meSlot = -1; myTeam = 0;
   selected = -1; measure = -1; follow = -1;
@@ -1068,6 +1070,7 @@ export class Viewer {
     this.updateDlz(t, sel);
 
     this.updateMapOverlays(W, H);
+    this.updateNotch?.(ses,t);
     this.updateLabels();
     this.renderer.render(this.scene, cam);
   }
@@ -1293,7 +1296,9 @@ export class Viewer {
     for (const v of want) {
       if (refreshText || !v.labelText) v.labelText = this.labelFor(v);
       const lines = v.labelText.split('\n'); let chars = 0; for (const l of lines) chars = Math.max(chars, l.length);
-      const x0 = v.sx + 12, y0 = v.sy - 8, x1 = x0 + chars * 6.6 + 4, y1 = y0 + lines.length * 14;
+      const ring = v.u.id === this.notchRingTarget;
+      const x0 = v.sx + (ring ? (this.mode === '3d' ? 116 : 82) : 12), y0 = v.sy - (ring ? 112 : 8);
+      const x1 = x0 + chars * 6.6 + 4, y1 = y0 + lines.length * 14;
       let clash = false;
       if (rank(v) > 1 || v.u.kind === 'missile') for (let i = 0; i < boxes.length; i += 4) if (x0 < boxes[i + 2] && x1 > boxes[i] && y0 < boxes[i + 3] && y1 > boxes[i + 1]) { clash = true; break; }
       if (clash) { if (v.label && v.label.style.display !== 'none') v.label.style.display = 'none'; continue; }

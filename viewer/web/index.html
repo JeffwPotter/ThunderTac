@@ -47,6 +47,11 @@
 <main id="view">
   <div id="canvasHost"></div>
   <div id="labels"></div>
+  <canvas id="notchRing" width="480" height="480" hidden></canvas>
+  <section id="notchPanel" hidden title="White diamond = radar direction. Arrow = travel direction. Purple = estimated notch headings. Grey = reference only. Green indicates geometry only, never a guaranteed escape.">
+    <header>NOTCH <select id="notchPick" aria-label="Incoming radar missile"></select><button id="notchNext">Next launch</button></header>
+    <div id="notchStatus"></div><div id="notchDetail"></div>
+  </section>
   <div id="measure" hidden></div>
   <div id="tip" hidden></div>
   <div id="scale" hidden><div id="scaleBar"></div><span id="scaleTxt"></span></div>
@@ -93,6 +98,7 @@
     <label class="chk"><input type="checkbox" data-set="dead"> Destroyed aircraft and vehicles (marker and path)</label>
     <label class="chk"><input type="checkbox" data-set="sticks"> Altitude lines to ground</label>
     <label class="chk"><input type="checkbox" data-set="vector"> Speed vector (10 s ahead)</label>
+    <label class="chk"><input type="checkbox" data-set="notchAssist"> Notch assist for the selected aircraft</label>
     <label class="chk"><input type="checkbox" data-set="dlz"> Launch-zone rings for the selected aircraft</label>
     <h4>Map</h4>
     <label class="chk"><input type="checkbox" data-set="airfields"> Airfields</label>

@@ -28,7 +28,7 @@ import (
 	"strings"
 )
 
-const version = "0.10.3"
+const version = "0.11.0-preview"
 
 //go:embed webdist
 var webFS embed.FS

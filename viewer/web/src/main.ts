@@ -2,6 +2,7 @@ import { loadSession, Session, Unit, Player, GameEvent, Shot, sampleAt, radarAt,
 import { Viewer, Settings, COLORS, fmtAlt, fmtSpeed, fmtDist } from './scene';
 import { Debrief } from './debrief';
 import { Library } from './library';
+import { NotchOverlay } from './notchOverlay';
 import { loadWeapons } from './envelope';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -11,7 +12,7 @@ const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 const DEFAULTS: Settings = {
   me: 'spurzz', wingmen: '', pkScope: 'all', liveRecord: false, activeMark: true, units: 'metric', labels: 'all', lblName: true, lblType: true, lblAlt: true, lblSpeed: false, missileLabels: true,
   acTrail: 30, msTrail: -1, missiles: true, cms: true, bombs: true, ground: true, ai: true, dead: false, sticks: true,
-  radar: 'focus', desig: 'focus', seeker: true, msKeep: 'focus', view: '3d', scanZone: true, airfields: true, areas: false, trailStyle: 'ribbon', lineWidth: 2, vector: false, dlz: true, shade: true, grid: true,
+  radar: 'focus', desig: 'focus', seeker: true, msKeep: 'focus', view: '3d', scanZone: true, airfields: true, areas: false, trailStyle: 'ribbon', lineWidth: 2, vector: false, dlz: true, notchAssist: false, shade: true, grid: true,
   shells: true, mgRounds: true, shellKeep: 3, gunLines: 'focus', objects: true, trees: true,
 };
 const settings: Settings = Object.assign({}, DEFAULTS);
@@ -19,6 +20,8 @@ try { Object.assign(settings, JSON.parse(localStorage.getItem('wtrv.settings') |
 const save = () => { try { localStorage.setItem('wtrv.settings', JSON.stringify(settings)); } catch (e) { /* ignore */ } };
 
 const viewer = new Viewer($('canvasHost'), $('labels'), settings);
+const notch = new NotchOverlay(seek);
+viewer.updateNotch = (session,time) => notch.update(session,viewer,time,settings.notchAssist);
 let ses: Session | null = null;
 let t = 0, playing = false, speed = 1, lastFrame = performance.now();
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64];

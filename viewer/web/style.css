@@ -161,3 +161,9 @@ button.on { background: #3a4660; border-color: #5a6b8a; }
 .fbButtons { display: flex; gap: 8px; justify-content: flex-end; }
 #me, #wingmen { width: 92px; }
 #top .brand, #btnFetch, #btn2d { white-space: nowrap; }
+#notchRing { position:absolute; top:0; left:0; width:240px; height:240px; pointer-events:none; }
+#notchPanel { position:absolute; bottom:38px; left:12px; max-width:calc(100% - 24px); background:#101622ed; padding:10px 12px; border:1px solid #70638a; border-radius:8px; font-size:12px; line-height:1.55; font-variant-numeric:tabular-nums; }
+#notchPanel header { display:flex; align-items:center; gap:8px; color:#d4b6ff; font-weight:600; }
+#notchPanel select, #notchPanel button { font-size:11px; padding:2px 4px; }
+#notchStatus { font-size:14px; font-weight:600; margin-top:3px; }
+#notchDetail { white-space:pre-line; color:var(--ink2); }
