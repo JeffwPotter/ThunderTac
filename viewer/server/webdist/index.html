@@ -138,19 +138,34 @@
   </div>
   <div class="tab" id="tab-selected" hidden><div id="selBody" class="muted">Click an aircraft, vehicle or missile.</div></div>
   <div class="tab" id="tab-events" hidden>
-    <label class="row">Show <select id="evKind"><option value="kills">Kills & losses</option><option value="shots">Missile shots</option></select></label>
+    <label class="row">Show <select id="evKind">
+      <option value="all">All events</option>
+      <option value="kills">Kills &amp; losses</option>
+      <option value="shots">Missile launches</option>
+      <option value="active">Radar activation</option>
+      <option value="ground">Ground fire</option>
+    </select></label>
     <label class="chk"><input type="checkbox" id="evMine"> Only mine (by me or at me)</label>
+    <div class="fine" id="eventCount"></div>
     <div id="events"></div>
   </div>
 </aside>
 <section id="debrief" class="page" hidden></section>
 <section id="library" class="page" hidden></section>
 <footer id="bar">
-  <button id="play" title="Play / pause (Space)">▶</button>
+  <button aria-label="Play or pause" id="play" title="Play / pause (Space)">▶</button>
   <select id="speed" title="Playback speed"></select>
   <div id="clock">0:00</div>
-  <div id="scrubWrap"><canvas id="strip"></canvas></div>
+  <div id="scrubWrap" role="group" aria-label="Replay timeline">
+    <canvas id="strip" aria-label="Drag to scrub or click an event marker"></canvas>
+    <div id="eventTip" hidden></div>
+  </div>
   <div id="dur">0:00</div>
+  <div id="eventNav">
+    <button id="prevEvent" title="Previous event" aria-label="Previous event">‹</button>
+    <button id="eventFilter" title="Filter events">Events</button>
+    <button id="nextEvent" title="Next event" aria-label="Next event">›</button>
+  </div>
 </footer>
 <script src="app.js"></script>
 </body>

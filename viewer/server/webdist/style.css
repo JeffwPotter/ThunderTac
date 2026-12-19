@@ -276,3 +276,20 @@ dialog .done { margin-top:16px; padding:6px 20px; float:right; }
 .pl[hidden],.team[hidden] { display:none; }
 #spawn { width:100%; margin-bottom:10px; }
 #saveWarning { color:#ffd184; }
+
+/* Event navigation */
+#scrubWrap { position:relative; height:50px; }
+#strip { height:50px; touch-action:none; }
+#eventTip { position:absolute; bottom:100%; pointer-events:none; z-index:8; background:#09152af7; border:1px solid; padding:10px 12px; border-radius:8px; white-space:pre-line; overflow-wrap:anywhere; width:max-content; max-width:min(100%,340px); line-height:1.6; box-shadow:0 4px 14px #0006; }
+#eventNav { display:flex; align-items:stretch; }
+#eventNav button { border-radius:0; }
+#eventNav button:first-child { border-radius:6px 0 0 6px; }
+#eventNav button:last-child { border-radius:0 6px 6px 0; }
+#nextEvent,#prevEvent { font-size:20px; padding:1px 10px; }
+#eventFilter { max-width:18vw; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#events .ev { width:100%; text-align:left; border:0; padding:10px 6px; border-radius:0; border-bottom:1px solid var(--line); background:none; }
+#events .ev:hover,#events .ev.current { background:var(--panel2); }
+.ev span span,.ev strong { display:block; overflow-wrap:anywhere; }
+.ev strong { font-size:12px; font-weight:600; }
+.ev .wp { margin-top:3px; font-size:12px; }
+.ev .tm { font-variant-numeric:tabular-nums; }

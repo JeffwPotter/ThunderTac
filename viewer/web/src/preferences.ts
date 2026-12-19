@@ -9,7 +9,7 @@ const clean: Layers = {
   radar:'off', desig:'off', seeker:false, dlz:false, notchAssist:false, cms:false,
   activeMark:false, gunLines:'off', mgRounds:false, shells:false, airfields:false,
 };
-const common = {
+const common: Record<string,Layers> = {
   Tactical:{}, Clean:clean,
   Cinematic:{...clean, labels:'off', missiles:false, bombs:false},
 };
@@ -52,7 +52,7 @@ export function preferences(settings: Settings, defaults: Settings) {
       }
       for (const id of ['air','ground'] as const) {
         const stored = data[id];
-        if (stored && (stored.preset === 'Custom' || Object.hasOwnProperty.call(presets[id],stored.preset))) {
+        if (stored && (stored.preset === 'Custom' || Object.prototype.hasOwnProperty.call(presets[id],stored.preset))) {
           profiles[id] = {preset:stored.preset,custom:copyLayers(stored.custom || {})};
         }
       }

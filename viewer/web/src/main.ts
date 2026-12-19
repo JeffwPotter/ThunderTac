@@ -1,3 +1,4 @@
+import { engagements, type Engagement } from './engagements';
 import { preferences } from './preferences';
 import { bindPanels, layoutLayers } from './layers';
 import { bindFetch } from './discovery';
@@ -84,12 +85,18 @@ async function boot() {
 function prettyLevel(l: string): string { return (l || '').replace(/^(air|avg)_/, '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
 function loading(msg: string | null) { $('loading').style.display = msg === null ? 'none' : 'flex'; if (msg !== null) $('loadingText').textContent = msg; }
 
+let latestOpen = 0;
 async function open(id: string) {
+  const request = ++latestOpen;
   playing = false; setPlayIcon();
   loading('Loading…');
   try {
-    ses = await loadSession(id, loading);
-  } catch (e: any) { loading('Could not open this match.\n' + (e && e.message || e)); return; }
+    const loaded = await loadSession(id, msg => { if (request === latestOpen) loading(msg); });
+    if (request !== latestOpen) return;
+    ses = loaded;
+  } catch (e: any) {
+    if (request !== latestOpen) return;
+    loading('Could not open this match.\n' + (e && e.message || e)); return; }
   ($('playerSearch') as HTMLInputElement).value = '';
   prefs.enter(ses.ground);
   layoutLayers(ses.ground); showTab('display');
@@ -118,7 +125,6 @@ async function open(id: string) {
   if (me) me.highlight = true;
   viewer.restyle();
   t = ses.t0;
-  const m = ses.manifest.match;
   $('matchInfo').textContent = prettyLevel(ses.levelName) + ' · ' + fmtClock(ses.t1 - ses.t0) + ' · ' + ses.players.length + ' players' + (ses.terrain ? '' : ' · no terrain file for this map');
   $('dur').textContent = fmtClock(ses.t1 - ses.t0);
   buildPlayers(); buildEvents(); drawStrip(); renderSelected(true);
@@ -487,52 +493,102 @@ function renderMeasure() {
 }
 
 // ---------- events ----------
-function buildShots(host: HTMLElement, onlyMine: boolean) {
-  const me = viewer.meSlot; let n = 0;
-  for (const l of ses!.launches) {
-    const mU = ses!.units[l.missile]; if (!mU) continue;
-    const mine = me >= 0 && l.shooterPlayer === me, atMe = me >= 0 && l.targetPlayer === me;
-    if (onlyMine && !mine && !atMe) continue;
-    const row = el('div', 'ev' + (mine ? ' mine' : atMe ? ' lost' : ''));
-    row.appendChild(el('div', 'tm', fmtClock(l.t - ses!.t0)));
-    const mid = el('div');
-    const sh = l.shooter !== undefined && ses!.units[l.shooter] ? unitTitle(ses!.units[l.shooter]) : '?';
-    const tg = l.target !== undefined && ses!.units[l.target] ? unitTitle(ses!.units[l.target]) : '?';
-    mid.appendChild(el('div', '', sh + ' → ' + tg));
-    mid.appendChild(el('div', 'wp', l.model + (l.rangeM !== undefined ? ' · ' + fmtDist(l.rangeM, settings.units) : '') + ' · ' + outcomeText(l)));
-    row.appendChild(mid);
-    row.onclick = () => { seek(l.t - 2000); select(l.missile, false); };
-    host.appendChild(row); n++;
-  }
-  if (!n) host.appendChild(el('div', 'muted', ses!.launches.length ? 'No missile shots to show.' : 'This match was converted before shot records existed. Convert it again to see them.'));
-}
+let catalog:Engagement[] = [], visible:Engagement[] = [];
+let currentEvent = -1;
+const filter = $('evKind') as HTMLSelectElement;
+const personal = $('evMine') as HTMLInputElement;
 function buildEvents() {
-  const host = $('events'); host.innerHTML = ''; if (!ses) return;
-  const onlyMine = ($('evMine') as HTMLInputElement).checked; const me = viewer.meSlot;
-  if (($('evKind') as HTMLSelectElement).value === 'shots') { buildShots(host, onlyMine); return; }
-  let n = 0;
-  for (const e of ses.kills) {
-    const vU = e.victim !== undefined ? ses.units[e.victim] : null; const kU = e.killer !== undefined ? ses.units[e.killer] : null;
-    if (!vU || (vU.kind !== 'aircraft' && !(ses.ground && vU.kind === 'ground' && vU.player >= 0))) continue;
-    const kSlot = e.killerPlayer !== undefined ? e.killerPlayer : (kU ? kU.owner : -1);
-    const mine = me >= 0 && kSlot === me, lost = me >= 0 && vU.owner === me;
-    if (onlyMine && !mine && !lost) continue;
-    const row = el('div', 'ev' + (mine ? ' mine' : lost ? ' lost' : ''));
-    row.appendChild(el('div', 'tm', fmtClock(e.t - ses.t0)));
-    const mid = el('div');
-    const kName = kSlot >= 0 && ses.playerBySlot.get(kSlot) ? ses.playerBySlot.get(kSlot)!.name : (kU ? unitTitle(kU) : '');
-    const line = el('div'); line.textContent = (kName ? kName + ' → ' : 'Lost: ') + unitTitle(vU);
-    if (e.teamKill) line.appendChild(el('span', 'tk', '  team kill'));
-    mid.appendChild(line);
-    const w = weaponName(e);
-    let rng = '';
-    if (kU && vU.kind === 'ground') { sampleAt(kU, e.t, tmp); sampleAt(vU, e.t, tmp2); rng = ' · ' + Math.round(Math.hypot(tmp.x - tmp2.x, tmp.z - tmp2.z)) + ' m'; }
-    mid.appendChild(el('div', 'wp', (kU ? kU.name + ' · ' : '') + (w || 'crash / unknown') + ' → ' + vU.name + rng));
-    row.appendChild(mid);
-    row.onclick = () => { seek(e.t - 8000); select(e.missile !== undefined ? e.missile : vU.id, false); };
-    host.appendChild(row); n++;
+  if (!ses) return;
+  catalog = engagements(ses, viewer.meSlot, settings.units, unitTitle, weaponName);
+  filter.querySelector<HTMLOptionElement>('[value=ground]')!.hidden = !ses.ground;
+  if (!ses.ground && filter.value === 'ground') filter.value = 'all';
+  if (viewer.meSlot < 0) personal.checked = false;
+  personal.disabled = viewer.meSlot < 0;
+  filterEvents();
+}
+function filterEvents() {
+  if (!ses) return;
+  currentEvent = -1;
+  $('eventTip').hidden = true;
+  visible = catalog.filter(e => (!personal.checked || e.personal) && (filter.value === 'all' || e.kind === filter.value));
+  $('eventFilter').textContent = (personal.checked ? 'Mine · ' : '') +
+    (filter.value === 'all' ? 'Events' : filter.selectedOptions[0].text) + ' · ' + visible.length;
+  const empty = filter.value === 'active' && !catalog.some(e => e.kind === 'active')
+    ? 'No radar seeker activations recorded in this replay.' : 'No matching events.';
+  $('eventCount').textContent = (viewer.meSlot < 0 ? 'Set your player name in Settings for personal events. ' : '') +
+    (visible.length ? 'Click to replay the lead-up. Filters also apply to the timeline.' : empty);
+  for (const id of ['prevEvent','nextEvent']) ($(id) as HTMLButtonElement).disabled = !visible.length;
+  const host = $('events');
+  host.replaceChildren();
+  visible.forEach((e,i) => {
+    const row = el('button','ev');
+    const time = el('span','tm',fmtClock(e.t - ses!.t0));
+    const info = el('span');
+    const label = el('strong','',e.label);
+    label.style.color = e.color;
+    info.append(label, el('span','',e.title), el('span','wp',e.detail));
+    row.append(time,info);
+    row.onclick = () => jump(i);
+    host.append(row);
+  });
+  $('tab-events').scrollTop = 0;
+  drawStrip();
+}
+function jump(i:number) {
+  const event = visible[i];
+  if (!event || !ses) return;
+  showPage('');
+  $('eventTip').hidden = true;
+  seek(event.t-event.lead);
+  const browsing = !$('tab-events').hidden && !$('right').hidden;
+  select(event.unit,false);
+  if (viewer.follow >= 0) { viewer.setFollow(event.unit); syncFollowBtn(); }
+  if (browsing) showTab('events');
+  currentEvent = i;
+  const host = $('events');
+  host.querySelector('.current')?.classList.remove('current');
+  const row = host.children[i];
+  row.classList.add('current');
+  if (browsing) row.scrollIntoView({block:'nearest'});
+}
+function stepEvent(delta:number) {
+  if (!visible.length) return;
+  let i:number;
+  if (currentEvent >= 0 && t <= visible[currentEvent].t+500) i = currentEvent + delta;
+  else if (delta > 0) i = visible.findIndex(e=>e.t>t);
+  else {
+    i = visible.length-1;
+    while (i>=0 && visible[i].t>=t) i--;
   }
-  if (!n) host.appendChild(el('div', 'muted', ses.ground ? 'No kills to show.' : 'No shoot-downs to show.'));
+  if (i < 0) i = delta > 0 ? 0 : visible.length-1;
+  jump(i % visible.length);
+}
+function position(tt:number,w:number) {
+  return 6 + (tt - ses!.t0) / Math.max(1,ses!.t1-ses!.t0) * (w-12);
+}
+function lane(e:Engagement) {
+  return e.kind === 'kills' ? 7 : e.kind === 'active' ? 43 : 33;
+}
+function markerAt(event:PointerEvent) {
+  const r = $('strip').getBoundingClientRect();
+  const x = event.clientX-r.left, y = event.clientY-r.top;
+  let best = -1, dist = 6;
+  visible.forEach((e,i) => {
+    if (Math.abs(y-lane(e)) > 5) return;
+    const d = Math.abs(position(e.t,r.width)-x);
+    if (d < dist || (best>=0 && d===dist && e.personal)) { best=i; dist=d; }
+  });
+  return best;
+}
+function preview(event:PointerEvent) {
+  const tip = $('eventTip'), i = markerAt(event);
+  tip.hidden = i<0;
+  if (i<0) return;
+  const e = visible[i];
+  tip.textContent = fmtClock(e.t-ses!.t0)+' · '+e.label+'\n'+e.title+'\n'+e.detail;
+  tip.style.borderColor = e.color;
+  const w = $('strip').clientWidth;
+  tip.style.left = Math.max(0,Math.min(w-tip.offsetWidth,position(e.t,w)-tip.offsetWidth/2))+'px';
 }
 
 // ---------- timeline ----------
@@ -541,22 +597,32 @@ function drawStrip() {
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   const x = cv.getContext('2d')!; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
-  const X = (tt: number) => 6 + (tt - ses!.t0) / Math.max(1, ses!.t1 - ses!.t0) * (w - 12);
-  const mid = 24;
+  const X = (tt:number) => position(tt,w);
+  const mid = 20;
   x.fillStyle = '#2f3948'; x.fillRect(6, mid - 2, w - 12, 4);
   if (viewer.selected >= 0) { const u = ses.units[viewer.selected]; x.fillStyle = '#5a6b8a'; x.fillRect(X(u.tStart), mid - 2, Math.max(2, X(u.tEnd) - X(u.tStart)), 4); }
   x.fillStyle = '#27deec'; x.fillRect(6, mid - 2, X(t) - 6, 4);
-  const me = viewer.meSlot;
-  for (const e of ses.kills) {
-    const vU = e.victim !== undefined ? ses.units[e.victim] : null; if (!vU || vU.kind !== 'aircraft') continue;
-    const mine = me >= 0 && e.killerPlayer === me, lost = me >= 0 && vU.owner === me;
-    x.fillStyle = mine ? '#ffe14d' : lost ? '#ff6a3d' : '#7b8696';
-    const hh = mine || lost ? 14 : 7; x.fillRect(Math.round(X(e.t)) - 1, mid - 5 - hh, 2, hh);
+  // Draw personal markers last, keeping the centre lane free for scrubbing.
+  for (const personal of [false,true]) {
+    x.globalAlpha = personal ? 1 : .6;
+    for (const e of visible) {
+      if (e.personal !== personal) continue;
+      x.fillStyle = e.color;
+      const px = Math.round(X(e.t)), y = lane(e);
+      if (e.kind === 'kills') x.fillRect(px-1,y-4,personal ? 4 : 2,10);
+      else if (e.kind === 'ground') x.fillRect(px-2,y-2,5,5);
+      else { x.beginPath(); x.arc(px,y,personal ? 4 : 2.5,0,7); x.fill(); }
+    }
   }
-  if (me >= 0) { x.fillStyle = '#e6eaf0'; for (const e of ses.events) if (e.type === 'launch' && ses.units[e.unit] && ses.units[e.unit].kind === 'missile' && ses.units[e.unit].owner === me) { x.beginPath(); x.arc(X(e.t), mid + 8, 2, 0, 7); x.fill(); } }
+  x.globalAlpha = 1;
   x.fillStyle = '#fff'; x.beginPath(); x.arc(X(t), mid, 6, 0, 7); x.fill();
 }
-function seek(tt: number) { if (!ses) return; t = Math.min(ses.t1, Math.max(ses.t0, tt)); uiTick(true); }
+function seek(tt: number) {
+  if (!ses) return;
+  currentEvent = -1;
+  $('events').querySelector('.current')?.classList.remove('current');
+  t = Math.min(ses.t1, Math.max(ses.t0, tt)); uiTick(true);
+}
 // test hook (used by automated checks; harmless): seek to a replay time, select a unit
 (window as any).wtrvTest = { seek: (ms: number) => seek(ms), select: (id: number) => select(id, false), viewer: () => viewer, ses: () => ses };
 function setPlayIcon() { $('play').textContent = playing ? '❚❚' : '▶'; }
@@ -567,14 +633,35 @@ function bindBar() {
   $('play').onclick = togglePlay;
   const cv = $('strip'); let drag = false;
   const at = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); seek(ses!.t0 + (ses!.t1 - ses!.t0) * Math.min(1, Math.max(0, (e.clientX - r.left - 6) / (r.width - 12)))); };
-  cv.addEventListener('pointerdown', e => { if (!ses) return; drag = true; cv.setPointerCapture(e.pointerId); at(e); });
-  cv.addEventListener('pointermove', e => { if (drag && ses) at(e); });
-  cv.addEventListener('pointerup', () => { drag = false; });
+  let candidate = -1, origin = 0;
+  cv.addEventListener('pointerdown', e => {
+    if (!ses || !e.isPrimary || e.button !== 0) return;
+    candidate = markerAt(e); origin = e.clientX;
+    drag = true; cv.setPointerCapture(e.pointerId);
+    if (candidate < 0) at(e);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!ses || !e.isPrimary) return;
+    if (!drag) { preview(e); return; }
+    if (candidate >= 0 && Math.abs(e.clientX-origin)<4) return;
+    candidate = -1; $('eventTip').hidden = true; at(e);
+  });
+  cv.addEventListener('pointerup', e => {
+    if (!drag || !e.isPrimary) return;
+    drag = false;
+    if (candidate >= 0) jump(candidate);
+  });
+  cv.addEventListener('lostpointercapture', () => { drag = false; });
+  cv.addEventListener('pointerleave', () => { $('eventTip').hidden = true; });
+  $('prevEvent').onclick = () => stepEvent(-1);
+  $('nextEvent').onclick = () => stepEvent(1);
+  $('eventFilter').onclick = () => { showPage(''); if ($('right').hidden) $('openRight').click(); showTab('events'); };
   window.addEventListener('resize', drawStrip);
   window.addEventListener('keydown', e => {
     if (($('settingsDialog') as HTMLDialogElement).open) return;
     if (!$('fetchBox').hidden) { if (e.key === 'Escape') $('fetchClose').click(); return; }
     const tag = (e.target as HTMLElement).tagName; if (tag === 'INPUT' || tag === 'SELECT') return;
+    if (e.code === 'Space' && tag === 'SUMMARY') return;
     if (e.code === 'Space') { togglePlay(); e.preventDefault(); }
     else if (e.code === 'ArrowLeft') seek(t - (e.shiftKey ? 30000 : 5000));
     else if (e.code === 'ArrowRight') seek(t + (e.shiftKey ? 30000 : 5000));
@@ -597,7 +684,9 @@ function bindTop() {
   $('btnDebrief').onclick = () => showPage($('debrief').hidden ? 'debrief' : '');
   $('btnLibrary').onclick = () => showPage($('library').hidden ? 'library' : '');
   $('btnMe').onclick = () => {
-    if (!ses || viewer.meSlot < 0) return; const p = ses.playerBySlot.get(viewer.meSlot)!; const u = unitOfPlayer(p, t);
+    if (!ses) return;
+    if (viewer.meSlot < 0) { $('settingsBtn').click(); $('me').focus(); return; }
+    const p = ses.playerBySlot.get(viewer.meSlot)!; const u = unitOfPlayer(p, t);
     if (u) { select(u.id, false); viewer.setFollow(u.id); syncFollowBtn(); }
   };
   $('btnFollow').onclick = () => { if (viewer.follow >= 0) viewer.setFollow(-1); else if (viewer.selected >= 0) viewer.setFollow(viewer.selected); syncFollowBtn(); };
@@ -614,7 +703,7 @@ function bindTop() {
   wm.onchange = () => { settings.wingmen = wm.value.trim(); save(); library.reset(); debrief.invalidate(); };
   $('btnAll').onclick = () => { if (!ses) return; for (const p of ses.players) p.hidden = false; viewer.restyle(); buildPlayers(); };
   $('btnInvolved').onclick = () => { if (!ses) return; const keep = involvedWithMe(); if (!keep.size) return; for (const p of ses.players) p.hidden = !keep.has(p.slot); viewer.restyle(); buildPlayers(); };
-  ($('evMine') as HTMLInputElement).onchange = buildEvents; ($('evKind') as HTMLSelectElement).onchange = buildEvents;
+  personal.onchange = filterEvents; filter.onchange = filterEvents;
 }
 const HINT3 = 'Drag: rotate around the screen centre · Right-drag: move · Wheel: zoom to the cursor · Click: select · Double-click: follow (or centre on the ground) · Shift-click: measure';
 const HINT2 = 'Drag: move · Wheel: zoom · Click: select · Double-click: follow · Shift-click: measure';
@@ -644,9 +733,9 @@ function bindDisplay() {
   }
 }
 function showTab(name: string) {
-  if (name === 'selected') renderSelected(true);
   for (const b of Array.from(document.querySelectorAll('.tabs button')) as HTMLElement[]) b.classList.toggle('on', b.dataset.tab === name);
   for (const n of ['display', 'selected', 'events']) $('tab-' + n).hidden = n !== name;
+  if (name === 'selected') renderSelected(true);
 }
 function bindTabs() { for (const b of Array.from(document.querySelectorAll('.tabs button')) as HTMLElement[]) b.onclick = () => showTab(b.dataset.tab!); }
 

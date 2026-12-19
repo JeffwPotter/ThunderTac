@@ -11,6 +11,38 @@ only answers this PC. The icon and DPI setting are linked in from
 `server/rsrc_windows_amd64.syso`, made by `tools/mksyso` from `res/app.ico` and
 `res/app.manifest` (the usual tool could not be downloaded here, so it is our own).
 
+## Replay workspace
+
+Open **Players** to search by player or vehicle. Click a row to select it or
+double-click to follow. In **Selected**, the spawn list jumps to the start of
+another life. The gear opens player, wingman, unit and telemetry preferences.
+
+**Layers** changes with the replay. Tactical, Clean and Cinematic are available
+for both modes. Air adds BVR and Defensive. Ground adds Gunnery and CAS.
+Changing a layer saves a Custom preset for that mode. You can return to it
+after trying a stock preset. The viewer stores these profiles and global
+preferences in `viewer-settings.json` in the current sessions directory.
+The two profiles share camera mode, player identity and measurement units.
+
+**Events** filters both the list and the timeline. Use the arrows near the
+event count to step between matching events, or click a marker to jump to the
+lead-up. Drag the centre line to scrub. Above it, green and red mark your
+kills and deaths. Below it, blue and orange mark outgoing and incoming missiles,
+yellow marks cannon bursts and ATGM fire, and purple marks recorded active
+radar seeker transitions. Hover for event details. Incoming designations and
+ground impacts can be estimates. Missing activation data produces no marker.
+
+## Windows smoke test
+
+With Python Playwright and Edge installed, use a disposable folder containing
+copies of Air and Ground matches, including a player with multiple spawns and
+personal events in both modes. The test writes settings and analysis caches.
+From `viewer/web`, run
+
+```powershell
+python tests/workspace.py <wtviewer.exe> <test-sessions> <assets> <test-output>
+```
+
 ## Parts
 - `server/` — `wtviewer`, a small Go program (standard library plus the vendored
   go-webview2 in `server/third_party/`; no decoder
