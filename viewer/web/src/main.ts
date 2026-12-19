@@ -1,3 +1,4 @@
+import { bindPanels, layoutLayers } from './layers';
 import { bindFetch } from './discovery';
 import { loadSession, Session, Unit, Player, GameEvent, Shot, sampleAt, radarAt, lerpCol, idxAt, fmtClock, Sample, outcomeText, shellLabel } from './data';
 import { Viewer, Settings, COLORS, fmtAlt, fmtSpeed, fmtDist } from './scene';
@@ -13,8 +14,8 @@ const hex = (n: number) => '#' + n.toString(16).padStart(6, '0');
 const DEFAULTS: Settings = {
   me: 'spurzz', wingmen: '', pkScope: 'all', liveRecord: false, activeMark: true, units: 'metric', labels: 'all', lblName: true, lblType: true, lblAlt: true, lblSpeed: false, missileLabels: true,
   acTrail: 30, msTrail: -1, missiles: true, cms: true, bombs: true, ground: true, ai: true, dead: false, sticks: true,
-  radar: 'focus', desig: 'focus', seeker: true, msKeep: 'focus', view: '3d', scanZone: true, airfields: true, areas: false, trailStyle: 'ribbon', lineWidth: 2, vector: false, dlz: true, notchAssist: false, shade: true, grid: true,
-  shells: true, mgRounds: true, shellKeep: 3, gunLines: 'focus', objects: true, trees: true,
+  radar: 'focus', desig: 'focus', seeker: true, msKeep: 'focus', view: '3d', scanZone: true, airfields: true, areas: false, trailStyle: 'ribbon', lineWidth: 2, vector: false, dlz: true, notchAssist: true, shade: true, grid: true,
+  shells: true, mgRounds: true, shellKeep: 10, gunLines: 'focus', objects: true, trees: true,
 };
 const settings: Settings = Object.assign({}, DEFAULTS);
 try { Object.assign(settings, JSON.parse(localStorage.getItem('wtrv.settings') || '{}')); } catch (e) { /* first run */ }
@@ -22,7 +23,7 @@ const save = () => { try { localStorage.setItem('wtrv.settings', JSON.stringify(
 
 const viewer = new Viewer($('canvasHost'), $('labels'), settings);
 const notch = new NotchOverlay(seek);
-viewer.updateNotch = (session,time) => notch.update(session,viewer,time,settings.notchAssist);
+viewer.updateNotch = (session,time) => notch.update(session,viewer,time,settings.notchAssist && session.units[viewer.selected]?.kind === 'aircraft');
 let ses: Session | null = null;
 let t = 0, playing = false, speed = 1, lastFrame = performance.now();
 const SPEEDS = [0.25, 0.5, 1, 2, 4, 8, 16, 32, 64];
@@ -55,7 +56,7 @@ function weaponName(e: GameEvent): string {
 
 // ---------- session list ----------
 async function boot() {
-  bindDisplay(); bindTop(); bindBar(); bindTabs(); bindFetch(prettyLevel); loadWeapons();
+  bindPanels(); bindDisplay(); bindTop(); bindBar(); bindTabs(); bindFetch(prettyLevel); loadWeapons();
   let list: any;
   try { list = await (await fetch('/api/sessions')).json(); } catch (e) { loading('Could not reach the viewer program.\nIs wtviewer still running?'); return; }
   const sel = $('session') as HTMLSelectElement;
@@ -84,7 +85,8 @@ async function open(id: string) {
   try {
     ses = await loadSession(id, loading);
   } catch (e: any) { loading('Could not open this match.\n' + (e && e.message || e)); return; }
-  viewer.setSession(ses);
+  layoutLayers(ses.ground); showTab('display');
+  viewer.setSession(ses); syncFollowBtn();
   const warning = $('decodeWarning');
   const failed = (ses.manifest.selfChecks || []).filter((c:any) => c.status === 'fail');
   warning.hidden = failed.length === 0;
@@ -498,7 +500,7 @@ function drawStrip() {
   const mid = 24;
   x.fillStyle = '#2f3948'; x.fillRect(6, mid - 2, w - 12, 4);
   if (viewer.selected >= 0) { const u = ses.units[viewer.selected]; x.fillStyle = '#5a6b8a'; x.fillRect(X(u.tStart), mid - 2, Math.max(2, X(u.tEnd) - X(u.tStart)), 4); }
-  x.fillStyle = '#ffe14d'; x.fillRect(6, mid - 2, X(t) - 6, 4);
+  x.fillStyle = '#27deec'; x.fillRect(6, mid - 2, X(t) - 6, 4);
   const me = viewer.meSlot;
   for (const e of ses.kills) {
     const vU = e.victim !== undefined ? ses.units[e.victim] : null; if (!vU || vU.kind !== 'aircraft') continue;
@@ -525,6 +527,7 @@ function bindBar() {
   cv.addEventListener('pointerup', () => { drag = false; });
   window.addEventListener('resize', drawStrip);
   window.addEventListener('keydown', e => {
+    if (($('settingsDialog') as HTMLDialogElement).open) return;
     if (!$('fetchBox').hidden) { if (e.key === 'Escape') $('fetchClose').click(); return; }
     const tag = (e.target as HTMLElement).tagName; if (tag === 'INPUT' || tag === 'SELECT') return;
     if (e.code === 'Space') { togglePlay(); e.preventDefault(); }
