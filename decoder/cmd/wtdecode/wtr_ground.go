@@ -164,12 +164,16 @@ func wtrGroundPoseColumns(samples []acmiSample, poses []packetmovement.GroundPos
 		}
 		if !isNaN32(p.GunYaw) {
 			cols[3][i] = float32(math.Mod(90-float64(p.GunYaw)+720, 360))
-			cols[4][i] = p.GunPitch
+			cols[4][i] = gunElevation(p.GunPitch)
 			any = true
 		}
 	}
 	return cols, any
 }
+
+// Positive wire pitch points down. Both the viewer and shot paths use
+// elevation above horizontal. Keep the raw pose unchanged.
+func gunElevation(rawPitch float32) float32 { return -rawPitch }
 
 func isNaN32(v float32) bool { return v != v }
 
@@ -341,7 +345,7 @@ func wtrBuildShots(in wtrInput, units []wtrUnit, unitKey map[int]uint64, live ma
 		pos, okPos := wtrInterpolate(live[r.unit], shot.T)
 		if okPose && !isNaN32(pose.GunYaw) {
 			shot.BearingDeg = wtrRound2(math.Mod(90-float64(pose.GunYaw)+720, 360))
-			shot.ElevDeg = wtrRound2(float64(pose.GunPitch))
+			shot.ElevDeg = wtrRound2(float64(gunElevation(pose.GunPitch)))
 		}
 		if (shot.Class == "cannon" || shot.Class == "mg") && shell != nil && shell.Speed > 0 && okPos && shot.BearingDeg >= 0 {
 			victim := -1
@@ -514,6 +518,9 @@ func (c shotCtx) fly(shooter int, t0 uint32, pos [3]float64, bearingDeg, elevDeg
 	pts := [][3]float64{p}
 	travelled := 0.0
 	miss := -1.0
+	// The vehicle pass runs every two integration steps. Sweep both steps,
+	// otherwise a fast round can pass through a vehicle between tests.
+	lastCheck := p
 	stepsPerPoint := int(math.Round(float64(shotPathDtMs) / 1000 / shotIntegrateDt))
 	for step := 1; ; step++ {
 		sp := math.Sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2])
@@ -558,7 +565,7 @@ func (c shotCtx) fly(shooter int, t0 uint32, pos [3]float64, bearingDeg, elevDeg
 					q[1] -= 1.2
 					r = shotAirRadiusM
 				}
-				d := segPointDist(prev, p, q)
+				d := segPointDist(lastCheck, p, q)
 				if cd.id == victim && (miss < 0 || d < miss) {
 					miss = d
 				}
@@ -571,6 +578,7 @@ func (c shotCtx) fly(shooter int, t0 uint32, pos [3]float64, bearingDeg, elevDeg
 					return pts, end, cd.id, tms, miss
 				}
 			}
+			lastCheck = p
 		}
 		if step%stepsPerPoint == 0 {
 			pts = append(pts, p)

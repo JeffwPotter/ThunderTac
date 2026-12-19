@@ -310,7 +310,7 @@ func runACMIMain() (retErr error) {
 		groundMetadata = groundmeta.NewParser(*chms, replay.Header.UsesModernLayout())
 	}
 	slot := &packetslot.PacketSlotParser{}
-	fm := &packetfm.PacketFlightModelParser{KeepResults: true, ECS: mgr}
+	fm := &packetfm.PacketFlightModelParser{KeepResults: true, ECS: mgr, ReplayVersion: replay.Header.Version}
 	paths := packetmovement.NewPositionRetainerParser()
 	if *groundUnits {
 		paths = packetmovement.NewPositionRetainerParserWithECS(ecs)

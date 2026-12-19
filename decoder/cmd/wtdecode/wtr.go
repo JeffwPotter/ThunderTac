@@ -30,7 +30,7 @@ import (
 
 const (
 	wtrSchemaVersion  = 1
-	wtrDecoderVersion = "0.10.3"
+	wtrDecoderVersion = "0.12.0-preview"
 	wtrSnapshotOrigin = "wrpl-acmi dev @ 9ed43b9f108b062b408b1d4d0c2a62d46b00bfe4 (2026-11-02), AGPL-3.0"
 )
 
@@ -45,6 +45,7 @@ var (
 // pass on real matches of that version.
 var wtrVerifiedVersions = map[int32]string{
 	101404: "verified 2026-11-11 on four Air RB server replays",
+	101431: "checked on Pyrenees and two Spain server replays (Air RB)",
 }
 
 type wtrColumn struct {

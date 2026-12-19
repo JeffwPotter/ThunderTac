@@ -98,7 +98,7 @@
       "id": "ground_kill_arcs",
       "name": "Computed shell arcs of kill shots reach the victim",
       "status": "pass",
-      "value": "34 of 40 within 5 m",
+      "value": "36 of 41 within 5 m",
       "expected": "at least 60%"
     },
     {

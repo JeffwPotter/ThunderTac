@@ -45,6 +45,16 @@ func init() {
 		if err != nil || len(raw) == 0 || !json.Valid(raw) {
 			continue
 		}
+		// The radar catalog is parsed during package variable initialization,
+		// before any init function runs. Replace the parsed table too, but
+		// keep the embedded fallback if a local table is incompatible.
+		if name == "radar_modes.json" {
+			catalog, err := loadRadarModeCatalog(raw)
+			if err != nil {
+				continue
+			}
+			defaultRadarModeCatalog = catalog
+		}
 		*target = raw
 		tablesUsed = append(tablesUsed, name)
 	}

@@ -100,3 +100,15 @@ func TestGroundClassKey(t *testing.T) {
 		}
 	}
 }
+
+func TestElevationAndContinuousVehicleSweep(t *testing.T) {
+	if gunElevation(4) != -4 || gunElevation(-3) != 3 {
+		t.Fatal("positive wire pitch must point down")
+	}
+	// At 1600 m/s a check covers 16 m. The centre lies in the first half.
+	c := shotCtx{units: []wtrUnit{{Kind: "ground", TEnd: 1000}}, live: map[int][]acmiSample{0: {{t: 0, z: 36, y: 0.8}}}}
+	_, end, hit, _, miss := c.fly(-1, 0, [3]float64{}, 0, 0, &groundCatShell{Speed: 1600, MaxDistM: 100}, "cannon", 0)
+	if end != "vehicle" || hit != 0 || miss < 0 || miss > 0.1 {
+		t.Fatalf("swept hit: %s %d %.2f", end, hit, miss)
+	}
+}

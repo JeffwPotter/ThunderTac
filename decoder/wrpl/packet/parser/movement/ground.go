@@ -145,7 +145,7 @@ func (p *PositionRetainerParser) parseGroundPositions(pk *packet.Packet) (any, e
 					q[i] = math.Float32frombits(v)
 				}
 				// Confirmed on three Ground RB matches: world gun bearing =
-				// 90 - q[0] degrees (clockwise from north), q[1] = gun elevation.
+				// 90 - q[0] degrees (clockwise from north), q[1] = negative gun elevation.
 				pose.GunYaw, pose.GunPitch = q[0], q[1]
 			}
 			hasTurretData, err := readBitStrict(g)

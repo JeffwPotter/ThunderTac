@@ -10,7 +10,7 @@ three Ground RB matches (Sinai, Eastern Europe, Soviet suburbs, replay version
 | Position | vehicle body record | sits on the 2 m terrain (median 0.005 m) |
 | Hull heading | first 16-bit angle: `raw × 360/65536 + 90°` | matches direction of travel on 99% of moving samples |
 | Hull pitch, roll | second and third 16-bit angles (roll sign flipped) | follow the terrain slope under the tank (correlation 0.85 / 0.87) |
-| Gun bearing and elevation | 4-float block after the body: bearing = `90° − q0`, elevation = `q1` | at 145 of 146 checked kill shots the gun points within 3° of the tracked victim |
+| Gun bearing and elevation | 4-float block after the body: bearing = `90° − q0`, elevation = `-q1` | at 145 of 146 checked kill shots the gun points within 3° of the tracked victim |
 | Every firing, per weapon | per-weapon block: time fired, time ready again, rounds left per ammo type | main-gun reloads 5.3–7.5 s, machine guns ~0.05 s; weapon index = entry in the vehicle's `commonWeapons` list |
 
 Not recorded: shell flight, where a shell hit, penetration. Kills name the
@@ -68,10 +68,10 @@ a point every 40 ms. The arc ends on the 2 m terrain, within 3.5 m of a vehicle
 Recorded gun elevation agrees with the line to the target to about ±0.3° (where
 on the target the shell struck, gun height). At 1 km that is ±5 m, so for shots
 that are known to have killed, the elevation is adjusted (at most 1.5°, stored as
-`elevAdjDeg`) to put the arc on the victim: 106 of 135 kill-shot arcs then pass
-within 5 m. The rest come from a few vehicles whose recorded elevation is off by
-several degrees (HSTV-L, T-80UK); those are drawn as recorded. Other shots are
-always drawn exactly as recorded. Buildings and trees are not in the terrain, so
+`elevAdjDeg`) to put the arc on the victim. Across Sinai, Eastern Europe and
+Soviet Suburbs, 125 of 136 measured kill-shot arcs pass within 5 m. Vehicle
+checks run every 10 ms and cover both 5 ms steps since the previous check.
+Other shots are drawn with the recorded elevation. Buildings and trees are not in the terrain, so
 an arc can pass through a house.
 
 ## Terrain (`docs/terrain-notes.md`)

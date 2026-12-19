@@ -112,7 +112,7 @@ func CarveReplay(readers map[int]*wrpl.ReplayReader, ecsHashes packetecs2.Compon
 	awards := &packetaward.PacketAwardParser{}
 	ecsp := packetecs2.NewPacketECSParser(ecsHashes)
 	prp := packetmovement.NewPositionRetainerParser()
-	fmp := &packetfm.PacketFlightModelParser{KeepResults: true, ECS: &ecsp.Mgr}
+	fmp := &packetfm.PacketFlightModelParser{KeepResults: true, ECS: &ecsp.Mgr, ReplayVersion: readers[0].Header.Version}
 	kills := &packetkill.PacketKillParser{KeepKills: true, ECS: &ecsp.Mgr, PathsGround: prp, PathsAir: fmp}
 	sltp := &packetslot.PacketSlotParser{}
 	dcp := &packetdamage.CriticalDamageParser{KeepResults: true, ECS: &ecsp.Mgr}

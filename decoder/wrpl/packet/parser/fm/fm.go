@@ -14,6 +14,7 @@ import (
 )
 
 type PacketFlightModelParser struct {
+	ReplayVersion   int32
 	ECS             *ecs2.EntityManager
 	KeepResults     bool
 	Results         []FMUpdatePacket
@@ -284,6 +285,20 @@ func (p *PacketFlightModelParser) Parse2(pk *packet.Packet) (*FMUpdatePacket, er
 			return ret, fmt.Errorf("reading unk13: %w", err)
 		}
 
+		// Format 101431 inserts a presence bit and optional 16-bit field
+		// after the aligned block. Its meaning is unknown. It is independent
+		// of the number of engines and must be consumed even on damaged jets.
+		if p.ReplayVersion == 101431 {
+			present, err := extensionBit(r)
+			if err != nil {
+				return ret, fmt.Errorf("reading engine extension flag: %w", err)
+			}
+			if present {
+				if _, err = r.ReadBits(16); err != nil {
+					return ret, fmt.Errorf("reading engine extension: %w", err)
+				}
+			}
+		}
 		ed.EnginesData, err = parseEngines(r)
 		if err != nil {
 			return ret, fmt.Errorf("reading engines: %w", err)
@@ -313,7 +328,7 @@ func (p *PacketFlightModelParser) Parse2(pk *packet.Packet) (*FMUpdatePacket, er
 			}
 		}
 
-		ed.TargetsData, err = readTargets(r)
+		ed.TargetsData, err = readTargets(r, p.ReplayVersion == 101431)
 		if err != nil {
 			return ret, fmt.Errorf("reading targets: %w", err)
 		}
@@ -362,7 +377,14 @@ func (p *PacketFlightModelParser) Parse2(pk *packet.Packet) (*FMUpdatePacket, er
 	return ret, nil
 }
 
-func readTargets(r *danet.BitReader) ([]FMTargetData, error) {
+// ReadBit does not propagate EOF, so check extension fields explicitly.
+func extensionBit(r *danet.BitReader) (bool, error) {
+	var b [1]byte
+	_, err := r.ReadBitsInto(1, b[:])
+	return b[0] != 0, err
+}
+
+func readTargets(r *danet.BitReader, extended bool) ([]FMTargetData, error) {
 	targetsCount := [1]byte{}
 	_, err := r.ReadBitsInto(4, targetsCount[:])
 	if err != nil {
@@ -374,6 +396,10 @@ func readTargets(r *danet.BitReader) ([]FMTargetData, error) {
 	ret := make([]FMTargetData, targetsCount[0])
 	for i := range targetsCount[0] {
 		ret[i], err = readTarget(r)
+		// One extra bit per designation follows the optional target UID.
+		if err == nil && extended {
+			_, err = extensionBit(r)
+		}
 		if err != nil {
 			// A partial list must not be mistaken for a complete designation
 			// update. nil means unavailable; a successful empty list means clear.
