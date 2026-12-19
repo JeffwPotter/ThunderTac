@@ -9,17 +9,22 @@
 <body>
 <div id="fetchBox" hidden>
   <div class="fbInner">
-    <div class="fbTitle">Add a match by session ID</div>
-    <div class="fbHelp">Paste the session ID, or the link to the match's replay page on warthunder.com. Both the long number from the replay page and the 16-character ID work.</div>
+    <div class="fbTitle">Recent battles <button id="rescan">Refresh</button></div>
+    <div id="scanInfo" class="fbHelp"></div>
+    <div id="battles"></div>
+    <label class="fbHelp" for="fetchId">Or paste a War Thunder replay link or session ID</label>
     <input id="fetchId" spellcheck="false" placeholder="e.g. 388274178955586308 or 2b315cb7002e4238">
-    <div id="fetchMsg"></div>
+    <div id="fetchMsg" role="status"></div>
     <div class="fbButtons"><button id="fetchGo" class="on">Download and convert</button><button id="fetchClose">Close</button></div>
   </div>
 </div>
 <header id="top">
   <div class="brand">WT Replay Viewer</div>
   <select id="session" title="Match"></select>
-  <button id="btnFetch" title="Download a match from the War Thunder replay server by its session ID">+ Add match</button>
+  <div class="group imports">
+    <button id="latestBattle" hidden></button>
+    <button id="btnFetch" title="Recent battles, replay links and session IDs">+ Add match</button>
+  </div>
   <div id="liveBadge" hidden title="Recording your flight data from the game (localhost:8111)"></div>
   <div id="matchInfo"></div>
   <div class="spacer"></div>
@@ -52,6 +57,7 @@
     <header>NOTCH <select id="notchPick" aria-label="Incoming radar missile"></select><button id="notchNext">Next launch</button></header>
     <div id="notchStatus"></div><div id="notchDetail"></div>
   </section>
+  <button id="decodeWarning" hidden title="Dismiss warning"></button>
   <div id="measure" hidden></div>
   <div id="tip" hidden></div>
   <div id="scale" hidden><div id="scaleBar"></div><span id="scaleTxt"></span></div>

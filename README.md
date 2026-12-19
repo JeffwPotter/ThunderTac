@@ -76,6 +76,12 @@ Details: `docs\ground.md`.
 | `assets/terrain/` | Terrain height files (`.wtt`), one per map. Format and findings: `docs/terrain-notes.md`. |
 | `tools/prototypes/terrain/` | Python prototypes that proved terrain extraction. |
 
+## Finding recent battles
+
+Choose **Import latest** for the newest completed local replay or **+ Add match** to browse recent battles by map and start time. An existing match shows **Open**. Discovery reads modern local WRPL headers on startup, on focus, on refresh and once a minute while visible. Downloads only start on request. The viewer uses the local session ID to fetch the full server replay. A new replay may take time to appear on the server, and an older one may have expired.
+
+The viewer checks standard Windows install locations and Steam library folders. For another location, set the WTRV_REPLAYS environment variable to the Replays folder or start wtviewer.exe with the -replays flag and that folder path. Unfinished, unreadable and unsupported headers are skipped. Multiple files for a session produce one entry. If the decoder reports failed checks, hover over the warning in the replay for details.
+
 ## Adding a match by session ID (v0.8.0)
 
 In the viewer, click **+ Add match** and paste the session ID: either the long

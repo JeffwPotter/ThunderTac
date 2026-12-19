@@ -1,3 +1,4 @@
+import { bindFetch } from './discovery';
 import { loadSession, Session, Unit, Player, GameEvent, Shot, sampleAt, radarAt, lerpCol, idxAt, fmtClock, Sample, outcomeText, shellLabel } from './data';
 import { Viewer, Settings, COLORS, fmtAlt, fmtSpeed, fmtDist } from './scene';
 import { Debrief } from './debrief';
@@ -53,46 +54,13 @@ function weaponName(e: GameEvent): string {
 }
 
 // ---------- session list ----------
-// ---------- add a match by session ID ----------
-function bindFetch() {
-  const box = $('fetchBox'), inp = $('fetchId') as HTMLInputElement, msg = $('fetchMsg'), go = $('fetchGo') as HTMLButtonElement;
-  let busy = false;
-  const say = (m: string, err = false) => { msg.textContent = m; msg.classList.toggle('err', err); };
-  $('btnFetch').onclick = () => { box.hidden = false; if (!busy) say(''); inp.focus(); inp.select(); };
-  $('fetchClose').onclick = () => { box.hidden = true; };
-  inp.onkeydown = (e) => { if (e.key === 'Enter') go.click(); if (e.key === 'Escape') box.hidden = true; };
-  go.onclick = async () => {
-    if (busy) return;
-    const raw = inp.value.trim(); if (!raw) { say('Paste a session ID first.', true); return; }
-    let st: any;
-    try {
-      const r = await fetch('/api/fetch?id=' + encodeURIComponent(raw), { method: 'POST' });
-      if (!r.ok) { say(await r.text(), true); return; }
-      st = await r.json();
-    } catch (e) { say('Could not reach the viewer program.', true); return; }
-    busy = true; go.disabled = true;
-    const id = st.id;
-    for (;;) {
-      const mb = (st.bytes / 1e6).toFixed(1);
-      if (st.state === 'downloading') say(`Session ${id}: downloading… ${st.pieces} pieces, ${mb} MB`);
-      else if (st.state === 'converting') say(`Session ${id}: ${st.pieces} pieces, ${mb} MB downloaded. Converting…`);
-      else if (st.state === 'done') { say(`Session ${id}: ready. Opening it…`); break; }
-      else { say(`Session ${id}: failed.\n${st.message || ''}`, true); busy = false; go.disabled = false; return; }
-      await new Promise(res => setTimeout(res, 700));
-      try { st = await (await fetch('/api/fetch/' + id)).json(); } catch (e) { /* keep polling */ }
-    }
-    busy = false; go.disabled = false;
-    location.href = location.pathname + '?s=' + encodeURIComponent(id);
-  };
-}
-
 async function boot() {
-  bindDisplay(); bindTop(); bindBar(); bindTabs(); bindFetch(); loadWeapons();
+  bindDisplay(); bindTop(); bindBar(); bindTabs(); bindFetch(prettyLevel); loadWeapons();
   let list: any;
   try { list = await (await fetch('/api/sessions')).json(); } catch (e) { loading('Could not reach the viewer program.\nIs wtviewer still running?'); return; }
   const sel = $('session') as HTMLSelectElement;
   if (!list.sessions.length) {
-    loading('No converted matches found in\n' + list.sessionsFolder + '\n\nUse “+ Add match” at the top to download one by session ID,\nor drag a downloaded replay zip onto tools\\convert.bat.');
+    loading('No converted matches found in\n' + list.sessionsFolder + '\n\nUse “+ Add match” to browse recent battles or paste a replay link,\nor drag a downloaded replay zip onto tools\\convert.bat.');
     return;
   }
   for (const s of list.sessions) {
@@ -117,6 +85,12 @@ async function open(id: string) {
     ses = await loadSession(id, loading);
   } catch (e: any) { loading('Could not open this match.\n' + (e && e.message || e)); return; }
   viewer.setSession(ses);
+  const warning = $('decodeWarning');
+  const failed = (ses.manifest.selfChecks || []).filter((c:any) => c.status === 'fail');
+  warning.hidden = failed.length === 0;
+  warning.textContent = failed.length + ' decoder check' + (failed.length === 1 ? '' : 's') + ' failed · Match data may be inaccurate  ×';
+  warning.title = failed.map((c:any) => c.name + ' — ' + c.value).join('\n') + '\nClick to dismiss';
+  warning.onclick = () => { warning.hidden = true; };
   loadOwnship(id);
   debrief.invalidate();
   if (!$('debrief').hidden) debrief.open();
@@ -551,6 +525,7 @@ function bindBar() {
   cv.addEventListener('pointerup', () => { drag = false; });
   window.addEventListener('resize', drawStrip);
   window.addEventListener('keydown', e => {
+    if (!$('fetchBox').hidden) { if (e.key === 'Escape') $('fetchClose').click(); return; }
     const tag = (e.target as HTMLElement).tagName; if (tag === 'INPUT' || tag === 'SELECT') return;
     if (e.code === 'Space') { togglePlay(); e.preventDefault(); }
     else if (e.code === 'ArrowLeft') seek(t - (e.shiftKey ? 30000 : 5000));

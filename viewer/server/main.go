@@ -28,7 +28,7 @@ import (
 	"strings"
 )
 
-const version = "0.11.0-preview"
+const version = "0.12.0-preview"
 
 //go:embed webdist
 var webFS embed.FS
@@ -56,6 +56,7 @@ var terrainEntries = map[string]string{
 }
 
 type sessionInfo struct {
+	SourceID string         `json:"-"`
 	ID       string         `json:"id"`
 	File     string         `json:"file"`
 	Level    string         `json:"level"`
@@ -83,6 +84,7 @@ func main() {
 		decName += ".exe"
 	}
 	decoder := flag.String("decoder", filepath.Join(root, "bin", decName), "replay decoder used for fetched matches")
+	replays := flag.String("replays", os.Getenv("WTRV_REPLAYS"), "local War Thunder Replays directory (default: detect Steam libraries)")
 	fetchID := flag.String("fetch", "", "download and convert the match with this session ID, then exit")
 	flag.Parse()
 	// take in matches from the program's own sessions folder (older installs,
@@ -103,6 +105,10 @@ func main() {
 		list := listSessions(*sessDir, *terrDir)
 		writeJSON(w, map[string]any{"version": version, "sessionsFolder": *sessDir, "sessions": list})
 	})
+	mux.HandleFunc("GET /api/discovery", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		writeJSON(w, discover(replayFolders(*replays), libraryIndex(listSessions(*sessDir, *terrDir))))
+	})
 	// POST /api/fetch?id=<session ID or link> starts a download; GET /api/fetch/<hex id> reports progress.
 	mux.HandleFunc("/api/fetch", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
@@ -112,6 +118,10 @@ func main() {
 		id, err := parseSessionID(r.URL.Query().Get("id"))
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		if existing := libraryIndex(listSessions(*sessDir, *terrDir))[id]; existing != "" {
+			writeJSON(w, fetchStatus{ID: existing, State: "done"})
 			return
 		}
 		writeJSON(w, fetcher.start(id))
@@ -321,6 +331,9 @@ func listSessions(sessDir, terrDir string) []sessionInfo {
 			continue
 		}
 		var man struct {
+			Source struct {
+				SessionID string `json:"sessionId"`
+			} `json:"source"`
 			Match struct {
 				Level    string  `json:"level"`
 				Mission  string  `json:"mission"`
@@ -341,7 +354,7 @@ func listSessions(sessDir, terrDir string) []sessionInfo {
 			}
 		}
 		zr.Close()
-		info := sessionInfo{ID: id, File: filepath.Base(p), Level: levelName(man.Match.Level),
+		info := sessionInfo{SourceID: man.Source.SessionID, ID: id, File: filepath.Base(p), Level: levelName(man.Match.Level),
 			Mission: man.Match.Mission, StartUTC: man.Match.StartUTC, PlayedS: man.Match.PlayedS,
 			Counts: man.Counts, Checks: map[string]int{}}
 		for _, c := range man.SelfChecks {

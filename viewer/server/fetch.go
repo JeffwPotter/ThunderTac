@@ -169,7 +169,7 @@ func (f *fetcher) run(ctx context.Context, id string, progress func(int, int64),
 		}
 	}
 	if pieces == 0 {
-		return errors.New("the replay server has no pieces for this session (wrong ID, or the replay has expired)")
+		return errors.New("server replay unavailable. New matches may need a few minutes. Older replays may have expired.")
 	}
 	if state != nil {
 		state("converting")
@@ -240,7 +240,15 @@ func (f *fetcher) convert(id, dir string) error {
 		return fmt.Errorf("decoder not found at %s", f.decoder)
 	}
 	wtr := filepath.Join(f.sessDir, id+".wtr")
-	cmd := exec.Command(f.decoder, "-in", dir, "-wtr", wtr, "-check-report", filepath.Join(f.sessDir, id+".checks.json"))
+	// Publish only a complete conversion. A server replay may still be uploading.
+	work, err := os.MkdirTemp(f.sessDir, ".import-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(work)
+	tmp := filepath.Join(work, id+".wtr")
+	report := filepath.Join(work, id+".checks.json")
+	cmd := exec.Command(f.decoder, "-allow-incomplete=false", "-in", dir, "-wtr", tmp, "-check-report", report)
 	hideConsole(cmd)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -250,9 +258,18 @@ func (f *fetcher) convert(id, dir string) error {
 		}
 		return fmt.Errorf("conversion failed: %v\n%s", err, msg)
 	}
-	if _, err := os.Stat(wtr); err != nil {
+	if _, err := os.Stat(tmp); err != nil {
 		return errors.New("conversion produced no match file")
 	}
+	if _, err := os.Stat(wtr); err == nil {
+		return fmt.Errorf("match file %s already exists and was left untouched", id)
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	if err := os.Rename(tmp, wtr); err != nil {
+		return err
+	}
+	_ = os.Rename(report, filepath.Join(f.sessDir, id+".checks.json"))
 	return nil
 }
 

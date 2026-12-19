@@ -167,3 +167,21 @@ button.on { background: #3a4660; border-color: #5a6b8a; }
 #notchPanel select, #notchPanel button { font-size:11px; padding:2px 4px; }
 #notchStatus { font-size:14px; font-weight:600; margin-top:3px; }
 #notchDetail { white-space:pre-line; color:var(--ink2); }
+#decodeWarning { position:absolute; top:10px; left:50%; transform:translateX(-50%); color:#ffe7bb; background:#462b15; border-color:#bb813b; max-width:95%; }
+@media (max-width:1550px) { #top { gap:6px; } #session { max-width:18vw; } }
+@media (max-width:1350px) { #top { overflow-x:auto; } #top .brand { display:none; } }
+.imports { flex-shrink:0; white-space:nowrap; }
+#latestBattle { border-color:#4e80ac; background:#264664; }
+#latestBattle:hover { background:#345b80; }
+#fetchBox .fbInner { width:min(580px,95vw); max-height:92vh; overflow:auto; }
+.fbTitle { display:flex; justify-content:space-between; align-items:center; }
+.fbTitle button { font-size:12px; }
+#battles { overflow:auto; max-height:42vh; min-height:0; }
+.battle { display:flex; align-items:center; gap:10px; padding:8px 6px; border-bottom:1px solid var(--line); }
+.battle:hover { background:var(--panel2); }
+.battle span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.battle time { color:var(--ink2); font-size:12px; }
+.battle button { min-width:74px; }
+.battle button.imported { color:#8de6c0; }
+#fetchBox button:disabled, #latestBattle:disabled { opacity:.55; cursor:default; }
+#fetchMsg { overflow:auto; max-height:15vh; overflow-wrap:anywhere; }
