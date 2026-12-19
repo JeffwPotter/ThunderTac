@@ -53,6 +53,43 @@ try:
                 p.click('[data-tab=events]')
                 p.click('[data-tab=display]')
         assert len(modes) == 2
+        def load(ground):
+            p.select_option('#session', modes[ground])
+            p.wait_for_function('id=>wtrv.ses?.id===id', arg=modes[ground])
+        for ground in [False, True]:
+            load(ground)
+            names = p.locator('#preset option').all_text_contents()
+            assert len(names) == 6
+            for name in names:
+                p.select_option('#preset', name)
+                assert p.input_value('#preset') == name
+            p.select_option('#preset','Tactical')
+            p.select_option('[data-set=labels]', 'off' if ground else 'focus')
+            assert p.input_value('#preset') == 'Custom'
+            p.select_option('#preset','Clean')
+            p.select_option('#preset','Custom')
+            assert p.input_value('[data-set=labels]') == ('off' if ground else 'focus')
+            p.click('#openPlayers')
+            p.fill('#playerSearch', 'xyz-no-match')
+            assert not p.locator('.pl:visible').count()
+            p.fill('#playerSearch', '')
+            assert p.locator('.pl:visible').count() > 20
+            p.click('.pl .nm >> nth=0')
+            p.click('#closePlayers')
+            if ground:
+                p.evaluate('wtrvTest.select(wtrv.ses.players.find(p=>p.units.length>1).units[0])')
+                p.select_option('#spawn', index=1)
+                assert p.input_value('#spawn') == str(p.evaluate('wtrv.viewer.selected'))
+            p.click('[data-tab=display]')
+        p.wait_for_timeout(300)
+        assert not p.is_visible('#saveWarning')
+        p.reload()
+        p.wait_for_function("!!window.wtrv?.ses")
+        for ground in [True, False]:
+            load(ground)
+            assert p.input_value('[data-set=labels]') == ('off' if ground else 'focus')
+            p.select_option('#preset','Tactical')
+        print('PASS presets, search, spawns and saved profiles')
         assert not errors, errors[:3]
         print('PASS', len(ids), 'matches')
         b.close()

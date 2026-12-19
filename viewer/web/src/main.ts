@@ -1,3 +1,4 @@
+import { preferences } from './preferences';
 import { bindPanels, layoutLayers } from './layers';
 import { bindFetch } from './discovery';
 import { loadSession, Session, Unit, Player, GameEvent, Shot, sampleAt, radarAt, lerpCol, idxAt, fmtClock, Sample, outcomeText, shellLabel } from './data';
@@ -18,8 +19,8 @@ const DEFAULTS: Settings = {
   shells: true, mgRounds: true, shellKeep: 10, gunLines: 'focus', objects: true, trees: true,
 };
 const settings: Settings = Object.assign({}, DEFAULTS);
-try { Object.assign(settings, JSON.parse(localStorage.getItem('wtrv.settings') || '{}')); } catch (e) { /* first run */ }
-const save = () => { try { localStorage.setItem('wtrv.settings', JSON.stringify(settings)); } catch (e) { /* ignore */ } };
+const prefs = preferences(settings, DEFAULTS);
+const save = prefs.save;
 
 const viewer = new Viewer($('canvasHost'), $('labels'), settings);
 const notch = new NotchOverlay(seek);
@@ -56,6 +57,10 @@ function weaponName(e: GameEvent): string {
 
 // ---------- session list ----------
 async function boot() {
+  await prefs.load();
+  if (settings.liveRecord) setLive(true);
+  prefs.bind(() => { viewer.paintTerrain(); viewer.restyle(); });
+  $('playerSearch').oninput = filterPlayers;
   bindPanels(); bindDisplay(); bindTop(); bindBar(); bindTabs(); bindFetch(prettyLevel); loadWeapons();
   let list: any;
   try { list = await (await fetch('/api/sessions')).json(); } catch (e) { loading('Could not reach the viewer program.\nIs wtviewer still running?'); return; }
@@ -85,6 +90,8 @@ async function open(id: string) {
   try {
     ses = await loadSession(id, loading);
   } catch (e: any) { loading('Could not open this match.\n' + (e && e.message || e)); return; }
+  ($('playerSearch') as HTMLInputElement).value = '';
+  prefs.enter(ses.ground);
   layoutLayers(ses.ground); showTab('display');
   viewer.setSession(ses); syncFollowBtn();
   const warning = $('decodeWarning');
@@ -149,12 +156,26 @@ function buildPlayers() {
       const kd = el('div', 'kd', ses.ground ? ((r.groundKills || 0) + (r.kills || 0)) + ' / ' + (r.deaths || 0) : (r.kills || 0) + ' / ' + (r.deaths || 0));
       kd.title = ses.ground ? 'Kills (ground + air) / deaths' : 'Air kills / deaths';
       row.append(eye, star, mid, kd);
+      row.tabIndex = 0;
+      row.title = 'Select · Double-click to follow';
+      row.onkeydown = e => { if (e.key === 'Enter' && e.target === row) row.click(); };
       row.onclick = () => { const u = unitOfPlayer(p, t); if (u) select(u.id, false); };
       row.ondblclick = () => { const u = unitOfPlayer(p, t); if (u) { select(u.id, false); viewer.setFollow(u.id); syncFollowBtn(); } };
       host.appendChild(row);
     }
   }
-  markPlayers();
+  markPlayers(); filterPlayers();
+}
+function filterPlayers() {
+  const query = ($('playerSearch') as HTMLInputElement).value.trim().toLowerCase();
+  for (const row of $('players').querySelectorAll<HTMLElement>('.pl')) {
+    row.hidden = !row.textContent!.toLowerCase().includes(query);
+  }
+  for (const head of $('players').querySelectorAll<HTMLElement>('.team')) {
+    let row = head.nextElementSibling;
+    while (row?.classList.contains('pl') && (row as HTMLElement).hidden) row = row.nextElementSibling;
+    head.hidden = !row?.classList.contains('pl');
+  }
 }
 function markPlayers() {
   if (!ses) return;
@@ -192,7 +213,7 @@ function select(uid: number, shift: boolean) {
   if (!ses) return;
   if (shift && viewer.selected >= 0 && uid !== viewer.selected) viewer.measure = uid;
   else { viewer.selected = uid; if (viewer.measure === uid) viewer.measure = -1; }
-  viewer.restyle(); markPlayers(); showTab('selected'); renderSelected(true); drawStrip();
+  viewer.restyle(); markPlayers(); showTab('selected'); drawStrip();
 }
 function clearSelection() { viewer.selected = -1; viewer.measure = -1; viewer.setFollow(-1); viewer.restyle(); markPlayers(); renderSelected(true); syncFollowBtn(); drawStrip(); }
 function syncFollowBtn() { renderSelected(true); $('btnFollow').classList.toggle('on', viewer.follow >= 0); $('btnFollow').textContent = viewer.follow >= 0 ? 'Following' : 'Follow'; }
@@ -210,9 +231,33 @@ function renderSelected(rebuild: boolean) {
     if (u.kind === 'aircraft' || (u.kind === 'ground' && p)) sub = u.name + (p && p.clan ? ' · ' + p.clan : '');
     else if (u.kind === 'missile') { const par = u.parent >= 0 ? ses.units[u.parent] : null; sub = (u.missile && u.missile.guidance ? guidanceText(u.missile.guidance) + ' · ' : '') + (par ? 'launched by ' + unitTitle(par) : ''); }
     body.appendChild(el('div', 'selSub', sub));
+    if (p && p.units.length > 1 && (u.kind === 'ground' || u.kind === 'aircraft')) {
+      const spawn = document.createElement('select');
+      spawn.id = 'spawn'; spawn.setAttribute('aria-label','Switch vehicle or spawn');
+      for (const id of p.units) {
+        const unit = ses.units[id];
+        spawn.add(new Option(fmtClock(unit.tStart - ses.t0) + ' · ' + unit.name, String(id)));
+      }
+      spawn.value = String(u.id);
+      spawn.onchange = () => {
+        const next = ses!.units[Number(spawn.value)], follow = viewer.follow === u.id;
+        seek(next.tStart); select(next.id, false);
+        if (follow) { viewer.setFollow(next.id); syncFollowBtn(); }
+      };
+      body.appendChild(spawn);
+    }
     const btns = el('div', 'btnRow');
     const bf = el('button', viewer.follow === u.id ? 'on' : '', viewer.follow === u.id ? 'Following' : 'Follow') as HTMLButtonElement; bf.onclick = () => { viewer.setFollow(viewer.follow === u.id ? -1 : u.id); syncFollowBtn(); };
     btns.appendChild(bf);
+    if (u.kind === 'aircraft' || u.kind === 'ground') {
+      const key = u.kind === 'ground' ? 'shells' : 'notchAssist';
+      const action = el('button','', (settings[key] ? 'Hide ' : 'Show ') + (key === 'shells' ? 'shell arcs' : 'notch assist'));
+      action.onclick = () => {
+        document.querySelector<HTMLInputElement>('[data-set=' + key + ']')!.click();
+        renderSelected(true);
+      };
+      btns.appendChild(action);
+    }
     if (u.kind === 'missile' && u.parent >= 0) { const b = el('button', '', 'Select launcher') as HTMLButtonElement; b.onclick = () => select(u.parent, false); btns.appendChild(b); }
     const bs = el('button', '', 'Go to start') as HTMLButtonElement; bs.onclick = () => seek(u.tStart); btns.appendChild(bs);
     const bc = el('button', '', 'Clear') as HTMLButtonElement; bc.onclick = clearSelection; btns.appendChild(bc);
@@ -574,7 +619,7 @@ function bindTop() {
 const HINT3 = 'Drag: rotate around the screen centre · Right-drag: move · Wheel: zoom to the cursor · Click: select · Double-click: follow (or centre on the ground) · Shift-click: measure';
 const HINT2 = 'Drag: move · Wheel: zoom · Click: select · Double-click: follow · Shift-click: measure';
 function setMode(m: '3d' | '2d') {
-  viewer.setMode(m); settings.view = m; save();
+  viewer.setMode(m); if (settings.view !== m) { settings.view = m; save(); }
   $('btn3d').classList.toggle('on', m === '3d'); $('btn2d').classList.toggle('on', m === '2d');
   ($('btnTop') as HTMLButtonElement).disabled = m === '2d';
   $('hint').textContent = m === '2d' ? HINT2 : HINT3; $('scale').hidden = m !== '2d';
@@ -592,12 +637,14 @@ function bindDisplay() {
     if (c instanceof HTMLInputElement) c.checked = !!settings[key]; else c.value = String(settings[key]);
     c.onchange = () => {
       (settings as any)[key] = c instanceof HTMLInputElement ? c.checked : (c.dataset.num ? Number(c.value) : c.value);
+      if (key !== 'liveRecord') prefs.customize();
       save(); if (key === 'shade' || key === 'grid') viewer.paintTerrain();
       if (key === 'liveRecord') setLive(!!settings.liveRecord);
     };
   }
 }
 function showTab(name: string) {
+  if (name === 'selected') renderSelected(true);
   for (const b of Array.from(document.querySelectorAll('.tabs button')) as HTMLElement[]) b.classList.toggle('on', b.dataset.tab === name);
   for (const n of ['display', 'selected', 'events']) $('tab-' + n).hidden = n !== name;
 }
@@ -642,6 +689,5 @@ function frame(now: number) {
   }
   requestAnimationFrame(frame);
 }
-if (settings.liveRecord) setLive(true);
 (window as any).wtrv = { viewer, seek, select, showPage, debrief, library, get t() { return t; }, get ses() { return ses; }, play: togglePlay };
 boot();

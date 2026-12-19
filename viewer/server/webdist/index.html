@@ -27,6 +27,7 @@
     <button id="latestBattle" hidden></button>
     <button id="btnFetch" title="Recent battles, replay links and session IDs">+ Add match</button>
   </div>
+  <span id="saveWarning" hidden>Settings unavailable</span>
   <div id="liveBadge" hidden title="Recording your flight data from the game (localhost:8111)"></div>
 
   <div class="group"><button id="btnDebrief" title="Your mistakes, shots and defence in this match">Debrief</button><button id="btnLibrary" title="All your matches: trends, Pk, heatmaps">Library</button></div>
@@ -48,6 +49,7 @@
   <div class="panelHead">Players
     <span class="right"><button id="btnAll" title="Show every player">All</button><button id="btnInvolved" title="Only me and players I fought">Me + involved</button><button id="closePlayers" aria-label="Hide players">×</button></span>
   </div>
+  <input id="playerSearch" type="search" placeholder="Find player or vehicle" aria-label="Find player or vehicle">
   <div id="players"></div>
 </aside>
 <main id="view">
@@ -82,6 +84,7 @@
   <div class="tabs"><button data-tab="display" class="on">Layers</button><button data-tab="selected">Selected</button><button data-tab="events">Events</button></div>
   <button id="closeRight" aria-label="Hide controls">›</button>
   <div class="tab" id="tab-display">
+    <label class="presetRow">View preset <select id="preset"></select></label>
     <h4>Quick controls</h4>
     <div id="quick"></div>
     <div id="groups"></div>
@@ -130,6 +133,7 @@
       <span><i style="background:#ffd27a"></i>Machine-gun rounds</span><span><i style="background:#ff4040" class="dot"></i>Kill hit</span>
     </div>
     </details>
+    <div class="fine">Focused includes selected and starred players.</div>
     <div id="matchInfo"></div>
   </div>
   <div class="tab" id="tab-selected" hidden><div id="selBody" class="muted">Click an aircraft, vehicle or missile.</div></div>

@@ -100,6 +100,7 @@ func main() {
 	fetcher := newFetcher(*sessDir, *decoder)
 
 	mux := http.NewServeMux()
+	mux.HandleFunc("/api/preferences", preferences(*sessDir))
 
 	mux.HandleFunc("/api/sessions", func(w http.ResponseWriter, r *http.Request) {
 		list := listSessions(*sessDir, *terrDir)

@@ -269,3 +269,10 @@ dialog .done { margin-top:16px; padding:6px 20px; float:right; }
 }
 
 .chk input { order:1; }
+
+.presetRow { font-weight:600; margin:3px 0 16px!important; }
+#preset { color:var(--accent); width:54%; }
+#playerSearch { margin:10px; padding:7px 10px; }
+.pl[hidden],.team[hidden] { display:none; }
+#spawn { width:100%; margin-bottom:10px; }
+#saveWarning { color:#ffd184; }
