@@ -15,3 +15,12 @@ node_modules/
 Thumbs.db
 /decoder/wtassets
 /decoder/wtdecode
+
+# Local desktop installation. Existing tracked reference assets stay versioned.
+/Archive/
+/assets/terrain/*.wtt
+/assets/catalog/
+/assets/decoder-tables/
+/gamedata/
+/sessions/
+/*.lnk

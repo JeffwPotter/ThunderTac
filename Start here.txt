@@ -1,0 +1,12 @@
+THUNDERTAC
+
+On a built Windows installation, double-click Open ThunderTac.bat.
+Open Viewer.bat remains compatible. For source builds, see README.md.
+The optional Matches and Original replays shortcuts point to local folders.
+Reconvert My Matches.bat rebuilds supported reference matches with backups.
+Keep the converted Grand Canyon match if the source ZIP lacks part 0005.
+
+The application and Git checkout can share this folder.
+bin holds the executables. assets holds terrain and game tables.
+viewer and decoder contain source. Archive holds older local versions.
+Test new builds separately before replacing the working executables.

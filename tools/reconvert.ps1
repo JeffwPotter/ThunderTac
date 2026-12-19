@@ -1,4 +1,4 @@
-# Windows PowerShell 5.1. Keep the originals until the new archive passes checks.
+﻿# Windows PowerShell 5.1. Keep the originals until the new archive passes checks.
 param([string]$Replay, [string]$ReplayFolder = "$env:USERPROFILE\War Thunder Replay Tacview",
       [string]$DesktopCopy = "$env:USERPROFILE\Desktop\wt-replay-viewer-v0.10.1-update\wt-replay-viewer")
 $ErrorActionPreference = 'Stop'
@@ -7,7 +7,7 @@ $root = Split-Path $PSScriptRoot
 $decoder = Join-Path $root 'bin\wtdecode.exe'
 $data = Join-Path $env:LOCALAPPDATA 'WTReplayViewer'
 $lib = Join-Path $data 'sessions'
-$run = Join-Path $data ('backups\v0.10.3-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
+$run = Join-Path $data ('backups\v0.12.0-preview-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 $work = Join-Path $run 'work'
 New-Item -ItemType Directory -Force -Path $work,$lib | Out-Null
 if (Get-Process -Name wtviewer,wtviewer-console -ErrorAction SilentlyContinue) {
@@ -42,7 +42,7 @@ function Convert-Match([string]$Source,[string]$Expected) {
     $manifest = Read-MatchManifest "$tmp.wtr"
     if ($id -notmatch '^[a-f0-9]{16}$' -or ($Expected -and $id -ne $Expected) -or
         $manifest.source.sessionId -ne $id -or $manifest.source.complete -ne $true -or
-        $manifest.decoder.version -ne '0.10.3' -or !$report.checks -or ($report.checks.status -contains 'fail')) {
+        $manifest.decoder.version -ne '0.12.0-preview' -or !$report.checks -or ($report.checks.status -contains 'fail')) {
         throw "Incomplete, mismatched or failed match. Check $tmp.json"
     }
     $name = Find-MatchName $id

@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "source": {
-    "repository": "Local install 2026-11-12",
-    "commit": "146ce6b5c2ea36cf6739f2f0381c3da7a6d4e38e",
+    "repository": "Local install 2026-12-19",
+    "commit": "305b5a79f1ec5605583ceab1310aac07e23d5c11",
     "flightmodels_tree": "",
     "sensors_tree": "",
     "flightmodels_path": "aces.vromfs.bin_u/gamedata/flightmodels",
@@ -1388,6 +1388,11 @@
       "us_an_alr_56m.blkx",
       "laserdesignatorsensor.blkx"
     ],
+    "f-16bm-indonesia": [
+      "us_an_apg_68_v_9.blkx",
+      "us_an_alr_56m.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
     "f-16c-block-40-barak-2": [
       "us_an_apg_68_v_5.blkx",
       "us_an_asq_213_esm.blkx",
@@ -1479,6 +1484,62 @@
       "laserdesignatorsensor.blkx",
       "ir_tracker_tgp.blkx"
     ],
+    "f-35a": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f-35a-finland": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f-35a-germany": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f-35a-italy": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f-35a-japan": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f-35a-netherlands": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f-35a-raaf": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f-35i-adir": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
     "f-4c": [
       "us_an_apq_100.blkx",
       "us_an_apr_25.blkx"
@@ -1536,6 +1597,10 @@
       "jp_j_apr_6.blkx"
     ],
     "f-4f-kws-lv": [
+      "us_an_apg_65gy.blkx",
+      "us_an_alr_68_v_3.blkx"
+    ],
+    "f-4f-kws-lv-wtd61": [
       "us_an_apg_65gy.blkx",
       "us_an_alr_68_v_3.blkx"
     ],
@@ -2252,6 +2317,11 @@
       "us_an_alr_56m.blkx",
       "laserdesignatorsensor.blkx"
     ],
+    "f_16bm_indonesia": [
+      "us_an_apg_68_v_9.blkx",
+      "us_an_alr_56m.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
     "f_16c_block_40_barak_2": [
       "us_an_apg_68_v_5.blkx",
       "us_an_asq_213_esm.blkx",
@@ -2343,6 +2413,62 @@
       "laserdesignatorsensor.blkx",
       "ir_tracker_tgp.blkx"
     ],
+    "f_35a": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f_35a_finland": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f_35a_germany": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f_35a_italy": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f_35a_japan": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f_35a_netherlands": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f_35a_raaf": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
+    "f_35i_adir": [
+      "us_an_apg_81.blkx",
+      "us_an_apg_81_esm.blkx",
+      "us_an_asq_239.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx"
+    ],
     "f_4c": [
       "us_an_apq_100.blkx",
       "us_an_apr_25.blkx"
@@ -2382,6 +2508,10 @@
       "jp_j_apr_6.blkx"
     ],
     "f_4f_kws_lv": [
+      "us_an_apg_65gy.blkx",
+      "us_an_alr_68_v_3.blkx"
+    ],
+    "f_4f_kws_lv_wtd61": [
       "us_an_apg_65gy.blkx",
       "us_an_alr_68_v_3.blkx"
     ],
@@ -3038,6 +3168,12 @@
       "ir_tracker_tgp.blkx",
       "laserdesignatorsensor.blkx"
     ],
+    "j-15": [
+      "cn_type_1493_pd.blkx",
+      "cn_rwr_esm.blkx",
+      "cn_kj8602a.blkx",
+      "cn_s740.blkx"
+    ],
     "j-15t": [
       "cn_klj_10a.blkx",
       "cn_rwr_esm.blkx",
@@ -3055,6 +3191,13 @@
     "j-22m1a": [
       "su_spo-150-16m.blkx",
       "ir_tracker.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
+    "j-35": [
+      "cn_klj_j35.blkx",
+      "cn_rwr_esm.blkx",
+      "cn_krkz2200.blkx",
+      "ir_tracker_tgp.blkx",
       "laserdesignatorsensor.blkx"
     ],
     "j-7-mk2": [
@@ -3116,6 +3259,12 @@
       "ir_tracker_tgp.blkx",
       "laserdesignatorsensor.blkx"
     ],
+    "j_15": [
+      "cn_type_1493_pd.blkx",
+      "cn_rwr_esm.blkx",
+      "cn_kj8602a.blkx",
+      "cn_s740.blkx"
+    ],
     "j_15t": [
       "cn_klj_10a.blkx",
       "cn_rwr_esm.blkx",
@@ -3133,6 +3282,13 @@
     "j_22m1a": [
       "su_spo-150-16m.blkx",
       "ir_tracker.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
+    "j_35": [
+      "cn_klj_j35.blkx",
+      "cn_rwr_esm.blkx",
+      "cn_krkz2200.blkx",
+      "ir_tracker_tgp.blkx",
       "laserdesignatorsensor.blkx"
     ],
     "j_7_mk2": [
@@ -4009,6 +4165,12 @@
       "su_n_019e.blkx",
       "il_sps_20v.blkx"
     ],
+    "mig-29k-india": [
+      "su_n_010me_ols_ue.blkx",
+      "su_spo_150_esm.blkx",
+      "su_spo-150.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
     "mig-29kr-9-41r": [
       "su_n_010m_ols_ue.blkx",
       "su_spo_150_esm.blkx",
@@ -4020,6 +4182,13 @@
       "su_spo_150_esm.blkx",
       "su_spo-150.blkx",
       "laserdesignatorsensor.blkx"
+    ],
+    "mig-29m2-egypt": [
+      "su_n_010me_ols_ue.blkx",
+      "su_spo_150_esm.blkx",
+      "su_spo-150m_02.blkx",
+      "laserdesignatorsensor.blkx",
+      "su_mig_35_lws.blkx"
     ],
     "mig-29n": [
       "su_n_019me.blkx",
@@ -4234,11 +4403,24 @@
       "su_n_019e.blkx",
       "il_sps_20v.blkx"
     ],
+    "mig_29k_india": [
+      "su_n_010me_ols_ue.blkx",
+      "su_spo_150_esm.blkx",
+      "su_spo-150.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
     "mig_29kr_9_41r": [
       "su_n_010m_ols_ue.blkx",
       "su_spo_150_esm.blkx",
       "su_spo-150.blkx",
       "laserdesignatorsensor.blkx"
+    ],
+    "mig_29m2_egypt": [
+      "su_n_010me_ols_ue.blkx",
+      "su_spo_150_esm.blkx",
+      "su_spo-150m_02.blkx",
+      "laserdesignatorsensor.blkx",
+      "su_mig_35_lws.blkx"
     ],
     "mig_29m_9_15": [
       "su_n_010m.blkx",
@@ -4293,6 +4475,12 @@
     "mirage-2000-5f-missile-test": [
       "fr_thales_rdy.blkx",
       "fr_serval_rwr.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
+    "mirage-2000-9ead-uae": [
+      "fr_thales_rdy.blkx",
+      "fr_serval_rwr.blkx",
+      "ir_tracker_tgp.blkx",
       "laserdesignatorsensor.blkx"
     ],
     "mirage-2000c-s4": [
@@ -4384,6 +4572,12 @@
     "mirage_2000_5f_missile_test": [
       "fr_thales_rdy.blkx",
       "fr_serval_rwr.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
+    "mirage_2000_9ead_uae": [
+      "fr_thales_rdy.blkx",
+      "fr_serval_rwr.blkx",
+      "ir_tracker_tgp.blkx",
       "laserdesignatorsensor.blkx"
     ],
     "mirage_2000c_s4": [
@@ -4845,7 +5039,7 @@
     ],
     "saab-jas39e": [
       "sw_es_05.blkx",
-      "swd_bow_21.blkx",
+      "swd_arexis_rwr.blkx",
       "swd_paws_2_jas_39e.blkx",
       "laserdesignatorsensor.blkx"
     ],
@@ -4956,7 +5150,7 @@
     ],
     "saab_jas39e": [
       "sw_es_05.blkx",
-      "swd_bow_21.blkx",
+      "swd_arexis_rwr.blkx",
       "swd_paws_2_jas_39e.blkx",
       "laserdesignatorsensor.blkx"
     ],
@@ -5037,6 +5231,10 @@
       "laserdesignatorsensor.blkx"
     ],
     "su-22m4-de-wtd61": [
+      "su_spo-15lm.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
+    "su-22m4-iriaf": [
       "su_spo-15lm.blkx",
       "laserdesignatorsensor.blkx"
     ],
@@ -5146,6 +5344,14 @@
       "su_spo-150-30m1.blkx",
       "laserdesignatorsensor.blkx"
     ],
+    "su-35s": [
+      "su_n_035e_ols_35.blkx",
+      "su_spo_150_esm.blkx",
+      "su_spo-150-35.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx",
+      "su_su_35s_lws.blkx"
+    ],
     "su-7b": [
       "su_srd-5.blkx",
       "su_spo-2.blkx"
@@ -5207,6 +5413,10 @@
       "laserdesignatorsensor.blkx"
     ],
     "su_22m4_de_wtd61": [
+      "su_spo-15lm.blkx",
+      "laserdesignatorsensor.blkx"
+    ],
+    "su_22m4_iriaf": [
       "su_spo-15lm.blkx",
       "laserdesignatorsensor.blkx"
     ],
@@ -5315,6 +5525,14 @@
       "tv_tracker_tgp_platan.blkx",
       "su_spo-150-30m1.blkx",
       "laserdesignatorsensor.blkx"
+    ],
+    "su_35s": [
+      "su_n_035e_ols_35.blkx",
+      "su_spo_150_esm.blkx",
+      "su_spo-150-35.blkx",
+      "laserdesignatorsensor.blkx",
+      "ir_tracker_tgp.blkx",
+      "su_su_35s_lws.blkx"
     ],
     "su_7b": [
       "su_srd-5.blkx",
@@ -6429,7 +6647,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -6779,7 +6997,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -6972,6 +7190,220 @@
         "seaTrack"
       ]
     },
+    "cn_klj_j35.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/cn_klj_j35.blkx",
+      "name": "KLJ-35",
+      "type": "radar",
+      "transceivers": [
+        {
+          "id": "mprf",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprf",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprfVelocity",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "GTM",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "sea",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "irst",
+          "visibility_type": "",
+          "active": true
+        }
+      ],
+      "scan_patterns": [
+        {
+          "id": "searchNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "searchMedium",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 35,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "searchWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 35,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "twsNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "twsMedium",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 35,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "twsWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 35,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "fastTws",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 70,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "verticalLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 25,
+          "bar_height_deg": 3.3
+        },
+        {
+          "id": "boresightLock",
+          "types": [
+            "cone"
+          ],
+          "width_deg": 1.25
+        },
+        {
+          "id": "bvrLockTws",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 2,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "bvrLockSearch",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 8,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "radarTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "radarHmdLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 0.75,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "radarHmdTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "irstSearchWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "irstSearchNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "irstBvrLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "irstBoresightLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 1
+        },
+        {
+          "id": "irstHmdLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 1.5,
+          "bar_height_deg": 1
+        },
+        {
+          "id": "irstTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "irstHmdTrack",
+          "types": [
+            "no"
+          ]
+        }
+      ],
+      "signals": [
+        "irstSearch",
+        "irstTrack",
+        "mprfSearch",
+        "mprfTwsTrack",
+        "mprfTrack",
+        "mprfAcm",
+        "hprfSearch",
+        "hprfTwsTrack",
+        "hprfVelocitySearch",
+        "GTMSearch",
+        "GTMTrack",
+        "seaSearch",
+        "seaTrack",
+        "hmdLock"
+      ]
+    },
     "cn_krkz2200.blkx": {
       "path": "aces.vromfs.bin_u/gamedata/sensors/cn_krkz2200.blkx",
       "name": "K/RKZ",
@@ -7081,7 +7513,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -7416,7 +7848,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         },
         {
@@ -8103,7 +8535,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -8671,7 +9103,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         },
         {
@@ -9655,7 +10087,7 @@
       "transceivers": [
         {
           "id": "track",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -9692,7 +10124,7 @@
       "transceivers": [
         {
           "id": "track",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -9729,7 +10161,7 @@
       "transceivers": [
         {
           "id": "track",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -10412,7 +10844,7 @@
       "transceivers": [
         {
           "id": "track",
-          "visibility_type": "optic",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -10480,7 +10912,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -10528,7 +10960,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -10576,7 +11008,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -10624,7 +11056,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -10801,7 +11233,8 @@
         "acmLock",
         "acmTrack",
         "GTMSearch",
-        "GTMTrack"
+        "GTMTrack",
+        "hmdLock"
       ]
     },
     "su_l-140.blkx": {
@@ -10837,7 +11270,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -10968,7 +11401,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -11099,7 +11532,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         },
         {
@@ -11239,7 +11672,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         },
         {
@@ -11379,7 +11812,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -11600,7 +12033,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -11809,7 +12242,12 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprfVelocity",
+          "visibility_type": "",
           "active": true
         },
         {
@@ -12014,6 +12452,7 @@
         "acmTrack",
         "irstSearch",
         "irstTrack",
+        "hprfVelocitySearch",
         "GTMSearch",
         "GTMTrack",
         "seaSearch",
@@ -12036,13 +12475,18 @@
           "active": true
         },
         {
+          "id": "hprfVelocity",
+          "visibility_type": "",
+          "active": true
+        },
+        {
           "id": "GTM",
           "visibility_type": "",
           "active": true
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -12241,6 +12685,240 @@
         "acmTrack",
         "irstSearch",
         "irstTrack",
+        "hprfVelocitySearch",
+        "GTMSearch",
+        "GTMTrack",
+        "seaSearch",
+        "seaTrack"
+      ]
+    },
+    "su_n_010me_ols_ue.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/su_n_010me_ols_ue.blkx",
+      "name": "N010",
+      "type": "radar",
+      "transceivers": [
+        {
+          "id": "mprf",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprf",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprfVelocity",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "GTM",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "irst",
+          "visibility_type": "",
+          "active": true
+        }
+      ],
+      "scan_patterns": [
+        {
+          "id": "radarSearchManualNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarSearchManualMedium2",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 30,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarSearchManualMedium4",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 30,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarSearchManualWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 60,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarTwsNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarTwsMedium2",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 30,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarTwsMedium4",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 30,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarTwsWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 60,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarBvrLockSearch",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 4,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarBvrLockTws",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 4,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarVerticalLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 33,
+          "bar_height_deg": 3.5
+        },
+        {
+          "id": "radarHmdLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 0.75,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "radarBoresightLock",
+          "types": [
+            "cone"
+          ],
+          "width_deg": 1.75
+        },
+        {
+          "id": "radarHudLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "radarHmdTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "irstBoresightLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 3,
+          "bar_height_deg": 4
+        },
+        {
+          "id": "irstSearchWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 7.5
+        },
+        {
+          "id": "irstSearchNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 7.5
+        },
+        {
+          "id": "irstBvrLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 7.5
+        },
+        {
+          "id": "irstVerticalLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 37.5,
+          "bar_height_deg": 10
+        },
+        {
+          "id": "irstHmdLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 2,
+          "bar_height_deg": 0.3
+        },
+        {
+          "id": "irstTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "irstHmdTrack",
+          "types": [
+            "no"
+          ]
+        }
+      ],
+      "signals": [
+        "mprfSearch",
+        "hprfSearch",
+        "mprfTrack",
+        "hprfTrack",
+        "acmLock",
+        "hmdLock",
+        "acmTrack",
+        "irstSearch",
+        "irstTrack",
+        "hprfVelocitySearch",
         "GTMSearch",
         "GTMTrack",
         "seaSearch",
@@ -12274,7 +12952,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -12494,7 +13172,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -12704,7 +13382,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -12835,7 +13513,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -12966,7 +13644,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -13184,7 +13862,227 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
+          "active": true
+        }
+      ],
+      "scan_patterns": [
+        {
+          "id": "radarSearchManualNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "radarSearchManualMedium",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 30,
+          "bar_height_deg": 1.667
+        },
+        {
+          "id": "radarSearchManualWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 60,
+          "bar_height_deg": 1.875
+        },
+        {
+          "id": "radarTwsNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "radarTwsMedium",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 30,
+          "bar_height_deg": 1.667
+        },
+        {
+          "id": "radarTwsWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 60,
+          "bar_height_deg": 1.875
+        },
+        {
+          "id": "radarFastTws",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 60,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "radarBvrLockSearch",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 4,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "radarBvrLockTws",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 4,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "radarVerticalLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 37.5,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "radarHmdLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 0.75,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "radarBoresightLock",
+          "types": [
+            "cone"
+          ],
+          "width_deg": 1.75
+        },
+        {
+          "id": "radarHudLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "radarTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "radarHmdTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "irstSearchWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 5,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "irstSearchNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 2.5,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "irstBvrLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 4
+        },
+        {
+          "id": "irstVerticalLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 4
+        },
+        {
+          "id": "irstHmdLock",
+          "types": [
+            "pyramide",
+            "pyramide"
+          ],
+          "width_deg": 2,
+          "bar_height_deg": 0.3
+        },
+        {
+          "id": "irstTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "irstHmdTrack",
+          "types": [
+            "no"
+          ]
+        }
+      ],
+      "signals": [
+        "mprfSearch",
+        "hprfSearch",
+        "hprfVelocitySearch",
+        "mprfTwsTrack",
+        "hprfTwsTrack",
+        "mprfTrack",
+        "hprfTrack",
+        "acmLock",
+        "hmdLock",
+        "acmTrack",
+        "irstSearch",
+        "irstTrack",
+        "GTMSearch",
+        "GTMTwsTrack",
+        "seaSearch",
+        "seaTrack"
+      ]
+    },
+    "su_n_035e_ols_35.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/su_n_035e_ols_35.blkx",
+      "name": "N035",
+      "type": "radar",
+      "transceivers": [
+        {
+          "id": "mprf",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprf",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprfVelocity",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "GTM",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "irst",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -13663,7 +14561,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -13757,7 +14655,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -13851,7 +14749,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -13961,7 +14859,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -14071,7 +14969,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -14181,7 +15079,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -14330,6 +15228,14 @@
       "scan_patterns": [],
       "signals": []
     },
+    "su_spo-150-35.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/su_spo-150-35.blkx",
+      "name": "SPO-150-35",
+      "type": "rwr",
+      "transceivers": [],
+      "scan_patterns": [],
+      "signals": []
+    },
     "su_spo-150.blkx": {
       "path": "aces.vromfs.bin_u/gamedata/sensors/su_spo-150.blkx",
       "name": "SPO-150",
@@ -14377,7 +15283,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -14451,6 +15357,14 @@
       "signals": [
         "ranging"
       ]
+    },
+    "su_su_35s_lws.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/su_su_35s_lws.blkx",
+      "name": "LWS",
+      "type": "lws",
+      "transceivers": [],
+      "scan_patterns": [],
+      "signals": []
     },
     "su_tarang.blkx": {
       "path": "aces.vromfs.bin_u/gamedata/sensors/su_tarang.blkx",
@@ -14738,7 +15652,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         },
         {
@@ -14971,7 +15885,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -15597,6 +16511,14 @@
       "scan_patterns": [],
       "signals": []
     },
+    "swd_arexis_rwr.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/swd_arexis_rwr.blkx",
+      "name": "Arexis",
+      "type": "rwr",
+      "transceivers": [],
+      "scan_patterns": [],
+      "signals": []
+    },
     "swd_bow_21.blkx": {
       "path": "aces.vromfs.bin_u/gamedata/sensors/swd_bow_21.blkx",
       "name": "BOW-21",
@@ -15620,7 +16542,7 @@
       "transceivers": [
         {
           "id": "track",
-          "visibility_type": "optic",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -15657,7 +16579,7 @@
       "transceivers": [
         {
           "id": "track",
-          "visibility_type": "optic",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -15694,7 +16616,7 @@
       "transceivers": [
         {
           "id": "track",
-          "visibility_type": "optic",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -15866,7 +16788,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -16158,7 +17080,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -16404,7 +17326,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -16819,7 +17741,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -21224,7 +22146,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -22171,6 +23093,272 @@
         "GTMTrack",
         "seaSearch",
         "seaTrack"
+      ]
+    },
+    "us_an_apg_81.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/us_an_apg_81.blkx",
+      "name": "AN/APG-81",
+      "type": "radar",
+      "transceivers": [
+        {
+          "id": "mprf",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprf",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "hprfVelocity",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "GTM",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "sea",
+          "visibility_type": "",
+          "active": true
+        },
+        {
+          "id": "irst",
+          "visibility_type": "",
+          "active": true
+        }
+      ],
+      "scan_patterns": [
+        {
+          "id": "searchNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "searchMedium",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 35,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "searchWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 35,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "searchFull",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 70,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "twsNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 15,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "twsMedium",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 35,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "twsWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 35,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "twsFull",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 70,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "fastTws",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 70,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "superScan",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 25,
+          "bar_height_deg": 2.5
+        },
+        {
+          "id": "boresightLock",
+          "types": [
+            "cone"
+          ],
+          "width_deg": 1.25
+        },
+        {
+          "id": "bvrLockTws",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 2,
+          "bar_height_deg": 2
+        },
+        {
+          "id": "bvrLockSearch",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 8,
+          "bar_height_deg": 2.25
+        },
+        {
+          "id": "radarTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "radarHmdLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 0.75,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "radarHmdTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "irstSearchWide",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "irstSearchNarrow",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "irstBvrLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "irstVerticalLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 10,
+          "bar_height_deg": 1.5
+        },
+        {
+          "id": "irstHmdLock",
+          "types": [
+            "pyramide"
+          ],
+          "width_deg": 1.5,
+          "bar_height_deg": 1
+        },
+        {
+          "id": "irstTrack",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "irstHmdTrack",
+          "types": [
+            "no"
+          ]
+        }
+      ],
+      "signals": [
+        "irstSearch",
+        "irstTrack",
+        "mprfSearch",
+        "mprfTwsTrack",
+        "mprfTrack",
+        "mprfAcm",
+        "hprfSearch",
+        "hprfTwsTrack",
+        "hprfVelocitySearch",
+        "GTMSearch",
+        "GTMTrack",
+        "seaSearch",
+        "seaTrack",
+        "hmdLock"
+      ]
+    },
+    "us_an_apg_81_esm.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/us_an_apg_81_esm.blkx",
+      "name": "AN/APG-81 ESM",
+      "type": "radar",
+      "transceivers": [
+        {
+          "id": "common",
+          "visibility_type": "",
+          "active": false
+        }
+      ],
+      "scan_patterns": [
+        {
+          "id": "searchWide",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "bvrLockSearch",
+          "types": [
+            "no"
+          ]
+        },
+        {
+          "id": "track",
+          "types": [
+            "no"
+          ]
+        }
+      ],
+      "signals": [
+        "search",
+        "track"
       ]
     },
     "us_an_apg_82_v_1.blkx": {
@@ -23134,7 +24322,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -23601,7 +24789,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -23633,6 +24821,14 @@
         "search",
         "track"
       ]
+    },
+    "us_an_asq_239.blkx": {
+      "path": "aces.vromfs.bin_u/gamedata/sensors/us_an_asq_239.blkx",
+      "name": "AN/ASQ-239",
+      "type": "rwr",
+      "transceivers": [],
+      "scan_patterns": [],
+      "signals": []
     },
     "us_an_avr-2.blkx": {
       "path": "aces.vromfs.bin_u/gamedata/sensors/us_an_avr-2.blkx",
@@ -24047,7 +25243,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -24087,7 +25283,7 @@
       "transceivers": [
         {
           "id": "common",
-          "visibility_type": "radarIntercept",
+          "visibility_type": "",
           "active": false
         }
       ],
@@ -24140,7 +25336,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
@@ -24308,7 +25504,7 @@
         },
         {
           "id": "irst",
-          "visibility_type": "infraRed",
+          "visibility_type": "",
           "active": true
         }
       ],
