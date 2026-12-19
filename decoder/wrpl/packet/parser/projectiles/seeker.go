@@ -3,9 +3,11 @@ package projectiles
 import "math"
 
 const (
-	seekerRadarBits           = 607
-	seekerRadarTransitionBits = 639
-	seekerIRBits              = 283
+	seekerRadarBits                   = 607
+	seekerRadarTransitionBits         = 639
+	seekerRadarExtendedBits           = 609
+	seekerRadarExtendedTransitionBits = 641
+	seekerIRBits                      = 283
 )
 
 // SeekerKind identifies only the fixed layouts established for the in-flight
@@ -81,7 +83,7 @@ func (m RawMotion) SeekerState() (SeekerState, bool) {
 		default:
 			return state, true
 		}
-		decodeRadarSeekerValues(&state, 0)
+		decodeRadarSeekerValues(&state, 11, 340, 454)
 	case seekerRadarTransitionBits:
 		state.Kind = SeekerKindRadar
 		mode, ok := readSeekerMSBBits(state.RawBits, state.BitLength, 8, 3)
@@ -90,7 +92,30 @@ func (m RawMotion) SeekerState() (SeekerState, bool) {
 		}
 		state.Mode = SeekerModeTrack
 		state.Transition = true
-		decodeRadarSeekerValues(&state, 32)
+		decodeRadarSeekerValues(&state, 43, 372, 486)
+	case seekerRadarExtendedBits, seekerRadarExtendedTransitionBits:
+		// WeaponSync in 101421 and 101431 adds one bit before the estimate
+		// and a second before LOS. Match the block itself, not the map or model.
+		header, ok := readSeekerMSBBits(state.RawBits, state.BitLength, 8, 4)
+		if !ok {
+			return state, true
+		}
+		var extra uint16
+		switch {
+		case state.BitLength == seekerRadarExtendedBits && header == 0b0011:
+			state.Mode = SeekerModeSearch
+		case state.BitLength == seekerRadarExtendedBits && header == 0b1111:
+			state.Mode = SeekerModeTrack
+		case state.BitLength == seekerRadarExtendedTransitionBits && header>>2 == 0b10:
+			// All four 10xx variants carry the same 32-bit extension.
+			state.Mode = SeekerModeTrack
+			state.Transition = true
+			extra = 32
+		default:
+			return state, true
+		}
+		state.Kind = SeekerKindRadar
+		decodeRadarSeekerValues(&state, 12+extra, 342+extra, 456+extra)
 	case seekerIRBits:
 		state.Kind = SeekerKindIR
 		readSeekerLOS(&state, 58)
@@ -98,10 +123,10 @@ func (m RawMotion) SeekerState() (SeekerState, bool) {
 	return state, true
 }
 
-func decodeRadarSeekerValues(state *SeekerState, shift uint16) {
+func decodeRadarSeekerValues(state *SeekerState, targetOffset, losOffset, rangeOffset uint16) {
 	var estimate [3]float32
 	for i := range estimate {
-		bits, ok := readSeekerLEBits(state.RawBits, state.BitLength, int(11+shift)+i*32, 32)
+		bits, ok := readSeekerLEBits(state.RawBits, state.BitLength, int(targetOffset)+i*32, 32)
 		if !ok {
 			return
 		}
@@ -111,8 +136,8 @@ func decodeRadarSeekerValues(state *SeekerState, shift uint16) {
 		state.TargetEstimate = estimate
 		state.HasTargetEstimate = true
 	}
-	readSeekerLOS(state, 340+shift)
-	if value, ok := readSeekerLEBits(state.RawBits, state.BitLength, int(454+shift), 16); ok {
+	readSeekerLOS(state, losOffset)
+	if value, ok := readSeekerLEBits(state.RawBits, state.BitLength, int(rangeOffset), 16); ok {
 		state.RangeMeters = uint16(value)
 		state.HasRange = true
 	}

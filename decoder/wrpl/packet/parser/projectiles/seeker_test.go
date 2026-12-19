@@ -164,6 +164,56 @@ func TestSeekerStateDecodesFixedLayouts(t *testing.T) {
 	})
 }
 
+func TestExtendedRadarSeeker(t *testing.T) {
+	const entity = uint32(0x001f8c03)
+	for _, tc := range []struct {
+		length uint16
+		header uint64
+		want   SeekerMode
+	}{
+		{609, 3, SeekerModeSearch}, {609, 15, SeekerModeTrack},
+		{641, 8, SeekerModeTrack}, {641, 9, SeekerModeTrack}, {641, 10, SeekerModeTrack}, {641, 11, SeekerModeTrack},
+		{609, 14, SeekerModeUnknown}, {641, 15, SeekerModeUnknown}, {610, 15, SeekerModeUnknown},
+	} {
+		raw := newSeekerBits(int(tc.length))
+		putSeekerMSBBits(raw, 8, 4, tc.header)
+		start, los, rng := 12, 342, 456
+		if tc.length == 641 {
+			putSeekerLEBits(raw, 12, 32, 0xaf3481ab)
+			start, los, rng = 44, 374, 488
+		}
+		want := [3]float32{-9987.63, 5296.56, -34178.43}
+		for i, v := range want {
+			putSeekerFloat(raw, start+32*i, v)
+		}
+		putSeekerInt16(raw, los+32, -32767)
+		putSeekerLEBits(raw, rng, 16, 17439)
+		p, n, err := parseOne(t, seekerTestPacket(entity, raw, tc.length, true), 1)
+		if err != nil || n != 1 {
+			t.Fatalf("%+v: %d samples, %v", tc, n, err)
+		}
+		m := p.Samples[uint64(entity)][0].RawMotion
+		state, ok := m.SeekerState()
+		if !ok || state.Mode != tc.want {
+			t.Fatalf("%+v: %+v", tc, state)
+		}
+		if tc.want == SeekerModeUnknown {
+			if state.Kind != SeekerKindUnknown || state.HasTargetEstimate || state.HasRange || state.HasLineOfSight {
+				t.Fatalf("unexpected fields for %+v", tc)
+			}
+			continue
+		}
+		if state.Kind != SeekerKindRadar || state.Transition != (tc.length == 641) || !state.HasTargetEstimate || state.TargetEstimate != want ||
+			!state.HasLineOfSight || state.LineOfSight != [3]float32{0, 0, -1} || !state.HasRange || state.RangeMeters != 17439 {
+			t.Fatalf("%+v: %+v", tc, state)
+		}
+		m.SeekerRawBits = m.SeekerRawBits[:len(m.SeekerRawBits)-1]
+		if _, ok := m.SeekerState(); ok {
+			t.Fatalf("accepted short block %+v", tc)
+		}
+	}
+}
+
 func TestUnknownSeekerLengthIsRetainedWithoutHardError(t *testing.T) {
 	const entity = uint32(0x001f8c04)
 	raw := []byte{0xa0, 0xc0}
