@@ -359,3 +359,11 @@ dialog .done { margin-top:16px; padding:6px 20px; float:right; }
 }
 
 #groundMaps #gmSize button { padding-inline:1px; font-size:12px; }
+
+#groundMaps #gmSize { display:grid; grid-template-columns:repeat(4,1fr); }
+#groundMaps #gmSize button { padding:4px 1px; }
+#groundMaps #gmQuality { width:64%; font-size:12px; }
+#groundMaps aside { padding-block:10px; }
+#groundMaps #gmLayer button { padding-block:4px; }
+#groundMaps .gmLabel { margin:9px 0 5px; }
+#gmCombat p { min-height:0; }

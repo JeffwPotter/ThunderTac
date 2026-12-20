@@ -29,7 +29,7 @@ def check(db, sid, result):
         else:
             _, at, east, north = previous
             if 0 < t-at <= 2000:
-                cells[east//5, north//5][team-1] += t-at
+                cells[east//0.5, north//0.5][team-1] += t-at
         if spawn == 1 and t-start <= 120000:
             routes[-1]['Points'].append([math.floor(x*100), math.floor(z*100), t-start])
         previous = unit, t, x, z
@@ -44,8 +44,8 @@ def combat(page, db, sid, result, output, name):
     teams = dict(db.execute('SELECT slot,team FROM players WHERE session_id=?', (sid,)))
     expected = defaultdict(lambda: [0, 0])
     for row in db.execute("""SELECT killer_kind,victim_kind,killer_slot,victim_slot,
-                            killer_x,killer_z,victim_x,victim_z,team_kill
-                            FROM engagements WHERE session_id=?""", (sid,)):
+                            coalesce(shooter_x,killer_x),coalesce(shooter_z,killer_z),victim_x,victim_z,team_kill,attribution
+                            FROM engagements LEFT JOIN firing_positions USING(session_id,event_no) WHERE session_id=?""", (sid,)):
         for side in (0, 1):
             x, z = row[4+2*side:6+2*side]
             team = teams.get(row[2+side])
@@ -54,16 +54,18 @@ def combat(page, db, sid, result, output, name):
                 continue
             if not side and (row[8] or team==other):
                 continue
-            counts = expected[x//5,z//5,team,side]
+            quality = {'matched':1,'aligned':2}.get(row[9],0)
+            counts = expected[x//0.5,z//0.5,team,side,quality]
             counts[0] += 1
             counts[1] += int(row[1-side]=='ground' and other==3-team and not row[8])
-    assert sorted(result['Combat']) == sorted([*k,*v] for k,v in expected.items())
+    assert sorted(result['Combat']) == sorted([*k[:4],*v,k[4]] for k,v in expected.items())
 
-    def verify(layer, size=100, team=0, duel=False, minimum=0):
+    def verify(layer, size=100, team=0, duel=False, minimum=0, confidence=0):
         cells = defaultdict(lambda: [0,0])
-        for (x,z,t,side), counts in expected.items():
+        for (x,z,t,side,quality), counts in expected.items():
+            if quality < confidence: continue
             if not team or t==team:
-                cells[x*5//size,z*5//size][side] += counts[int(duel)]
+                cells[x*0.5//size,z*0.5//size][side] += counts[int(duel)]
         cells = {k:v for k,v in cells.items() if sum(v)>=max(1,minimum)}
         k = sum(v[0] for v in cells.values())
         d = sum(v[1] for v in cells.values())
@@ -75,7 +77,7 @@ def combat(page, db, sid, result, output, name):
 
     for layer in ('kills','deaths','kd'):
         page.click('#gmLayer [value='+layer+']')
-        for size in [5,10,25,50,200,100]:
+        for size in [1,2.5,5,10,25,50,200,100]:
             page.click(f'#gmSize [value="{size}"]')
             verify(layer,size=size)
             if size==10:
@@ -92,7 +94,7 @@ def combat(page, db, sid, result, output, name):
         tiles = page.evaluate("window.tiles")
         assert len(tiles)==n,(layer,len(tiles),n,tiles[:2])
         bounds = list(result['Objectives'])
-        for key, width in [('Cells',5),('Combat',5)]:
+        for key, width in [('Cells',0.5),('Combat',0.5)]:
             for x,z,*_ in result[key]:
                 bounds.extend([(x*width,z*width),((x+1)*width,(z+1)*width)])
         bounds.extend((x/100,z/100) for r in result['Routes'] for x,z,_ in r['Points'])
@@ -100,8 +102,8 @@ def combat(page, db, sid, result, output, name):
         cx,cz = (max(xs)+min(xs))/2,(max(zs)+min(zs))/2
         width,height = page.eval_on_selector('#gmPlot canvas','c=>[c.clientWidth,c.clientHeight]')
         cells = defaultdict(lambda:[0,0])
-        for (x,z,t,side),counts in expected.items():
-            cells[x//20,z//20][side]+=counts[0]
+        for (x,z,t,side,quality),counts in expected.items():
+            cells[x//200,z//200][side]+=counts[0]
         seen = set()
         for px,py,w,h,color in tiles:
             scale = (w+1.2)/100
@@ -121,6 +123,9 @@ def combat(page, db, sid, result, output, name):
             page.click(f'#gmTeams [value="{team}"]')
             verify(layer,team=team)
     print('combat',name,k,d,n,flush=True)
+    for level in [1,2,0]:
+        page.select_option('#gmQuality',str(level))
+        verify('kd',confidence=level)
     page.check('#gmDuel')
     verify('kd',duel=True)
     page.uncheck('#gmDuel')
@@ -183,11 +188,11 @@ try:
             page.wait_for_selector('#gmStatus',state='hidden')
             assert 'ground spawns' in page.inner_text('#gmSummary')
             page.screenshot(path=output/(name+'-density.png'))
-            for size in [5,10,25,50,100,200]:
+            for size in [1,2.5,5,10,25,50,100,200]:
                 page.click(f'#gmSize [value="{size}"]')
                 times = defaultdict(int)
                 for x,z,a,b in result['Cells']:
-                    times[x*5//size,z*5//size] += a+b
+                    times[x*0.5//size,z*0.5//size] += a+b
                 peak = float(page.inner_text('#gmPeak').replace(' s','').replace(',',''))
                 assert abs(peak-max(times.values())/1000)<0.006
                 if size==5:

@@ -15,10 +15,11 @@ type openingTrack struct {
 }
 type groundMap struct {
 	Matches    int
-	Combat     [][6]int // 5 m east/north, team, 0 kill or 1 death, total, ground PvP subset
+	CellMetres float64
+	Combat     [][7]int // half-metre east/north, team, 0 kill or 1 death, total, ground PvP subset, shot quality
 	Samples    [2]int
 	Spawns     [2]int
-	Cells      [][4]int // 5 m east and north grid indices, milliseconds for each team
+	Cells      [][4]int // half-metre east and north grid indices, milliseconds for each team
 	Routes     []openingTrack
 	Objectives [][2]int
 }
@@ -54,7 +55,7 @@ func (g *groundIndexer) mapHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
-	var out groundMap
+	out := groundMap{CellMetres: 0.5}
 	if _, err := db.run("BEGIN"); err != nil {
 		return out, err
 	}
@@ -100,7 +101,7 @@ func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
 		} else if dt := row[4] - last[4]; dt > 0 && dt <= 2000 {
 			// Charge observed time to the preceding cell. Never give a stationary
 			// player credit for a recording gap or extrapolate past the final sample.
-			key := [2]int{int(math.Floor(float64(last[5]) / 500)), int(math.Floor(float64(last[6]) / 500))}
+			key := [2]int{int(math.Floor(float64(last[5]) / 50)), int(math.Floor(float64(last[6]) / 50))}
 			ms := cells[key]
 			ms[team] += dt
 			cells[key] = ms
@@ -135,21 +136,23 @@ func readCombatCells(db groundDB, filter, id string, out *groundMap) error {
 		}
 		// SQLite casts towards zero. Subtract one for negative fractional indices.
 		const query = `WITH events AS (
- SELECT e.%[1]s_x/5.0 AS east, e.%[1]s_z/5.0 AS north, p.team,
+ SELECT (CASE WHEN %[4]d=0 THEN coalesce(f.shooter_x,e.killer_x) ELSE e.victim_x END)*2 AS east,
+ (CASE WHEN %[4]d=0 THEN coalesce(f.shooter_z,e.killer_z) ELSE e.victim_z END)*2 AS north,p.team,
+ CASE f.attribution WHEN 'aligned' THEN 2 WHEN 'matched' THEN 1 ELSE 0 END AS quality,
    CASE WHEN e.team_kill=0 AND e.%[2]s_kind='ground' AND opponent.team=3-p.team THEN 1 ELSE 0 END AS duel
- FROM matches m JOIN engagements e USING(session_id)
+ FROM matches m JOIN engagements e USING(session_id) LEFT JOIN firing_positions f USING(session_id,event_no)
  JOIN spawns s ON s.session_id=m.session_id AND s.unit=e.%[1]s_unit
  JOIN players p ON p.session_id=m.session_id AND p.slot=s.slot
  LEFT JOIN players opponent ON opponent.session_id=m.session_id AND opponent.slot=e.%[2]s_slot
  WHERE %[3]s AND p.team IN (1,2) AND e.%[1]s_kind='ground'
- AND e.%[1]s_x IS NOT NULL AND e.%[1]s_z IS NOT NULL
+ AND east IS NOT NULL AND north IS NOT NULL
  AND (%[4]d=1 OR (e.team_kill=0 AND (opponent.team IS NULL OR opponent.team<>p.team)))
  )
  SELECT CAST(east AS INTEGER)-(east<CAST(east AS INTEGER)),
- CAST(north AS INTEGER)-(north<CAST(north AS INTEGER)),team,count(*),sum(duel)
- FROM events GROUP BY 1,2,3 ORDER BY 1,2,3`
-		err := db.rows(fmt.Sprintf(query, role, other, filter, side), 5, func(r []int) {
-			out.Combat = append(out.Combat, [6]int{r[0], r[1], r[2], side, r[3], r[4]})
+ CAST(north AS INTEGER)-(north<CAST(north AS INTEGER)),team,count(*),sum(duel),quality
+ FROM events GROUP BY 1,2,3,6 ORDER BY 1,2,3,6`
+		err := db.rows(fmt.Sprintf(query, role, other, filter, side), 6, func(r []int) {
+			out.Combat = append(out.Combat, [7]int{r[0], r[1], r[2], side, r[3], r[4], r[5]})
 		}, id)
 		if err != nil {
 			return err

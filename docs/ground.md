@@ -168,10 +168,17 @@ See [the schema](../viewer/server/analytics.sql) for keys and indexes.
   totals. Use session ID and slot for joins within a match.
 - `spawns` numbers each player's ground lives starting at one. Duration is
   the recorded end minus start. A surviving player can have a short track.
-- `positions` retains the first sample, actual samples at least one second
-  apart, and the last sample. Times are replay milliseconds. X is east, Y is
-  altitude and Z is north in metres. Account for gaps and short final intervals
-  when computing dwell time.
+- `positions` retains original samples for one second on either side of kill
+  events and linked firing times for participating ground units. Elsewhere
+  it keeps starts, stops, turns, movement of 0.75 m or more and time-based
+  samples at 250 ms while moving or 1 s while stationary, subject to available
+  tracks. Times are replay milliseconds. X is east, Y is altitude and Z is north.
+- `firing_positions` links to engagements by session and event number. It stores
+  both vehicles at firing time when track coverage permits, body orientation,
+  gun angles, range and a simulated hit-time estimate where available. Estimates
+  remain separate from the recorded death location. Version 2 of the index
+  adds this table and refreshes available files. Missing original files keep
+  their previous samples and use kill-time fallback coordinates.
 - `engagements` records kill events including aircraft, team kills and missing
   participants. Distance is 3D separation at kill time using nearby track
   samples. It can differ from firing range. Unavailable distances are NULL.
@@ -186,13 +193,13 @@ Select one team or both, and either the current match or all indexed matches
 with the same level and mission file. Team numbers are replay team IDs.
 Scroll to zoom, drag to pan, use Fit to reset, and press Escape to return.
 
-Choose 5, 10, 25, 50, 100 or 200 m cells. The map uses 5 m bins derived from
-the indexed coordinates, then combines bins for larger areas. Zoom up to 24×
+Choose 1, 2.5, 5, 10, 25, 50, 100 or 200 m cells. The map uses 0.5 m bins from
+the indexed coordinates, then combines bins for larger areas. Zoom up to 48×
 for close inspection. After a zoom or pan the viewer redraws terrain from the
 available height and object data. The source resolution is unchanged.
 
-**Player density** defaults to 10 m squares across ground lives. Fast vehicles
-can cross multiple 5 m cells between the roughly one-second recorded samples.
+**Player density** defaults to 10 m squares across ground lives. A 1 m cell
+does not establish the absolute accuracy of the original vehicle positions.
 It assigns the interval between samples to the earlier position and ignores
 gaps over two seconds. The scale uses the square root of the selected time
 relative to the largest cell. This keeps low-traffic paths visible. Compare
@@ -206,10 +213,26 @@ effective. The objective overlay uses the selected match's markers.
 
 **Kill heatmap**, **Death heatmap** and **Positional K/D** use 25 m
 squares by default. Use larger cells when individual events are too sparse.
-Each side of an event is counted independently at its recorded position at
-kill time. Ground vehicle kills exclude friendly fire. Ground vehicle deaths
-include losses to aircraft and unknown attackers. The default can include
-AI targets. A missing position contributes no location for that side.
+The kill layer and K/D use firing positions where available. Deaths use
+the victim's kill-time position. Friendly kills are excluded from kill counts.
+Ground deaths include losses to aircraft and unknown attackers.
+
+**All events** includes the kill-time fallback for shots without reliable links.
+**Matched shots** requires a unique decoder-tagged shot with the same shooter,
+victim and ammunition within six seconds before the kill. The shooter track
+must bracket the firing time within 200 ms or have a sample at that instant.
+**Arc aligned** additionally requires a tracked ground target, a simulated
+vehicle intersection within 5 m and a simulated end within 500 ms of the kill.
+Filters restrict both sides of the event. A simulated match is supporting
+evidence only, especially because the decoder adjusts elevation using the target.
+
+For cover diagnostics run `viewer/web/tests/ground_cover.py` with an isolated
+study library, terrain directory and destination CSV. It requires NumPy. The
+script checks reconstructed arcs against the detail height grid and oriented
+static object boxes at 0.5 m intervals, excluding 5 m at either end. Evaluate
+aligned paths separately. Boxes can include open space, walls can be penetrated,
+and a destroyed object may still exist in the terrain data. These flags should
+not be used to reject a shot or guarantee cover.
 
 Choose **Ground vs ground only** to restrict both sides to opposing players
 in ground vehicles. The team filter applies to the vehicle in each location.

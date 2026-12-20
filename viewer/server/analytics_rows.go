@@ -31,6 +31,7 @@ type groundPlayer struct {
 
 type groundUnit struct {
 	wUnit
+	roll         []float64
 	GroundRating struct {
 		Class, Source string
 		BR            *float64
@@ -52,7 +53,7 @@ func nullable[T any](p *T) any {
 }
 
 func (f *groundFile) insert(db groundDB, markers []groundArea) error {
-	data, err := readZipEntries(f.path, map[string]bool{"players.json": true, "units.json": true, "events.json": true, "tracks.bin": true, "map.json": true})
+	data, err := readZipEntries(f.path, map[string]bool{"players.json": true, "units.json": true, "events.json": true, "tracks.bin": true, "map.json": true, "shots.json": true})
 	if err != nil {
 		return err
 	}
@@ -97,6 +98,10 @@ func (f *groundFile) insert(db groundDB, markers []groundArea) error {
 			return fmt.Errorf("unit %d: %w", i, err)
 		}
 	}
+	fixes, windows, err := matchFiringPositions(data["shots.json"], events, units)
+	if err != nil {
+		return fmt.Errorf("shots.json: %w", err)
+	}
 	spawns := 0
 	for _, p := range players {
 		g, r := p.GroundInfo, p.Results
@@ -136,17 +141,8 @@ func (f *groundFile) insert(db groundDB, markers []groundArea) error {
 				return err
 			}
 			spawns++
-			// Keep actual samples, including the first and last. Never fill gaps.
-			last := -1000.0
-			for j, t := range u.T {
-				if t == last || (t < last+1000 && j != u.n()-1) {
-					continue
-				}
-				_, err = db.run("INSERT INTO positions VALUES(?,?,?,?,?,?)", id, n, t, u.X[j], u.Y[j], u.Z[j])
-				if err != nil {
-					return err
-				}
-				last = t
+			if err = u.indexTrack(db, id, windows[n]); err != nil {
+				return err
 			}
 		}
 	}
@@ -175,6 +171,11 @@ func (f *groundFile) insert(db groundDB, markers []groundArea) error {
 		if err != nil {
 			return err
 		}
+		if k.kind == "ground" {
+			if err = fixes[i].store(db, id, i); err != nil {
+				return err
+			}
+		}
 	}
 	areas, source := markers, "rbBriefing"
 	if len(areas) == 0 {
@@ -202,6 +203,12 @@ func (u *groundUnit) readTrack(data []byte) error {
 	for _, c := range u.Columns {
 		var dst *[]float64
 		switch c.Name {
+		case "heading":
+			dst = &u.Heading
+		case "roll":
+			dst = &u.roll
+		case "pitch":
+			dst = &u.Pitch
 		case "t":
 			dst = &u.T
 		case "x":

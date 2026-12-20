@@ -46,13 +46,13 @@ func TestGroundMapScopeAndGaps(t *testing.T) {
 			t.Fatalf("scope or route mismatch %+v", result)
 		}
 		if all {
-			if len(result.Combat) != 4 || result.Combat[2] != [6]int{24, -10, 1, 1, 3, 2} {
+			if len(result.Combat) != 4 || result.Combat[2] != [7]int{240, -100, 1, 1, 3, 2, 0} {
 				t.Fatalf("mission combat totals %v", result.Combat)
 			}
-		} else if len(result.Combat) != 3 || result.Combat[0] != [6]int{-1, 10, 1, 0, 1, 1} || result.Combat[1] != [6]int{24, -10, 1, 1, 1, 0} || result.Combat[2] != [6]int{24, -10, 2, 1, 2, 2} {
+		} else if len(result.Combat) != 3 || result.Combat[0] != [7]int{-1, 100, 1, 0, 1, 1, 0} || result.Combat[1] != [7]int{240, -100, 1, 1, 1, 0, 0} || result.Combat[2] != [7]int{240, -100, 2, 1, 2, 2, 0} {
 			t.Fatalf("incorrect location or team %v", result.Combat)
 		}
-		if len(result.Cells) != 2 || result.Cells[0] != [4]int{-5, 0, 250, 250 * bit(all)} || result.Cells[1] != [4]int{-1, 4, 3010, 3010 * bit(all)} {
+		if len(result.Cells) != 2 || result.Cells[0] != [4]int{-50, 0, 250, 250 * bit(all)} || result.Cells[1] != [4]int{-1, 49, 3010, 3010 * bit(all)} {
 			t.Fatalf("negative coordinates, time gaps or team totals incorrect %+v", result.Cells)
 		}
 	}

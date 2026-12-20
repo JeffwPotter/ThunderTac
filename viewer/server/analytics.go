@@ -60,13 +60,13 @@ func inspectGround(path string, markers []byte) (*groundFile, error) {
 	}
 	defer z.Close()
 	h := sha256.New()
-	fmt.Fprintf(h, "ground-v1:%x", sha256.Sum256(markers))
+	fmt.Fprintf(h, "ground-v2:%x", sha256.Sum256(markers))
 	var m groundManifest
 	var inputBytes uint64
 	seen := map[string]bool{}
 	for _, f := range z.File {
 		switch f.Name {
-		case "manifest.json", "players.json", "units.json", "events.json", "map.json", "tracks.bin":
+		case "manifest.json", "players.json", "units.json", "events.json", "map.json", "tracks.bin", "shots.json":
 			if seen[f.Name] || f.UncompressedSize64 > 512<<20 || inputBytes+f.UncompressedSize64 > 768<<20 {
 				return nil, fmt.Errorf("invalid or oversized entry %s", f.Name)
 			}
@@ -107,13 +107,13 @@ func setupGround(db groundDB) error {
 	if err != nil {
 		return err
 	}
-	if v > 1 {
+	if v > 2 {
 		return fmt.Errorf("newer ground database version %d", v)
 	}
 	if _, err = db.run("PRAGMA foreign_keys=ON"); err != nil {
 		return err
 	}
-	if v == 1 {
+	if v == 2 {
 		return nil
 	}
 	if _, err = db.run("BEGIN IMMEDIATE"); err != nil {
@@ -127,7 +127,7 @@ func setupGround(db groundDB) error {
 			return err
 		}
 	}
-	if _, err = db.run("PRAGMA user_version=1"); err != nil {
+	if _, err = db.run("PRAGMA user_version=2"); err != nil {
 		return err
 	}
 	_, err = db.run("COMMIT")

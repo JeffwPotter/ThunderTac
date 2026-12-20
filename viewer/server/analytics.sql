@@ -38,3 +38,12 @@ CREATE INDEX IF NOT EXISTS matches_map ON matches(map,mission,started_utc);
 CREATE INDEX IF NOT EXISTS players_user ON players(user_id);
 CREATE INDEX IF NOT EXISTS engagements_killer ON engagements(session_id,killer_unit);
 CREATE INDEX IF NOT EXISTS engagements_victim ON engagements(session_id,victim_unit);
+CREATE TABLE IF NOT EXISTS firing_positions (
+ session_id TEXT, event_no INTEGER, attribution TEXT NOT NULL, fire_ms INTEGER,
+ shooter_x REAL, shooter_y REAL, shooter_z REAL, target_x REAL, target_y REAL, target_z REAL,
+ bearing_deg REAL, elevation_deg REAL, heading_deg REAL, pitch_deg REAL, roll_deg REAL,
+ range_m REAL, sample_gap_ms REAL, estimated_hit_ms INTEGER,
+ estimated_victim_x REAL, estimated_victim_y REAL, estimated_victim_z REAL,
+ PRIMARY KEY(session_id,event_no),
+ FOREIGN KEY(session_id,event_no) REFERENCES engagements ON DELETE CASCADE
+) WITHOUT ROWID;

@@ -2,7 +2,7 @@ import { groundHeight, type Session } from './data';
 
 type Track = { Team: number; Points: [number, number, number][] };
 type MapData = {
-  Combat: [number,number,number,number,number,number][];
+  CellMetres:number; Combat: [number,number,number,number,number,number,number][];
   Matches: number; Spawns: number[]; Samples: number[];
   Cells: [number, number, number, number][]; Routes: Track[]; Objectives: number[][];
 };
@@ -27,7 +27,7 @@ const template = `
   <div id="gmTeams"><button value="0">Both</button><button value="1">Team 1</button><button value="2">Team 2</button></div>
   <section id="gmResolution">
     <div class="gmLabel">Cell size · metres</div>
-    <div id="gmSize"><button value="5">5</button><button value="10">10</button><button value="25">25</button><button value="50">50</button><button value="100">100</button><button value="200">200</button></div>
+    <div id="gmSize"><button value="1">1</button><button value="2.5">2.5</button><button value="5">5</button><button value="10">10</button><button value="25">25</button><button value="50">50</button><button value="100">100</button><button value="200">200</button></div>
   </section>
   <section id="gmDensity">
     <div class="gmLabel">Time per cell</div>
@@ -44,6 +44,7 @@ const template = `
     <div id="gmMetric" class="gmLabel"></div>
     <div id="gmKey"></div>
     <p id="gmNote"></p>
+    <label title="Filter both sides of the engagement by confidence in the firing position">Shot data<select id="gmQuality"><option value="0">All events</option><option value="1">Matched shots</option><option value="2">Arc aligned</option></select></label>
     <label title="Only kills between opposing players in ground vehicles">Ground vs ground only<input type="checkbox" id="gmDuel"></label>
     <label title="At least three kills and deaths combined in this cell">Hide cells under 3 events<input type="checkbox" id="gmMin"></label>
   </section>
@@ -105,7 +106,7 @@ export function openGroundMaps(s:Session, title:string) {
   dlg.showModal();
   let data:MapData|undefined, base:HTMLCanvasElement, team=0, duration=60, layer='density', gridSize=10;
   let densitySize=10, combatSize=25;
-  const sourceSize=5;
+  let sourceSize=0.5;
   let cx=0,cz=0,span=1,zoom=1,shiftX=0,shiftY=0,scale=1,ox=0,oy=0;
   let controller:AbortController;
   const X=(x:number)=>ox+(x-cx)*scale, Y=(z:number)=>oy-(z-cz)*scale;
@@ -117,10 +118,11 @@ export function openGroundMaps(s:Session, title:string) {
   rc.fillStyle=grad; rc.fillRect(0,0,256,1);
   const colors=Array.from({length:256},(_,i)=>'rgb('+rc.getImageData(i,0,1,1).data.slice(0,3).join(',')+')');
   dlg.querySelector<HTMLElement>('.gmRamp')!.style.background='linear-gradient(to right,'+palette.join(',')+')';
-  type Cell = {i:number; j:number; kills:number; deaths:number};
+  type Cell = {i:number; j:number; kills:number; deaths:number; fallback:number; aligned:number};
   const labelsOnMap: [number,number,string][]=[];
   const combatCells = new Map<string,Cell>();
   const duel = el('Duel') as HTMLInputElement;
+  const quality=el('Quality') as HTMLSelectElement;
   const minThree = el('Min') as HTMLInputElement;
   const kills = ['#218b85','#22c795','#66ec91','#bef562','#fff69a'];
   const deaths = ['#ac466e','#e24c63','#ff7548','#ffa344','#ffdf89'];
@@ -129,25 +131,27 @@ export function openGroundMaps(s:Session, title:string) {
     const isKD = layer==='kd', isKill = layer==='kills';
     const field = isKill ? 'kills' : 'deaths';
     combatCells.clear();
-    for(const [x,z,t,side,total,duels] of map.Combat||[]) {
-      if(team && t!==team) continue;
+    for(const [x,z,t,side,total,duels,confidence] of map.Combat||[]) {
+      if((team && t!==team)||confidence<+quality.value) continue;
       const count=duel.checked?duels:total;
       if(!count) continue;
       const i=Math.floor(x*sourceSize/gridSize),j=Math.floor(z*sourceSize/gridSize),key=i+','+j;
-      const cell=combatCells.get(key)||{i,j,kills:0,deaths:0};
+      const cell=combatCells.get(key)||{i,j,kills:0,deaths:0,fallback:0,aligned:0};
       cell[side===0?'kills':'deaths']+=count;
+      if(side===0 && confidence===0)cell.fallback+=count;
+      if(side===0 && confidence===2)cell.aligned+=count;
       combatCells.set(key,cell);
     }
-    let k=0,d=0,peak=0,shown=0;
+    let k=0,d=0,peak=0,shown=0,fallback=0;
     for(const [key,cell] of combatCells){
       if(minThree.checked && cell.kills+cell.deaths<3){combatCells.delete(key);continue;}
-      k+=cell.kills;d+=cell.deaths;peak=Math.max(peak,cell[field]);
+      k+=cell.kills;d+=cell.deaths;fallback+=cell.fallback;peak=Math.max(peak,cell[field]);
     }
     const colors=isKD?kd:isKill?kills:deaths;
     const labels=isKD?['0','< 1','= 1','> 1','0 D']:['1','2','3','4','5+'];
     el('Key').innerHTML=colors.map((v,i)=>'<span style="border-color:'+v+'">'+labels[i]+'</span>').join('');
     el('Metric').textContent=isKD?'Kills per death':isKill?'Kills by attacker location':'Deaths by victim location';
-    el('Note').textContent=isKD?'Cells show kills / deaths. Blue means no deaths. Faded cells have only 1–2 events.':isKill?'Ground vehicle position at kill time. Team kills excluded.':'Where player ground vehicles were destroyed.';
+    el('Note').textContent=isKD?'Cells show kills / deaths. Blue means no deaths. Faded cells have only 1–2 events.':isKill?k-fallback+' firing positions · '+fallback+' at kill time. Hover for shot confidence.':'Where player ground vehicles were destroyed.';
     const size=gridSize*scale;
     c.save();
 
@@ -273,7 +277,7 @@ export function openGroundMaps(s:Session, title:string) {
       }
       c.restore();
     }
-    const distance=scale>8?10:scale>3?20:scale>1?50:scale>0.5?100:250;
+    const distance=scale>15?5:scale>8?10:scale>3?20:scale>1?50:scale>0.5?100:250;
     c.fillStyle='#e9f3ff';c.font='12px Segoe UI';c.fillText(distance+' m',18,h-27);
     c.fillRect(18,h-20,distance*scale,2);
   }
@@ -289,7 +293,7 @@ export function openGroundMaps(s:Session, title:string) {
   }
   function fit(){shiftX=shiftY=0;zoom=1;refresh();}
   function changeZoom(factor:number,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
-    const next=Math.min(24,Math.max(1,zoom*factor));
+    const next=Math.min(48,Math.max(1,zoom*factor));
     if(next===1){fit();return;}
     shiftX+=(x-ox)*(1-next/zoom);shiftY+=(y-oy)*(1-next/zoom);
     zoom=next;draw();
@@ -306,6 +310,7 @@ export function openGroundMaps(s:Session, title:string) {
       if(!res.ok)throw Error();
       const result:MapData=await res.json();
       if(signal.aborted)return;
+      sourceSize=result.CellMetres;
       let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity;
       function include(x:number,z:number) {
         left=Math.min(left,x);right=Math.max(right,x);bottom=Math.min(bottom,z);top=Math.max(top,z);
@@ -328,7 +333,7 @@ export function openGroundMaps(s:Session, title:string) {
   }
   el('Layer').querySelectorAll('button').forEach(b=>b.onclick=()=>{layer=b.value;gridSize=layer==='density'?densitySize:combatSize;refresh();});
   el('Size').querySelectorAll('button').forEach(b=>b.onclick=()=>{gridSize=+b.value;if(layer==='density')densitySize=gridSize;else combatSize=gridSize;refresh();});
-  duel.onchange=minThree.onchange=refresh;
+  quality.onchange=duel.onchange=minThree.onchange=refresh;
   el('Teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{team=+b.value;refresh();});
   el('Time').querySelectorAll('button').forEach(b=>b.onclick=()=>{duration=+b.value;refresh();});
   el('Zoom').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>i===2?fit():changeZoom(i?1/1.5:1.5));
@@ -345,7 +350,7 @@ export function openGroundMaps(s:Session, title:string) {
     const ms=cellTimes.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize))||0;
     const cell=combatCells.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize));
     const detail=layer==='routes'?'':layer==='density'?seconds(ms):cell?
-      cell.kills+' K · '+cell.deaths+' D · '+(cell.deaths?'K/D '+(cell.kills/cell.deaths).toFixed(2):'No deaths'):'No events shown';
+      layer==='kills'?cell.aligned+' aligned · '+(cell.kills-cell.aligned-cell.fallback)+' inferred · '+cell.fallback+' fallback':cell.kills+' K · '+cell.deaths+' D · '+(cell.deaths?'K/D '+(cell.kills/cell.deaths).toFixed(2):'No deaths'):'No events shown';
     el('Read').textContent=(detail?detail+'  ·  ':'')+Math.round(x)+' E   '+Math.round(z)+' N';
   };
   canvas.onpointerleave=()=>el('Read').textContent='Scroll to zoom · Drag to pan';
