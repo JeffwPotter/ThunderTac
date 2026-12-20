@@ -13,7 +13,7 @@ saw, take a screenshot, and note the time.
 2. **Refresh game data** (once per game update): run `tools\update-game-data.bat`.
    It asks for the War Thunder folder if it cannot find it. It takes a few
    minutes and uses about 800 MB temporarily. Wait for it to say it is done.
-3. **Start the viewer**: double-click `Open Viewer.bat`. A window opens (not a
+3. **Start the viewer**: double-click `Open ThunderTac.bat`. A window opens (not a
    browser tab). If SmartScreen warns, choose More info, then Run anyway.
 4. **Set your names** in the top bar: **Me** = `spurzz`, **Wingman** = your
    friend's in-game name.
@@ -36,7 +36,7 @@ messages live in a text window.
 Mark each line Pass / Fail / Odd. Stop and report at the first hard failure.
 
 ### A. Does it start? (2 min)
-- [ ] `Open Viewer.bat` opens a window with the viewer (no blank white screen).
+- [ ] `Open ThunderTac.bat` opens a window with the viewer (no blank white screen).
 - [ ] Your existing matches are in the match list (top-left dropdown).
 - [ ] Closing the window ends the program (check Task Manager: no `wtviewer.exe` left).
 

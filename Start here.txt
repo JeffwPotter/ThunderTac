@@ -1,12 +1,43 @@
-THUNDERTAC
+ThunderTac v0.12.0-preview | Windows 10/11, 64-bit
+==================================================
 
-On a built Windows installation, double-click Open ThunderTac.bat.
-Open Viewer.bat remains compatible. For source builds, see README.md.
-The optional Matches and Original replays shortcuts point to local folders.
-Reconvert My Matches.bat rebuilds supported reference matches with backups.
-Keep the converted Grand Canyon match if the source ZIP lacks part 0005.
+Open ThunderTac
+---------------
+Double-click Open ThunderTac.bat.
+If bin\wtviewer.exe is missing, see the build instructions in README.md.
 
-The application and Git checkout can share this folder.
-bin holds the executables. assets holds terrain and game tables.
-viewer and decoder contain source. Archive holds older local versions.
-Test new builds separately before replacing the working executables.
+Choose a match
+--------------
+Select a saved match from the top bar. To add a new one, choose Import
+latest or + Add match. You can browse recent battles or paste a War
+Thunder replay link or session ID. Importing requires internet access.
+Saved matches play offline.
+
+Already have the complete server replay? Drag its ZIP or the folder of
+.wrpl pieces onto tools\convert.bat.
+
+Review a battle
+---------------
+Air RB: Select a player and use Debrief to review launches and engagements.
+Enter your in-game name in Me to identify your own flights.
+
+Ground RB: Open Ground maps. Choose This match or All matches on this
+mission, then select density, opening routes, kills, deaths or positional
+K/D. Scroll to zoom and drag to pan.
+
+For Cover checks, choose This match. Hover over a path for details.
+Yellow dashes mean a shift of 1 metre or less changed the result.
+Gray dashes indicate incomplete data. New matches need a separate
+geometry report for this layer. See docs\ground-geometry.md.
+
+Keep your matches safe
+----------------------
+Open Matches or run tools\open-matches-folder.bat. The default library is
+%LOCALAPPDATA%\WTReplayViewer\sessions
+
+Keep the original ZIPs and the _downloads folder. Close the viewer before
+reconverting. Drag a complete source onto Reconvert My Matches.bat to
+rebuild one match with a backup. Double-clicking it processes only the
+original reference set. It does not rebuild the entire library.
+
+For setup, game updates and troubleshooting, see README.md.

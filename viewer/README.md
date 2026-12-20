@@ -4,7 +4,7 @@ The replay viewer app. It reads only our own files: converted matches
 (`sessions\*.wtr`) and terrain (`assets\terrain\*.wtt`).
 
 ## Use
-Double-click `Open Viewer.bat` in the project folder. The viewer opens in its
+Double-click `Open ThunderTac.bat` in the project folder. The viewer opens in its
 own window (Edge WebView2, built into Windows 10/11). Close the window to quit.
 Nothing is sent anywhere except when you use "+ Add match"; the program otherwise
 only answers this PC. The icon and DPI setting are linked in from

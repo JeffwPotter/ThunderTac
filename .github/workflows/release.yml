@@ -35,11 +35,11 @@ jobs:
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           mkdir -p sessions
-          zip -r "WarThunderReplayViewer-${TAG}.zip" bin assets tools docs golden "Open Viewer.bat" README.md sessions
+          zip -r "WarThunderReplayViewer-${TAG}.zip" bin assets tools docs golden "Open ThunderTac.bat" "Start here.txt" README.md sessions
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Windows build. Extract the zip, then see 'For testers' in README.md."
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG" --notes "Windows build. Extract the zip, then read Start here.txt."
           gh release upload "$TAG" "WarThunderReplayViewer-${TAG}.zip" --clobber
