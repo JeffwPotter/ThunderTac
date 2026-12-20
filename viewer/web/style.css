@@ -357,3 +357,5 @@ dialog .done { margin-top:16px; padding:6px 20px; float:right; }
  #groundMaps label { min-height:24px; }
  #gmLayer { gap:3px; }
 }
+
+#groundMaps #gmSize button { padding-inline:1px; font-size:12px; }

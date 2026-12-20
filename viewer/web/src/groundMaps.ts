@@ -25,8 +25,12 @@ const template = `
   </div>
   <div class="gmLabel">Team</div>
   <div id="gmTeams"><button value="0">Both</button><button value="1">Team 1</button><button value="2">Team 2</button></div>
+  <section id="gmResolution">
+    <div class="gmLabel">Cell size · metres</div>
+    <div id="gmSize"><button value="5">5</button><button value="10">10</button><button value="25">25</button><button value="50">50</button><button value="100">100</button><button value="200">200</button></div>
+  </section>
   <section id="gmDensity">
-    <div class="gmLabel">Time in each 25 m square</div>
+    <div class="gmLabel">Time per cell</div>
     <div class="gmRamp"></div><div class="gmEnds"><span>0 s</span><span id="gmMid"></span><span id="gmPeak"></span></div>
     <p>Warmer cells show more time across all ground spawns. Hover to see the total.</p>
   </section>
@@ -36,8 +40,7 @@ const template = `
     <p>Rings mark starts. Dots mark the last position recorded in this window.</p>
   </section>
   <section id="gmCombat" hidden>
-    <div class="gmLabel">Cell size</div>
-    <div id="gmSize"><button value="50">50 m</button><button value="100">100 m</button><button value="200">200 m</button></div>
+
     <div id="gmMetric" class="gmLabel"></div>
     <div id="gmKey"></div>
     <p id="gmNote"></p>
@@ -100,7 +103,9 @@ export function openGroundMaps(s:Session, title:string) {
   const caps=el('Caps') as HTMLInputElement, scope=el('Scope') as HTMLSelectElement;
   el('Title').textContent=title;
   dlg.showModal();
-  let data:MapData|undefined, base:HTMLCanvasElement, team=0, duration=60, layer='density', gridSize=100;
+  let data:MapData|undefined, base:HTMLCanvasElement, team=0, duration=60, layer='density', gridSize=10;
+  let densitySize=10, combatSize=25;
+  const sourceSize=5;
   let cx=0,cz=0,span=1,zoom=1,shiftX=0,shiftY=0,scale=1,ox=0,oy=0;
   let controller:AbortController;
   const X=(x:number)=>ox+(x-cx)*scale, Y=(z:number)=>oy-(z-cz)*scale;
@@ -128,7 +133,7 @@ export function openGroundMaps(s:Session, title:string) {
       if(team && t!==team) continue;
       const count=duel.checked?duels:total;
       if(!count) continue;
-      const i=Math.floor(x*50/gridSize),j=Math.floor(z*50/gridSize),key=i+','+j;
+      const i=Math.floor(x*sourceSize/gridSize),j=Math.floor(z*sourceSize/gridSize),key=i+','+j;
       const cell=combatCells.get(key)||{i,j,kills:0,deaths:0};
       cell[side===0?'kills':'deaths']+=count;
       combatCells.set(key,cell);
@@ -153,7 +158,8 @@ export function openGroundMaps(s:Session, title:string) {
       const x=X(i*gridSize), y=Y((j+1)*gridSize);
       c.globalAlpha=isKD && a+b<3 ? 0.58 : 0.88;
       c.fillStyle=colors[isKD?bin:Math.min(4,cell[field]-1)];
-      c.fillRect(x+0.6,y+0.6,size-1.2,size-1.2);
+      const gap=size>=12?0.6:0;
+      c.fillRect(x+gap,y+gap,size-gap*2,size-gap*2);
       shown++;
       if(size>=(isKD?24:20)){
         labelsOnMap.push([x+size/2,y+size/2,isKD?a+'/'+b:String(cell[field])]);
@@ -162,6 +168,9 @@ export function openGroundMaps(s:Session, title:string) {
     c.restore();
     el('Summary').textContent=shown ? (isKD?k+' kills · '+d+' deaths':(isKill?k:d)+' '+field+' · Peak '+peak)+' · '+shown+' cells' : 'No matching cells';
   }
+  // Re-sample the visible terrain at the new scale once zoom or drag settles.
+  let detail: {x:number;z:number;span:number;image:HTMLCanvasElement}|undefined;
+  let detailTimer=0;
   function draw() {
     if (!data || !dlg.open) return;
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio;
@@ -171,8 +180,23 @@ export function openGroundMaps(s:Session, title:string) {
     if (!w || h<=65) return;
     const size=span*scale*1.8;
     c.drawImage(base,ox-size/2,oy-size/2,size,size);
+    clearTimeout(detailTimer);
+    if (zoom>1.3 && s.terrain) {
+      const x=cx+(w/2-ox)/scale,z=cz-(h/2-oy)/scale;
+      const extent=Math.max(w,h)*1.15/scale;
+      if(detail && detail.span===extent && Math.abs(detail.x-x)<extent*.06 && Math.abs(detail.z-z)<extent*.06) {
+        const px=extent*scale;
+        c.drawImage(detail.image,X(detail.x)-px/2,Y(detail.z)-px/2,px,px);
+      } else {
+        detailTimer=window.setTimeout(()=>{
+          if (!dlg.open || !data) return;
+          detail={x,z,span:extent,image:relief(s,x,z,extent)};
+          draw();
+        },140);
+      }
+    }
     c.strokeStyle='#adcbd525'; c.lineWidth=1;
-    const grid=scale>1.2?100:250;
+    const grid=scale>4?25:scale>1.2?100:250;
     c.beginPath();
     for(let x=Math.floor((cx-ox/scale)/grid)*grid;X(x)<w;x+=grid){c.moveTo(X(x),0);c.lineTo(X(x),h);}
     for(let z=Math.floor((cz+(oy-h)/scale)/grid)*grid;Y(z)>0;z+=grid){c.moveTo(0,Y(z));c.lineTo(w,Y(z));}
@@ -182,14 +206,17 @@ export function openGroundMaps(s:Session, title:string) {
       let peak=0;
       cellTimes.clear();
       for (const [i,j,a,b] of data.Cells||[]) {
-        const ms=sum([a,b]); peak=Math.max(peak,ms); cellTimes.set(i+','+j,ms);
+        const key=Math.floor(i*sourceSize/gridSize)+','+Math.floor(j*sourceSize/gridSize);
+        const ms=(cellTimes.get(key)||0)+sum([a,b]);
+        peak=Math.max(peak,ms); cellTimes.set(key,ms);
       }
       el('Peak').textContent=seconds(peak); el('Mid').textContent=seconds(peak/4);
       c.globalAlpha=0.86;
-      for(const [i,j,a,b] of data.Cells||[]) {
-        const ms=sum([a,b]); if(!ms)continue;
+      for(const [key,ms] of cellTimes) {
+        if(!ms)continue;
+        const [i,j]=key.split(',').map(Number);
         c.fillStyle=colors[Math.round(255*Math.sqrt(ms/peak))];
-        c.fillRect(X(i*25),Y((j+1)*25),scale*25,scale*25);
+        c.fillRect(X(i*gridSize),Y((j+1)*gridSize),scale*gridSize,scale*gridSize);
       }
       c.globalAlpha=1;
       el('Summary').textContent=sum(data.Spawns)+' ground spawns · '+sum(data.Samples).toLocaleString('en')+' samples';
@@ -246,7 +273,7 @@ export function openGroundMaps(s:Session, title:string) {
       }
       c.restore();
     }
-    const distance=scale>1?50:scale>0.5?100:250;
+    const distance=scale>8?10:scale>3?20:scale>1?50:scale>0.5?100:250;
     c.fillStyle='#e9f3ff';c.font='12px Segoe UI';c.fillText(distance+' m',18,h-27);
     c.fillRect(18,h-20,distance*scale,2);
   }
@@ -254,6 +281,7 @@ export function openGroundMaps(s:Session, title:string) {
     for(const [id,value] of [['Layer',layer],['Size',String(gridSize)],['Teams',String(team)],['Time',String(duration)]]){
       el(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===value)));
     }
+    el('Resolution').hidden=layer==='routes';
     el('Density').hidden=layer!=='density'; el('Opening').hidden=layer!=='routes';
     el('Combat').hidden=layer==='density'||layer==='routes';
     el('Read').textContent='Scroll to zoom · Drag to pan';
@@ -261,7 +289,7 @@ export function openGroundMaps(s:Session, title:string) {
   }
   function fit(){shiftX=shiftY=0;zoom=1;refresh();}
   function changeZoom(factor:number,x=canvas.clientWidth/2,y=canvas.clientHeight/2){
-    const next=Math.min(8,Math.max(1,zoom*factor));
+    const next=Math.min(24,Math.max(1,zoom*factor));
     if(next===1){fit();return;}
     shiftX+=(x-ox)*(1-next/zoom);shiftY+=(y-oy)*(1-next/zoom);
     zoom=next;draw();
@@ -270,7 +298,7 @@ export function openGroundMaps(s:Session, title:string) {
     controller?.abort();
     controller=new AbortController();
     const {signal}=controller;
-    data=undefined; canvas.width=1; el('Summary').textContent=el('Count').textContent='';
+    clearTimeout(detailTimer);detail=undefined;data=undefined; canvas.width=1; el('Summary').textContent=el('Count').textContent='';
     const status=el('Status');status.hidden=false; status.textContent='Reading ground index…';
     try {
       const url='/api/ground-map/'+encodeURIComponent(s.manifest.source.sessionId)+'?scope='+scope.value;
@@ -282,8 +310,8 @@ export function openGroundMaps(s:Session, title:string) {
       function include(x:number,z:number) {
         left=Math.min(left,x);right=Math.max(right,x);bottom=Math.min(bottom,z);top=Math.max(top,z);
       }
-      for(const [i,j] of result.Cells||[]){include(i*25,j*25);include((i+1)*25,(j+1)*25);}
-      for(const [i,j] of result.Combat||[]){include(i*50,j*50);include((i+1)*50,(j+1)*50);}
+      for(const [i,j] of result.Cells||[]){include(i*sourceSize,j*sourceSize);include((i+1)*sourceSize,(j+1)*sourceSize);}
+      for(const [i,j] of result.Combat||[]){include(i*sourceSize,j*sourceSize);include((i+1)*sourceSize,(j+1)*sourceSize);}
       for(const [x,z] of result.Objectives||[])include(x,z);
       for(const r of result.Routes||[])for(const [x,z] of r.Points)include(x/100,z/100);
       if(!Number.isFinite(left))throw Error();
@@ -298,8 +326,8 @@ export function openGroundMaps(s:Session, title:string) {
       const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=load;status.append(retry);
     }
   }
-  el('Layer').querySelectorAll('button').forEach(b=>b.onclick=()=>{layer=b.value;refresh();});
-  el('Size').querySelectorAll('button').forEach(b=>b.onclick=()=>{gridSize=+b.value;refresh();});
+  el('Layer').querySelectorAll('button').forEach(b=>b.onclick=()=>{layer=b.value;gridSize=layer==='density'?densitySize:combatSize;refresh();});
+  el('Size').querySelectorAll('button').forEach(b=>b.onclick=()=>{gridSize=+b.value;if(layer==='density')densitySize=gridSize;else combatSize=gridSize;refresh();});
   duel.onchange=minThree.onchange=refresh;
   el('Teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{team=+b.value;refresh();});
   el('Time').querySelectorAll('button').forEach(b=>b.onclick=()=>{duration=+b.value;refresh();});
@@ -314,7 +342,7 @@ export function openGroundMaps(s:Session, title:string) {
       shiftY=Math.min(max,Math.max(-max,shiftY+e.movementY));draw();
     }
     const x=cx+(e.offsetX-ox)/scale,z=cz-(e.offsetY-oy)/scale;
-    const ms=cellTimes.get(Math.floor(x/25)+','+Math.floor(z/25))||0;
+    const ms=cellTimes.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize))||0;
     const cell=combatCells.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize));
     const detail=layer==='routes'?'':layer==='density'?seconds(ms):cell?
       cell.kills+' K · '+cell.deaths+' D · '+(cell.deaths?'K/D '+(cell.kills/cell.deaths).toFixed(2):'No deaths'):'No events shown';
@@ -324,6 +352,6 @@ export function openGroundMaps(s:Session, title:string) {
   scope.onchange=load; caps.onchange=draw;
   el('Close').onclick=()=>dlg.close();
   const observer=new ResizeObserver(draw);observer.observe(canvas);
-  dlg.onclose=()=>{controller.abort();observer.disconnect();dlg.innerHTML='';dlg.onclose=null;};
+  dlg.onclose=()=>{clearTimeout(detailTimer);controller.abort();observer.disconnect();dlg.innerHTML='';dlg.onclose=null;};
   refresh();load();
 }

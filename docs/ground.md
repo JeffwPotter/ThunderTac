@@ -186,7 +186,13 @@ Select one team or both, and either the current match or all indexed matches
 with the same level and mission file. Team numbers are replay team IDs.
 Scroll to zoom, drag to pan, use Fit to reset, and press Escape to return.
 
-**Player density** adds time spent in each 25 m square across ground lives.
+Choose 5, 10, 25, 50, 100 or 200 m cells. The map uses 5 m bins derived from
+the indexed coordinates, then combines bins for larger areas. Zoom up to 24×
+for close inspection. After a zoom or pan the viewer redraws terrain from the
+available height and object data. The source resolution is unchanged.
+
+**Player density** defaults to 10 m squares across ground lives. Fast vehicles
+can cross multiple 5 m cells between the roughly one-second recorded samples.
 It assigns the interval between samples to the earlier position and ignores
 gaps over two seconds. The scale uses the square root of the selected time
 relative to the largest cell. This keeps low-traffic paths visible. Compare
@@ -198,8 +204,8 @@ window. Tracks split at gaps over two seconds. A short route can mean the
 vehicle was destroyed early. The map does not establish whether a route is
 effective. The objective overlay uses the selected match's markers.
 
-**Kill heatmap**, **Death heatmap** and **Positional K/D** use 100 m
-squares by default. Choose 50 m for more detail or 200 m for larger samples.
+**Kill heatmap**, **Death heatmap** and **Positional K/D** use 25 m
+squares by default. Use larger cells when individual events are too sparse.
 Each side of an event is counted independently at its recorded position at
 kill time. Ground vehicle kills exclude friendly fire. Ground vehicle deaths
 include losses to aircraft and unknown attackers. The default can include

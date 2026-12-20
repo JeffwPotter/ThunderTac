@@ -29,7 +29,7 @@ def check(db, sid, result):
         else:
             _, at, east, north = previous
             if 0 < t-at <= 2000:
-                cells[east//25, north//25][team-1] += t-at
+                cells[east//5, north//5][team-1] += t-at
         if spawn == 1 and t-start <= 120000:
             routes[-1]['Points'].append([math.floor(x*100), math.floor(z*100), t-start])
         previous = unit, t, x, z
@@ -54,7 +54,7 @@ def combat(page, db, sid, result, output, name):
                 continue
             if not side and (row[8] or team==other):
                 continue
-            counts = expected[x//50,z//50,team,side]
+            counts = expected[x//5,z//5,team,side]
             counts[0] += 1
             counts[1] += int(row[1-side]=='ground' and other==3-team and not row[8])
     assert sorted(result['Combat']) == sorted([*k,*v] for k,v in expected.items())
@@ -63,7 +63,7 @@ def combat(page, db, sid, result, output, name):
         cells = defaultdict(lambda: [0,0])
         for (x,z,t,side), counts in expected.items():
             if not team or t==team:
-                cells[x*50//size,z*50//size][side] += counts[int(duel)]
+                cells[x*5//size,z*5//size][side] += counts[int(duel)]
         cells = {k:v for k,v in cells.items() if sum(v)>=max(1,minimum)}
         k = sum(v[0] for v in cells.values())
         d = sum(v[1] for v in cells.values())
@@ -74,14 +74,25 @@ def combat(page, db, sid, result, output, name):
         return k,d,len(shown)
 
     for layer in ('kills','deaths','kd'):
+        page.click('#gmLayer [value='+layer+']')
+        for size in [5,10,25,50,200,100]:
+            page.click(f'#gmSize [value="{size}"]')
+            verify(layer,size=size)
+            if size==10:
+                for _ in range(4):
+                    page.click('#gmZoom button:first-child')
+                page.wait_for_timeout(400)
+                page.mouse.move(3,3)
+                page.screenshot(path=output/(name+'-'+layer+'-10m.png'))
+                page.click('#gmZoom button:last-child')
         page.evaluate("window.tiles=[]")
         page.click('#gmLayer [value='+layer+']')
         k,d,n = verify(layer)
-        # Check every painted cell and its K/D or count colour at the default size.
+        # Check every painted cell and its K/D or count colour at 100 m.
         tiles = page.evaluate("window.tiles")
         assert len(tiles)==n,(layer,len(tiles),n,tiles[:2])
         bounds = list(result['Objectives'])
-        for key, width in [('Cells',25),('Combat',50)]:
+        for key, width in [('Cells',5),('Combat',5)]:
             for x,z,*_ in result[key]:
                 bounds.extend([(x*width,z*width),((x+1)*width,(z+1)*width)])
         bounds.extend((x/100,z/100) for r in result['Routes'] for x,z,_ in r['Points'])
@@ -90,7 +101,7 @@ def combat(page, db, sid, result, output, name):
         width,height = page.eval_on_selector('#gmPlot canvas','c=>[c.clientWidth,c.clientHeight]')
         cells = defaultdict(lambda:[0,0])
         for (x,z,t,side),counts in expected.items():
-            cells[x//2,z//2][side]+=counts[0]
+            cells[x//20,z//20][side]+=counts[0]
         seen = set()
         for px,py,w,h,color in tiles:
             scale = (w+1.2)/100
@@ -113,7 +124,7 @@ def combat(page, db, sid, result, output, name):
     page.check('#gmDuel')
     verify('kd',duel=True)
     page.uncheck('#gmDuel')
-    for size in (50,200,100):
+    for size in (5,10,25,50,200,100):
         page.click(f'#gmSize [value="{size}"]')
         verify('kd',size=size)
     page.check('#gmMin')
@@ -172,6 +183,21 @@ try:
             page.wait_for_selector('#gmStatus',state='hidden')
             assert 'ground spawns' in page.inner_text('#gmSummary')
             page.screenshot(path=output/(name+'-density.png'))
+            for size in [5,10,25,50,100,200]:
+                page.click(f'#gmSize [value="{size}"]')
+                times = defaultdict(int)
+                for x,z,a,b in result['Cells']:
+                    times[x*5//size,z*5//size] += a+b
+                peak = float(page.inner_text('#gmPeak').replace(' s','').replace(',',''))
+                assert abs(peak-max(times.values())/1000)<0.006
+                if size==5:
+                    for _ in range(3):
+                        page.click('#gmZoom button:first-child')
+                    page.wait_for_timeout(450)
+                    page.mouse.move(3,3)
+                    page.screenshot(path=output/(name+'-density-5m.png'))
+                    page.click('#gmZoom button:last-child')
+            page.click('#gmSize [value="10"]')
             combat(page, db, sid, result, output, name)
             page.click('#gmLayer [value=routes]')
             for seconds in [30,60,120]:
