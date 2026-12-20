@@ -86,7 +86,15 @@ func main() {
 	decoder := flag.String("decoder", filepath.Join(root, "bin", decName), "replay decoder used for fetched matches")
 	replays := flag.String("replays", os.Getenv("WTRV_REPLAYS"), "local War Thunder Replays directory (default: detect Steam libraries)")
 	fetchID := flag.String("fetch", "", "download and convert the match with this session ID, then exit")
+	indexOnly := flag.Bool("index-ground", false, "index Ground RB sessions and exit")
 	flag.Parse()
+	ground := &groundIndexer{dir: *sessDir, catalog: *catDir}
+	if *indexOnly {
+		if err := ground.scan(); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	// take in matches from the program's own sessions folder (older installs,
 	// matches shipped with an update)
 	if n, err := importOldSessions(filepath.Join(root, "sessions"), *sessDir); err != nil {
@@ -95,9 +103,23 @@ func main() {
 		fmt.Printf("Copied %d match(es) from %s into %s\n", n, filepath.Join(root, "sessions"), *sessDir)
 	}
 	if *fetchID != "" {
-		os.Exit(fetchCLI(*sessDir, *decoder, *fetchID))
+		code := fetchCLI(*sessDir, *decoder, *fetchID)
+		if code == 0 && runtime.GOOS == "windows" {
+			if err := ground.scan(); err != nil {
+				log.Printf("Ground RB index: %v", err)
+			}
+		}
+		os.Exit(code)
 	}
 	fetcher := newFetcher(*sessDir, *decoder)
+	wake := make(chan struct{}, 1)
+	fetcher.onImport = func() {
+		select {
+		case wake <- struct{}{}:
+		default:
+		}
+	}
+	go ground.watch(wake)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/preferences", preferences(*sessDir))

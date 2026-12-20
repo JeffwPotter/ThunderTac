@@ -134,6 +134,51 @@ The game data update includes the char archive for the ratings catalogue.
 The decoder uses the embedded snapshot when the local catalogue is absent
 or unreadable.
 
+## Ground RB SQLite index
+
+The Windows viewer builds `ground.sqlite` in the chosen sessions folder. It
+scans on startup, after successful imports and every 30 seconds for changed
+files. The command below indexes an existing library once without starting
+the viewer. Use a separate library with only the five study matches for
+regression testing. Retire the incomplete Grand Canyon replay from tests.
+
+```powershell
+.\bin\wtviewer.exe -sessions "C:\path\to\sessions" -index-ground
+```
+
+Only complete server Ground RB sessions are eligible. The session ID comes
+from the manifest, so renaming a file does not add a match. Changed inputs
+replace a match in one transaction. Failed imports retain the previous rows
+and are retried. Check `%LOCALAPPDATA%\WTReplayViewer\viewer.log` for errors.
+Older sessions can contribute tracks while results and BRs stay unknown.
+Reconvert with the Phase 1 decoder for full coverage. Enriched conversions
+take precedence, then newer conversion timestamps.
+
+The database keeps history even when the WTR is moved or removed. It contains
+player names and account IDs. Keep it local and back it up with the library.
+To rebuild from just the current WTR files, close the viewer, move the entire
+database to a backup location and reopen. Windows 10/11 supplies SQLite.
+Other platforms can still run the viewer without automatic indexing.
+
+See [the schema](../viewer/server/analytics.sql) for keys and indexes.
+
+- `matches` includes the replay format, decoder version and inferred winner.
+  Use high-confidence outcomes for win-rate studies.
+- `players` has one row per player per match, including scoreboard capture
+  totals. Use session ID and slot for joins within a match.
+- `spawns` numbers each player's ground lives starting at one. Duration is
+  the recorded end minus start. A surviving player can have a short track.
+- `positions` retains the first sample, actual samples at least one second
+  apart, and the last sample. Times are replay milliseconds. X is east, Y is
+  altitude and Z is north in metres. Account for gaps and short final intervals
+  when computing dwell time.
+- `engagements` records kill events including aircraft, team kills and missing
+  participants. Distance is 3D separation at kill time using nearby track
+  samples. It can differ from firing range. Unavailable distances are NULL.
+- `objectives` records RB briefing markers or capture geometry from the WTR
+  map. Briefing points do not establish the zone radius. Individual capture
+  timestamps and point ownership are not inferred from proximity.
+
 ## Not done yet
 - A ground debrief (deaths: who, from where, angle, could you see them; hit rate;
   positions vs capture zones; heatmaps).

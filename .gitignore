@@ -24,3 +24,7 @@ Thumbs.db
 /gamedata/
 /sessions/
 /*.lnk
+
+# Local Ground RB index and SQLite journals
+ground.sqlite
+ground.sqlite-*

@@ -78,6 +78,7 @@ type fetchStatus struct {
 }
 
 type fetcher struct {
+	onImport         func()
 	sessDir, decoder string
 	mu               sync.Mutex
 	jobs             map[string]*fetchStatus
@@ -270,6 +271,9 @@ func (f *fetcher) convert(id, dir string) error {
 		return err
 	}
 	_ = os.Rename(report, filepath.Join(f.sessDir, id+".checks.json"))
+	if f.onImport != nil {
+		f.onImport()
+	}
 	return nil
 }
 

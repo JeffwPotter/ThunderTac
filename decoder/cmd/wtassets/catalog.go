@@ -233,6 +233,7 @@ func catalog(args []string) error {
 	// mission areas
 	keep := regexp.MustCompile(`(?i)(mission_border|airfields?_.*area|battle_?zone|capture|_zone|air_spawn|battle_area)`)
 	missions := map[string]any{}
+	markers := map[string][]any{}
 	root := filepath.Join(*data, "mis")
 	nAreas := 0
 	_ = filepath.WalkDir(filepath.Join(root, "gamedata", "missions"), func(p string, de fs.DirEntry, err error) error {
@@ -241,6 +242,8 @@ func catalog(args []string) error {
 		}
 		d := readJSON(p)
 		ar, _ := d["areas"].(map[string]any)
+		rel, _ := filepath.Rel(root, p)
+		key := strings.ToLower(strings.TrimSuffix(filepath.ToSlash(rel), ".json"))
 		var list []any
 		names := make([]string, 0, len(ar))
 		for n := range ar {
@@ -250,6 +253,12 @@ func catalog(args []string) error {
 		for _, n := range names {
 			a, _ := ar[n].(map[string]any)
 			typ, _ := a["type"].(string)
+			// Keep RB briefing points separate from physical capture areas.
+			if typ == "Point" && strings.Contains(key, "/tanks/") && strings.HasPrefix(strings.ToLower(n), "briefing_rb_capturezone_") {
+				if tm := asMatrix(a["tm"]); tm != nil {
+					markers[key] = append(markers[key], map[string]any{"name": n, "type": typ, "x": r1(tm[3][0]), "y": r1(tm[3][1]), "z": r1(tm[3][2])})
+				}
+			}
 			if a == nil || typ == "Point" || !keep.MatchString(n) {
 				continue
 			}
@@ -267,8 +276,6 @@ func catalog(args []string) error {
 			list = append(list, e)
 		}
 		if len(list) > 0 {
-			rel, _ := filepath.Rel(root, p)
-			key := strings.ToLower(strings.TrimSuffix(filepath.ToSlash(rel), ".json"))
 			missions[key] = list
 			nAreas += len(list)
 		}
@@ -276,6 +283,11 @@ func catalog(args []string) error {
 	})
 	if err := write("mission_areas.json", map[string]any{"missions": missions}); err != nil {
 		return err
+	}
+	if len(markers) > 0 {
+		if err := write("ground_objectives.json", map[string]any{"missions": markers}); err != nil {
+			return err
+		}
 	}
 	if ratings := groundRatings(*data); len(ratings) > 0 {
 		if err := write("ground_ratings.json", map[string]any{"vehicles": ratings}); err != nil {
