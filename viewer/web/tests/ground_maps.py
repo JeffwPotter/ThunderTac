@@ -40,6 +40,87 @@ def check(db, sid, result):
     print(sid, samples, len(cells), 'cells', len(routes), 'routes', flush=True)
 
 
+def combat(page, db, sid, result, output, name):
+    teams = dict(db.execute('SELECT slot,team FROM players WHERE session_id=?', (sid,)))
+    expected = defaultdict(lambda: [0, 0])
+    for row in db.execute("""SELECT killer_kind,victim_kind,killer_slot,victim_slot,
+                            killer_x,killer_z,victim_x,victim_z,team_kill
+                            FROM engagements WHERE session_id=?""", (sid,)):
+        for side in (0, 1):
+            x, z = row[4+2*side:6+2*side]
+            team = teams.get(row[2+side])
+            other = teams.get(row[3-side])
+            if row[side] != 'ground' or None in (x,z,team):
+                continue
+            if not side and (row[8] or team==other):
+                continue
+            counts = expected[x//50,z//50,team,side]
+            counts[0] += 1
+            counts[1] += int(row[1-side]=='ground' and other==3-team and not row[8])
+    assert sorted(result['Combat']) == sorted([*k,*v] for k,v in expected.items())
+
+    def verify(layer, size=100, team=0, duel=False, minimum=0):
+        cells = defaultdict(lambda: [0,0])
+        for (x,z,t,side), counts in expected.items():
+            if not team or t==team:
+                cells[x*50//size,z*50//size][side] += counts[int(duel)]
+        cells = {k:v for k,v in cells.items() if sum(v)>=max(1,minimum)}
+        k = sum(v[0] for v in cells.values())
+        d = sum(v[1] for v in cells.values())
+        side = int(layer=='deaths')
+        shown = [v for v in cells.values() if layer=='kd' or v[side]]
+        summary = f'{k} kills · {d} deaths' if layer=='kd' else f'{[k,d][side]} {layer} · Peak {max((v[side] for v in shown),default=0)}'
+        assert page.inner_text('#gmSummary') == (f'{summary} · {len(shown)} cells' if shown else 'No matching cells')
+        return k,d,len(shown)
+
+    for layer in ('kills','deaths','kd'):
+        page.evaluate("window.tiles=[]")
+        page.click('#gmLayer [value='+layer+']')
+        k,d,n = verify(layer)
+        # Check every painted cell and its K/D or count colour at the default size.
+        tiles = page.evaluate("window.tiles")
+        assert len(tiles)==n,(layer,len(tiles),n,tiles[:2])
+        bounds = list(result['Objectives'])
+        for key, width in [('Cells',25),('Combat',50)]:
+            for x,z,*_ in result[key]:
+                bounds.extend([(x*width,z*width),((x+1)*width,(z+1)*width)])
+        bounds.extend((x/100,z/100) for r in result['Routes'] for x,z,_ in r['Points'])
+        xs,zs = zip(*bounds)
+        cx,cz = (max(xs)+min(xs))/2,(max(zs)+min(zs))/2
+        width,height = page.eval_on_selector('#gmPlot canvas','c=>[c.clientWidth,c.clientHeight]')
+        cells = defaultdict(lambda:[0,0])
+        for (x,z,t,side),counts in expected.items():
+            cells[x//2,z//2][side]+=counts[0]
+        seen = set()
+        for px,py,w,h,color in tiles:
+            scale = (w+1.2)/100
+            i = (cx+(px-0.6-width/2)/scale)/100
+            j = (cz-(py-0.6-height/2)/scale)/100-1
+            key = round(i),round(j)
+            assert abs(i-key[0])+abs(j-key[1])<0.0001 and key not in seen
+            seen.add(key)
+            a,b = cells[key]
+            if layer=='kd':
+                assert color==['#f25169','#ff9c69','#e4ddaa','#55d6aa','#53c8ff'][4 if not b else 3 if a>b else 2 if a==b else 1 if a else 0]
+            else:
+                assert (a if layer=='kills' else b)>0
+        page.mouse.move(3,3)
+        page.screenshot(path=output/(name+'-'+layer+'.png'))
+        for team in [1,2,0]:
+            page.click(f'#gmTeams [value="{team}"]')
+            verify(layer,team=team)
+    print('combat',name,k,d,n,flush=True)
+    page.check('#gmDuel')
+    verify('kd',duel=True)
+    page.uncheck('#gmDuel')
+    for size in (50,200,100):
+        page.click(f'#gmSize [value="{size}"]')
+        verify('kd',size=size)
+    page.check('#gmMin')
+    verify('kd',minimum=3)
+    page.uncheck('#gmMin')
+
+
 exe, sessions, assets, output = [Path(arg).resolve() for arg in sys.argv[1:]]
 output.mkdir(parents=True, exist_ok=True)
 env = dict(os.environ, LOCALAPPDATA=str(output))
@@ -61,6 +142,13 @@ try:
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.add_init_script("""{
+          const rect = CanvasRenderingContext2D.prototype.fillRect;
+          window.tiles = [];
+          CanvasRenderingContext2D.prototype.fillRect = function(...args) {
+            if (this.canvas.closest('#gmPlot') && args[2]===args[3] && args[2]>5 && this.getTransform().b===0)
+              window.tiles.push([...args,this.fillStyle]);
+            return rect.apply(this,args);
+          };
           const original = CanvasRenderingContext2D.prototype.arc;
           CanvasRenderingContext2D.prototype.arc = function(...args) {
             if (this.canvas.closest('#gmPlot')) window.markers.push(args.slice(0,2));
@@ -84,6 +172,7 @@ try:
             page.wait_for_selector('#gmStatus',state='hidden')
             assert 'ground spawns' in page.inner_text('#gmSummary')
             page.screenshot(path=output/(name+'-density.png'))
+            combat(page, db, sid, result, output, name)
             page.click('#gmLayer [value=routes]')
             for seconds in [30,60,120]:
                 page.evaluate('window.markers=[]')

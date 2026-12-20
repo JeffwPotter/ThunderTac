@@ -2,6 +2,7 @@ import { groundHeight, type Session } from './data';
 
 type Track = { Team: number; Points: [number, number, number][] };
 type MapData = {
+  Combat: [number,number,number,number,number,number][];
   Matches: number; Spawns: number[]; Samples: number[];
   Cells: [number, number, number, number][]; Routes: Track[]; Objectives: number[][];
 };
@@ -18,6 +19,9 @@ const template = `
   <div id="gmLayer">
     <button value="density"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Player density</button>
     <button value="routes"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><path d="M7 18h9a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h11m-4-4 4 4-4 4"/></svg>Opening routes</button>
+    <button value="kills"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg>Kill heatmap</button>
+    <button value="deaths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/><circle cx="12" cy="12" r="10"/></svg>Death heatmap</button>
+    <button value="kd"><svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V3m8 17V7" stroke-width="4"/></svg>Positional K/D</button>
   </div>
   <div class="gmLabel">Team</div>
   <div id="gmTeams"><button value="0">Both</button><button value="1">Team 1</button><button value="2">Team 2</button></div>
@@ -30,6 +34,15 @@ const template = `
     <div class="gmLabel">From each first ground spawn</div>
     <div id="gmTime"><button value="30">30 s</button><button value="60">60 s</button><button value="120">120 s</button></div>
     <p>Rings mark starts. Dots mark the last position recorded in this window.</p>
+  </section>
+  <section id="gmCombat" hidden>
+    <div class="gmLabel">Cell size</div>
+    <div id="gmSize"><button value="50">50 m</button><button value="100">100 m</button><button value="200">200 m</button></div>
+    <div id="gmMetric" class="gmLabel"></div>
+    <div id="gmKey"></div>
+    <p id="gmNote"></p>
+    <label title="Only kills between opposing players in ground vehicles">Ground vs ground only<input type="checkbox" id="gmDuel"></label>
+    <label title="At least three kills and deaths combined in this cell">Hide cells under 3 events<input type="checkbox" id="gmMin"></label>
   </section>
   <div id="gmSummary"></div>
   <label>Objective markers<input type="checkbox" id="gmCaps" checked></label>
@@ -87,7 +100,7 @@ export function openGroundMaps(s:Session, title:string) {
   const caps=el('Caps') as HTMLInputElement, scope=el('Scope') as HTMLSelectElement;
   el('Title').textContent=title;
   dlg.showModal();
-  let data:MapData|undefined, base:HTMLCanvasElement, team=0, duration=60, routes=false;
+  let data:MapData|undefined, base:HTMLCanvasElement, team=0, duration=60, layer='density', gridSize=100;
   let cx=0,cz=0,span=1,zoom=1,shiftX=0,shiftY=0,scale=1,ox=0,oy=0;
   let controller:AbortController;
   const X=(x:number)=>ox+(x-cx)*scale, Y=(z:number)=>oy-(z-cz)*scale;
@@ -99,12 +112,63 @@ export function openGroundMaps(s:Session, title:string) {
   rc.fillStyle=grad; rc.fillRect(0,0,256,1);
   const colors=Array.from({length:256},(_,i)=>'rgb('+rc.getImageData(i,0,1,1).data.slice(0,3).join(',')+')');
   dlg.querySelector<HTMLElement>('.gmRamp')!.style.background='linear-gradient(to right,'+palette.join(',')+')';
+  type Cell = {i:number; j:number; kills:number; deaths:number};
+  const labelsOnMap: [number,number,string][]=[];
+  const combatCells = new Map<string,Cell>();
+  const duel = el('Duel') as HTMLInputElement;
+  const minThree = el('Min') as HTMLInputElement;
+  const kills = ['#218b85','#22c795','#66ec91','#bef562','#fff69a'];
+  const deaths = ['#ac466e','#e24c63','#ff7548','#ffa344','#ffdf89'];
+  const kd = ['#f25169','#ff9c69','#e4ddaa','#55d6aa','#53c8ff'];
+  function drawCombat(map:MapData) {
+    const isKD = layer==='kd', isKill = layer==='kills';
+    const field = isKill ? 'kills' : 'deaths';
+    combatCells.clear();
+    for(const [x,z,t,side,total,duels] of map.Combat||[]) {
+      if(team && t!==team) continue;
+      const count=duel.checked?duels:total;
+      if(!count) continue;
+      const i=Math.floor(x*50/gridSize),j=Math.floor(z*50/gridSize),key=i+','+j;
+      const cell=combatCells.get(key)||{i,j,kills:0,deaths:0};
+      cell[side===0?'kills':'deaths']+=count;
+      combatCells.set(key,cell);
+    }
+    let k=0,d=0,peak=0,shown=0;
+    for(const [key,cell] of combatCells){
+      if(minThree.checked && cell.kills+cell.deaths<3){combatCells.delete(key);continue;}
+      k+=cell.kills;d+=cell.deaths;peak=Math.max(peak,cell[field]);
+    }
+    const colors=isKD?kd:isKill?kills:deaths;
+    const labels=isKD?['0','< 1','= 1','> 1','0 D']:['1','2','3','4','5+'];
+    el('Key').innerHTML=colors.map((v,i)=>'<span style="border-color:'+v+'">'+labels[i]+'</span>').join('');
+    el('Metric').textContent=isKD?'Kills per death':isKill?'Kills by attacker location':'Deaths by victim location';
+    el('Note').textContent=isKD?'Cells show kills / deaths. Blue means no deaths. Faded cells have only 1–2 events.':isKill?'Ground vehicle position at kill time. Team kills excluded.':'Where player ground vehicles were destroyed.';
+    const size=gridSize*scale;
+    c.save();
+
+    for(const cell of combatCells.values()){
+      const {i,j,kills:a,deaths:b}=cell;
+      if(!isKD && !cell[field]) continue;
+      const bin=!b?4:a>b?3:a===b?2:a?1:0;
+      const x=X(i*gridSize), y=Y((j+1)*gridSize);
+      c.globalAlpha=isKD && a+b<3 ? 0.58 : 0.88;
+      c.fillStyle=colors[isKD?bin:Math.min(4,cell[field]-1)];
+      c.fillRect(x+0.6,y+0.6,size-1.2,size-1.2);
+      shown++;
+      if(size>=(isKD?24:20)){
+        labelsOnMap.push([x+size/2,y+size/2,isKD?a+'/'+b:String(cell[field])]);
+      }
+    }
+    c.restore();
+    el('Summary').textContent=shown ? (isKD?k+' kills · '+d+' deaths':(isKill?k:d)+' '+field+' · Peak '+peak)+' · '+shown+' cells' : 'No matching cells';
+  }
   function draw() {
     if (!data || !dlg.open) return;
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio;
     canvas.width=w*dpr; canvas.height=h*dpr; c.scale(dpr,dpr);
-    scale=Math.min(w,h)/span*zoom; ox=w/2+shiftX; oy=h/2+shiftY;
-    if (!w || !h) return;
+    const combat=!el('Combat').hidden;
+    scale=Math.min(w,combat?h-65:h)/span*zoom; ox=w/2+shiftX; oy=h/2+shiftY;
+    if (!w || h<=65) return;
     const size=span*scale*1.8;
     c.drawImage(base,ox-size/2,oy-size/2,size,size);
     c.strokeStyle='#adcbd525'; c.lineWidth=1;
@@ -113,7 +177,8 @@ export function openGroundMaps(s:Session, title:string) {
     for(let x=Math.floor((cx-ox/scale)/grid)*grid;X(x)<w;x+=grid){c.moveTo(X(x),0);c.lineTo(X(x),h);}
     for(let z=Math.floor((cz+(oy-h)/scale)/grid)*grid;Y(z)>0;z+=grid){c.moveTo(0,Y(z));c.lineTo(w,Y(z));}
     c.stroke();
-    if (!routes) {
+    labelsOnMap.length=0;
+    if (layer==='density') {
       let peak=0;
       cellTimes.clear();
       for (const [i,j,a,b] of data.Cells||[]) {
@@ -128,7 +193,7 @@ export function openGroundMaps(s:Session, title:string) {
       }
       c.globalAlpha=1;
       el('Summary').textContent=sum(data.Spawns)+' ground spawns · '+sum(data.Samples).toLocaleString('en')+' samples';
-    } else {
+    } else if(layer==='routes') {
       const selected=data.Routes.filter(r=>!team||r.Team===team);
       el('Summary').textContent=selected.length+' first-spawn routes';
       c.lineJoin=c.lineCap='round';
@@ -147,22 +212,50 @@ export function openGroundMaps(s:Session, title:string) {
           c.strokeStyle=i?'#081729':teamColor[route.Team]; c.lineWidth=1.6;c.stroke();
         }
       }
-    }
+    } else drawCombat(data);
     if(caps.checked) for(const [i,[x,z]] of (data.Objectives||[]).entries()){
-      c.save();c.translate(X(x),Y(z)); c.rotate(Math.PI/4);
+      c.save();
+      const px=X(x),py=Y(z);
+      let bx=px,by=py;
+      // Offset a badge that covers a count. The leader still points to the objective.
+      const clear=(u:number,v:number)=>!labelsOnMap.some(([a,b])=>Math.abs(a-u)<23 && Math.abs(b-v)<19);
+      if(combat && !clear(px,py)){
+        search: for(let radius=20;radius<=96;radius+=6)for(let j=0;j<16;j++){
+          const u=px+radius*Math.sin(j*Math.PI/8),v=py-radius*Math.cos(j*Math.PI/8);
+          if(clear(u,v)){bx=u;by=v;break search;}
+        }
+        c.beginPath();c.moveTo(px,py);c.lineTo(bx,by);
+        c.lineWidth=3;c.strokeStyle='#101728';c.stroke();
+        c.lineWidth=1;c.strokeStyle='white';c.stroke();
+        c.fillStyle='white';c.fillRect(px-2,py-2,4,4);
+      }
+      c.translate(bx,by); c.rotate(Math.PI/4);
       c.fillStyle='#0c1629ee';c.strokeStyle='#f6f6e1';c.lineWidth=1.5;
       c.fillRect(-10,-10,20,20);c.strokeRect(-10,-10,20,20);c.rotate(-Math.PI/4);
       c.textAlign='center';c.fillStyle='white';c.font='bold 12px Segoe UI';c.fillText(String.fromCharCode(65+i),0,4);c.restore();
+    }
+    // Draw text above any objective leader lines.
+    if(labelsOnMap.length){
+      c.save();
+      c.textAlign='center'; c.textBaseline='middle';
+      c.font='bold '+(gridSize*scale<34?10:12)+'px Segoe UI';
+      c.fillStyle='#fff'; c.strokeStyle='#071623'; c.lineWidth=3;
+      for(const [x,y,label] of labelsOnMap){
+        c.strokeText(label,x,y,gridSize*scale-3);
+        c.fillText(label,x,y,gridSize*scale-3);
+      }
+      c.restore();
     }
     const distance=scale>1?50:scale>0.5?100:250;
     c.fillStyle='#e9f3ff';c.font='12px Segoe UI';c.fillText(distance+' m',18,h-27);
     c.fillRect(18,h-20,distance*scale,2);
   }
   function refresh(){
-    for(const [id,value] of [['Layer',routes?'routes':'density'],['Teams',String(team)],['Time',String(duration)]]){
+    for(const [id,value] of [['Layer',layer],['Size',String(gridSize)],['Teams',String(team)],['Time',String(duration)]]){
       el(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===value)));
     }
-    el('Density').hidden=routes; el('Opening').hidden=!routes;
+    el('Density').hidden=layer!=='density'; el('Opening').hidden=layer!=='routes';
+    el('Combat').hidden=layer==='density'||layer==='routes';
     el('Read').textContent='Scroll to zoom · Drag to pan';
     draw();
   }
@@ -190,6 +283,7 @@ export function openGroundMaps(s:Session, title:string) {
         left=Math.min(left,x);right=Math.max(right,x);bottom=Math.min(bottom,z);top=Math.max(top,z);
       }
       for(const [i,j] of result.Cells||[]){include(i*25,j*25);include((i+1)*25,(j+1)*25);}
+      for(const [i,j] of result.Combat||[]){include(i*50,j*50);include((i+1)*50,(j+1)*50);}
       for(const [x,z] of result.Objectives||[])include(x,z);
       for(const r of result.Routes||[])for(const [x,z] of r.Points)include(x/100,z/100);
       if(!Number.isFinite(left))throw Error();
@@ -204,7 +298,9 @@ export function openGroundMaps(s:Session, title:string) {
       const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=load;status.append(retry);
     }
   }
-  el('Layer').querySelectorAll('button').forEach(b=>b.onclick=()=>{routes=b.value==='routes';refresh();});
+  el('Layer').querySelectorAll('button').forEach(b=>b.onclick=()=>{layer=b.value;refresh();});
+  el('Size').querySelectorAll('button').forEach(b=>b.onclick=()=>{gridSize=+b.value;refresh();});
+  duel.onchange=minThree.onchange=refresh;
   el('Teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{team=+b.value;refresh();});
   el('Time').querySelectorAll('button').forEach(b=>b.onclick=()=>{duration=+b.value;refresh();});
   el('Zoom').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>i===2?fit():changeZoom(i?1/1.5:1.5));
@@ -219,7 +315,10 @@ export function openGroundMaps(s:Session, title:string) {
     }
     const x=cx+(e.offsetX-ox)/scale,z=cz-(e.offsetY-oy)/scale;
     const ms=cellTimes.get(Math.floor(x/25)+','+Math.floor(z/25))||0;
-    el('Read').textContent=(routes?'':seconds(ms)+'  ·  ')+Math.round(x)+' E   '+Math.round(z)+' N';
+    const cell=combatCells.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize));
+    const detail=layer==='routes'?'':layer==='density'?seconds(ms):cell?
+      cell.kills+' K · '+cell.deaths+' D · '+(cell.deaths?'K/D '+(cell.kills/cell.deaths).toFixed(2):'No deaths'):'No events shown';
+    el('Read').textContent=(detail?detail+'  ·  ':'')+Math.round(x)+' E   '+Math.round(z)+' N';
   };
   canvas.onpointerleave=()=>el('Read').textContent='Scroll to zoom · Drag to pan';
   scope.onchange=load; caps.onchange=draw;

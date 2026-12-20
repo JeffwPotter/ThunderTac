@@ -28,6 +28,13 @@ func TestGroundMapScopeAndGaps(t *testing.T) {
 			run("INSERT INTO positions VALUES(?,1,?,-0.001,0,24.998)", i, ms)
 		}
 		run("INSERT INTO positions VALUES(?,2,500,-25,0,0),(?,2,750,-25,0,0)", i, i)
+		run("INSERT INTO players(session_id,slot,team) VALUES(?,1,?)", i, 2-i%2)
+		run("INSERT INTO spawns(session_id,unit,slot,spawn_no) VALUES(?,3,1,1)", i)
+		// An opposing ground kill, a team kill and a death with an unlocated attacker.
+		run(`INSERT INTO engagements(session_id,event_no,killer_unit,victim_unit,killer_slot,victim_slot,killer_kind,victim_kind,team_kill,killer_x,killer_z,victim_x,victim_z)
+        VALUES(?,1,1,3,0,1,'ground','ground',0,-0.01,50,120,-50),
+              (?,2,1,2,0,0,'ground','ground',1,70,80,120,-50),
+              (?,3,1,3,0,1,'ground','ground',0,NULL,NULL,120,-50)`, i, i, i)
 	}
 	for _, all := range []bool{false, true} {
 		result, err := readGroundMap(db, "0", all)
@@ -37,6 +44,13 @@ func TestGroundMapScopeAndGaps(t *testing.T) {
 		count := 1 + bit(all)
 		if result.Matches != count || len(result.Routes) != count || len(result.Routes[0].Points) != 4 || result.Routes[0].Points[3][2] != 120000 {
 			t.Fatalf("scope or route mismatch %+v", result)
+		}
+		if all {
+			if len(result.Combat) != 4 || result.Combat[2] != [6]int{2, -1, 1, 1, 3, 2} {
+				t.Fatalf("mission combat totals %v", result.Combat)
+			}
+		} else if len(result.Combat) != 3 || result.Combat[0] != [6]int{-1, 1, 1, 0, 1, 1} || result.Combat[1] != [6]int{2, -1, 1, 1, 1, 0} || result.Combat[2] != [6]int{2, -1, 2, 1, 2, 2} {
+			t.Fatalf("incorrect location or team %v", result.Combat)
 		}
 		if len(result.Cells) != 1 || result.Cells[0] != [4]int{-1, 0, 3260, 3260 * bit(all)} {
 			t.Fatalf("negative coordinates, time gaps or team totals incorrect %+v", result.Cells)

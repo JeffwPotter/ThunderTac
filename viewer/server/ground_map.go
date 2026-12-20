@@ -15,6 +15,7 @@ type openingTrack struct {
 }
 type groundMap struct {
 	Matches    int
+	Combat     [][6]int // 50 m east/north, team, 0 kill or 1 death, total, ground PvP subset
 	Samples    [2]int
 	Spawns     [2]int
 	Cells      [][4]int // east and north grid indices, milliseconds for each team
@@ -73,6 +74,9 @@ func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
 	if err != nil {
 		return out, err
 	}
+	if err = readCombatCells(db, filter, id, &out); err != nil {
+		return out, err
+	}
 	cells := map[[2]int][2]int{}
 	var last [7]int
 	valid := false
@@ -119,4 +123,37 @@ func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
 		return a[1] < b[1]
 	})
 	return out, err
+}
+
+// Attribute each side independently. A missing attacker position must not
+// discard a known death, or put a phantom kill at the origin.
+func readCombatCells(db groundDB, filter, id string, out *groundMap) error {
+	for side, role := range []string{"killer", "victim"} {
+		other := "killer"
+		if side == 0 {
+			other = "victim"
+		}
+		// SQLite casts towards zero. Subtract one for negative fractional indices.
+		const query = `WITH events AS (
+ SELECT e.%[1]s_x/50.0 AS east, e.%[1]s_z/50.0 AS north, p.team,
+   CASE WHEN e.team_kill=0 AND e.%[2]s_kind='ground' AND opponent.team=3-p.team THEN 1 ELSE 0 END AS duel
+ FROM matches m JOIN engagements e USING(session_id)
+ JOIN spawns s ON s.session_id=m.session_id AND s.unit=e.%[1]s_unit
+ JOIN players p ON p.session_id=m.session_id AND p.slot=s.slot
+ LEFT JOIN players opponent ON opponent.session_id=m.session_id AND opponent.slot=e.%[2]s_slot
+ WHERE %[3]s AND p.team IN (1,2) AND e.%[1]s_kind='ground'
+ AND e.%[1]s_x IS NOT NULL AND e.%[1]s_z IS NOT NULL
+ AND (%[4]d=1 OR (e.team_kill=0 AND (opponent.team IS NULL OR opponent.team<>p.team)))
+ )
+ SELECT CAST(east AS INTEGER)-(east<CAST(east AS INTEGER)),
+ CAST(north AS INTEGER)-(north<CAST(north AS INTEGER)),team,count(*),sum(duel)
+ FROM events GROUP BY 1,2,3 ORDER BY 1,2,3`
+		err := db.rows(fmt.Sprintf(query, role, other, filter, side), 5, func(r []int) {
+			out.Combat = append(out.Combat, [6]int{r[0], r[1], r[2], side, r[3], r[4]})
+		}, id)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }

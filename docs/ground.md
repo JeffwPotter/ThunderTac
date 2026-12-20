@@ -198,6 +198,24 @@ window. Tracks split at gaps over two seconds. A short route can mean the
 vehicle was destroyed early. The map does not establish whether a route is
 effective. The objective overlay uses the selected match's markers.
 
+**Kill heatmap**, **Death heatmap** and **Positional K/D** use 100 m
+squares by default. Choose 50 m for more detail or 200 m for larger samples.
+Each side of an event is counted independently at its recorded position at
+kill time. Ground vehicle kills exclude friendly fire. Ground vehicle deaths
+include losses to aircraft and unknown attackers. The default can include
+AI targets. A missing position contributes no location for that side.
+
+Choose **Ground vs ground only** to restrict both sides to opposing players
+in ground vehicles. The team filter applies to the vehicle in each location.
+One player can earn several kills in one square and die in a different square.
+K/D describes local counts, not individual performance or survival probability.
+
+The paired numbers show kills/deaths. Hover for the ratio. Blue indicates
+kills without a recorded death and red means deaths without a kill. K/D
+cells with fewer than three combined events are faded. The low sample filter
+removes those cells and updates the displayed totals. A larger sample from
+several matches is needed to evaluate whether a position is consistently useful.
+
 The Windows browser test in `viewer/web/tests/ground_maps.py` expects the
 viewer executable, an isolated folder with the five Ground RB study files,
 the assets directory and an output directory. It needs Playwright and Edge.

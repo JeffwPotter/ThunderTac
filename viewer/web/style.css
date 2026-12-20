@@ -338,3 +338,22 @@ dialog .done { margin-top:16px; padding:6px 20px; float:right; }
  #top:has(#btnGroundMaps:not([hidden])) #battleMode { display:none; }
 }
 @media(max-width:820px) { #gmRead { bottom:56px; } }
+#gmSize,#gmKey { display:flex; gap:4px; }
+#gmKey span { flex:1; border-top:7px solid; text-align:center; padding-top:4px; font-variant-numeric:tabular-nums; font-size:12px; }
+#groundMaps aside { padding:16px 18px; }
+#groundMaps h2 { margin-bottom:10px; }
+#groundMaps .gmLabel { margin:13px 0 6px; }
+#gmLayer button { padding:6px 10px; }
+#groundMaps label { min-height:29px; font-size:12px; }
+#groundMaps input { accent-color:var(--accent); }
+#gmCombat p { margin:6px 0; min-height:36px; }
+#gmSummary { margin-top:6px; padding-top:9px; }
+@media(max-height:780px) {
+ #groundMaps aside { padding:9px 14px; }
+ #groundMaps .gmLabel { margin:7px 0 4px; }
+ #groundMaps h2 { margin:3px 0 6px; }
+ #groundMaps #gmLayer button { padding:3px 8px; }
+ #groundMaps #gmSize button,#groundMaps #gmTeams button { padding:5px 3px; }
+ #groundMaps label { min-height:24px; }
+ #gmLayer { gap:3px; }
+}
