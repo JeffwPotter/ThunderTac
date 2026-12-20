@@ -1,3 +1,4 @@
+import { openGroundMaps } from './groundMaps';
 import { engagements, type Engagement } from './engagements';
 import { preferences } from './preferences';
 import { bindPanels, layoutLayers } from './layers';
@@ -98,6 +99,7 @@ async function open(id: string) {
     if (request !== latestOpen) return;
     loading('Could not open this match.\n' + (e && e.message || e)); return; }
   ($('playerSearch') as HTMLInputElement).value = '';
+  $('btnGroundMaps').hidden = !ses.ground || ses.manifest.match.difficulty !== 117;
   prefs.enter(ses.ground);
   layoutLayers(ses.ground); showTab('display');
   viewer.setSession(ses); syncFollowBtn();
@@ -658,7 +660,7 @@ function bindBar() {
   $('eventFilter').onclick = () => { showPage(''); if ($('right').hidden) $('openRight').click(); showTab('events'); };
   window.addEventListener('resize', drawStrip);
   window.addEventListener('keydown', e => {
-    if (($('settingsDialog') as HTMLDialogElement).open) return;
+    if (($('settingsDialog') as HTMLDialogElement).open || ($('groundMaps') as HTMLDialogElement).open) return;
     if (!$('fetchBox').hidden) { if (e.key === 'Escape') $('fetchClose').click(); return; }
     const tag = (e.target as HTMLElement).tagName; if (tag === 'INPUT' || tag === 'SELECT') return;
     if (e.code === 'Space' && tag === 'SUMMARY') return;
@@ -682,6 +684,11 @@ function bindTop() {
   $('btnTop').onclick = () => viewer.topView();
   $('btn3d').onclick = () => setMode('3d'); $('btn2d').onclick = () => setMode('2d');
   $('btnDebrief').onclick = () => showPage($('debrief').hidden ? 'debrief' : '');
+  $('btnGroundMaps').onclick = () => {
+    if (!ses?.ground) return;
+    playing = false; setPlayIcon();
+    openGroundMaps(ses, prettyLevel(ses.levelName));
+  };
   $('btnLibrary').onclick = () => showPage($('library').hidden ? 'library' : '');
   $('btnMe').onclick = () => {
     if (!ses) return;

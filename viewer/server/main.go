@@ -122,6 +122,7 @@ func main() {
 	go ground.watch(wake)
 
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/ground-map/{id}", ground.mapHandler)
 	mux.HandleFunc("/api/preferences", preferences(*sessDir))
 
 	mux.HandleFunc("/api/sessions", func(w http.ResponseWriter, r *http.Request) {

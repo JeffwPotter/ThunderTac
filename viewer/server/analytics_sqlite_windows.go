@@ -66,18 +66,26 @@ func (db *nativeDB) close() {
 	dbClose.Call(db.handle)
 }
 
-// Only the first column of a single integer row is used by the indexer.
+// run returns the first column of a single integer row for the indexer.
 // SQLite column affinity converts bound numeric text to INTEGER or REAL.
 func (db *nativeDB) run(sql string, args ...any) (int, error) {
+	var result int
+	err := db.rows(sql, 1, func(row []int) { result = row[0] }, args...)
+	return result, err
+}
+
+// Numeric map queries use scaled integers to avoid platform-specific floating point calls.
+// The row buffer is reused on each iteration.
+func (db *nativeDB) rows(sql string, width int, visit func([]int), args ...any) error {
 	stmt := db.stmts[sql]
 	if stmt == 0 {
 		query, err := windows.BytePtrFromString(sql)
 		if err != nil {
-			return 0, err
+			return err
 		}
 		rc, _, _ := prepare.Call(db.handle, uintptr(unsafe.Pointer(query)), ^uintptr(0), uintptr(unsafe.Pointer(&stmt)), 0)
 		if rc != 0 {
-			return 0, db.err()
+			return db.err()
 		}
 		db.stmts[sql] = stmt
 	}
@@ -90,23 +98,28 @@ func (db *nativeDB) run(sql string, args ...any) (int, error) {
 			s := fmt.Sprint(v)
 			p, err := windows.BytePtrFromString(s)
 			if err != nil {
-				return 0, err
+				return err
 			}
 			// SQLITE_TRANSIENT copies the bytes before returning to Go.
 			rc, _, _ = bindText.Call(stmt, uintptr(i+1), uintptr(unsafe.Pointer(p)), uintptr(len(s)), ^uintptr(0))
 		}
 		if rc != 0 {
-			return 0, db.err()
+			return db.err()
 		}
 	}
-	rc, _, _ := step.Call(stmt)
-	switch rc {
-	case 100: // SQLITE_ROW
-		v, _, _ := column.Call(stmt, 0)
-		return int(v), nil
-	case 101:
-		return 0, nil // SQLITE_DONE
-	default:
-		return 0, db.err()
+	row := make([]int, width)
+	for {
+		rc, _, _ := step.Call(stmt)
+		if rc == 101 {
+			return nil
+		}
+		if rc != 100 {
+			return db.err()
+		}
+		for i := range row {
+			v, _, _ := column.Call(stmt, uintptr(i))
+			row[i] = int(int32(v))
+		}
+		visit(row)
 	}
 }

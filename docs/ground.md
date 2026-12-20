@@ -179,8 +179,31 @@ See [the schema](../viewer/server/analytics.sql) for keys and indexes.
   map. Briefing points do not establish the zone radius. Individual capture
   timestamps and point ownership are not inferred from proximity.
 
+## Ground maps
+
+Open a Ground RB replay and choose **Ground maps**. The replay pauses.
+Select one team or both, and either the current match or all indexed matches
+with the same level and mission file. Team numbers are replay team IDs.
+Scroll to zoom, drag to pan, use Fit to reset, and press Escape to return.
+
+**Player density** adds time spent in each 25 m square across ground lives.
+It assigns the interval between samples to the earlier position and ignores
+gaps over two seconds. The scale uses the square root of the selected time
+relative to the largest cell. This keeps low-traffic paths visible. Compare
+the numeric values when changing filters because the legend rescales.
+
+**Opening routes** starts each player's clock at their first ground sample.
+Choose 30, 60 or 120 seconds. The endpoint is the last observed sample in the
+window. Tracks split at gaps over two seconds. A short route can mean the
+vehicle was destroyed early. The map does not establish whether a route is
+effective. The objective overlay uses the selected match's markers.
+
+The Windows browser test in `viewer/web/tests/ground_maps.py` expects the
+viewer executable, an isolated folder with the five Ground RB study files,
+the assets directory and an output directory. It needs Playwright and Edge.
+
 ## Not done yet
 - A ground debrief (deaths: who, from where, angle, could you see them; hit rate;
   positions vs capture zones; heatmaps).
-- Capture zones on the map; damage reports per hit.
+- Capture ownership over time and damage reports per hit.
 - Anti-aircraft gun firings in air battles are not exported (air output unchanged).

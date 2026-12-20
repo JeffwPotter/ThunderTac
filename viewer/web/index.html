@@ -30,9 +30,10 @@
   <span id="saveWarning" hidden>Settings unavailable</span>
   <div id="liveBadge" hidden title="Recording your flight data from the game (localhost:8111)"></div>
 
-  <div class="group"><button id="btnDebrief" title="Your mistakes, shots and defence in this match">Debrief</button><button id="btnLibrary" title="All your matches: trends, Pk, heatmaps">Library</button></div>
+  <div class="group"><button id="btnGroundMaps" hidden>Ground maps</button><button id="btnDebrief" title="Your mistakes, shots and defence in this match">Debrief</button><button id="btnLibrary" title="All your matches: trends, Pk, heatmaps">Library</button></div>
   <button id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
 </header>
+<dialog id="groundMaps" aria-labelledby="gmTitle"></dialog>
 <dialog id="settingsDialog" aria-labelledby="settingsTitle">
   <form method="dialog">
     <div class="dialogHead"><strong id="settingsTitle">Settings</strong><button aria-label="Close">×</button></div>

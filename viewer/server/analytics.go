@@ -23,6 +23,7 @@ var analyticsSchema string
 var briefingSnapshot []byte
 
 type groundDB interface {
+	rows(string, int, func([]int), ...any) error
 	run(string, ...any) (int, error)
 	close()
 }

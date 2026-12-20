@@ -1,0 +1,122 @@
+package main
+
+import (
+	"fmt"
+	"math"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+)
+
+type openingTrack struct {
+	Team   int
+	Points [][3]int // x and z in centimetres, elapsed milliseconds
+}
+type groundMap struct {
+	Matches    int
+	Samples    [2]int
+	Spawns     [2]int
+	Cells      [][4]int // east and north grid indices, milliseconds for each team
+	Routes     []openingTrack
+	Objectives [][2]int
+}
+
+func (g *groundIndexer) mapHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	id := r.PathValue("id")
+	if !reHex16.MatchString(id) {
+		http.Error(w, "Invalid session ID", 400)
+		return
+	}
+	path := filepath.Join(g.dir, "ground.sqlite")
+	if _, err := os.Stat(path); err != nil {
+		http.Error(w, "Index unavailable", 503)
+		return
+	}
+	db, err := openGroundDB(path)
+	if err != nil {
+		http.Error(w, "Cannot open Ground RB index", 503)
+		return
+	}
+	defer db.close()
+	result, err := readGroundMap(db, id, r.URL.Query().Get("scope") == "mission")
+	if err != nil {
+		http.Error(w, "Cannot read Ground RB index", 503)
+		return
+	}
+	if result.Matches == 0 {
+		http.Error(w, "Match not indexed", 404)
+		return
+	}
+	writeJSON(w, result)
+}
+
+func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
+	var out groundMap
+	if _, err := db.run("BEGIN"); err != nil {
+		return out, err
+	}
+	defer db.run("ROLLBACK")
+	filter := "m.session_id=?"
+	if mission {
+		filter = "(m.map,m.mission)=(SELECT map,mission FROM matches WHERE session_id=?)"
+	}
+	n, err := db.run("SELECT count(*) FROM matches m WHERE "+filter, id)
+	if err != nil || n == 0 {
+		return out, err
+	}
+	out.Matches = n
+	err = db.rows("SELECT round(x),round(z) FROM objectives WHERE session_id=? ORDER BY name", 2, func(row []int) {
+		out.Objectives = append(out.Objectives, [2]int{row[0], row[1]})
+	}, id)
+	if err != nil {
+		return out, err
+	}
+	cells := map[[2]int][2]int{}
+	var last [7]int
+	valid := false
+	// Floor to centimetres before grouping so negative positions and cell boundaries stay exact.
+	const query = `SELECT m.rowid,s.unit,p.team,s.spawn_no,pos.t_ms,CAST(pos.x*100 AS INTEGER)-(pos.x*100<CAST(pos.x*100 AS INTEGER)),
+ CAST(pos.z*100 AS INTEGER)-(pos.z*100<CAST(pos.z*100 AS INTEGER))
+ FROM matches m JOIN spawns s USING(session_id)
+ JOIN players p USING(session_id,slot)
+ JOIN positions pos USING(session_id,unit)
+ WHERE p.team IN (1,2) AND %s ORDER BY m.session_id,s.unit,pos.t_ms`
+	start := 0
+	err = db.rows(fmt.Sprintf(query, filter), 7, func(row []int) {
+		team := row[2] - 1
+		out.Samples[team]++
+		if !valid || last[0] != row[0] || last[1] != row[1] {
+			out.Spawns[team]++
+			start = row[4]
+			if row[3] == 1 {
+				out.Routes = append(out.Routes, openingTrack{Team: row[2]})
+			}
+		} else if dt := row[4] - last[4]; dt > 0 && dt <= 2000 {
+			// Charge observed time to the preceding cell. Never give a stationary
+			// player credit for a recording gap or extrapolate past the final sample.
+			key := [2]int{int(math.Floor(float64(last[5]) / 2500)), int(math.Floor(float64(last[6]) / 2500))}
+			ms := cells[key]
+			ms[team] += dt
+			cells[key] = ms
+		}
+		if row[3] == 1 && row[4]-start <= 120000 {
+			route := &out.Routes[len(out.Routes)-1]
+			route.Points = append(route.Points, [3]int{row[5], row[6], row[4] - start})
+		}
+		copy(last[:], row)
+		valid = true
+	}, id)
+	for key, ms := range cells {
+		out.Cells = append(out.Cells, [4]int{key[0], key[1], ms[0], ms[1]})
+	}
+	sort.Slice(out.Cells, func(i, j int) bool {
+		a, b := out.Cells[i], out.Cells[j]
+		if a[0] != b[0] {
+			return a[0] < b[0]
+		}
+		return a[1] < b[1]
+	})
+	return out, err
+}
