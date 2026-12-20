@@ -1,12 +1,13 @@
-import { groundHeight, type Session } from './data';
+import briefing from './briefingPoints.json';
+import { loadTerrain, groundHeight, type Session } from './data';
 
-type Track = { Team: number; Points: [number, number, number][] };
+type Track = { Match:number; Jon:boolean; Result:number; Kills:number[]|null; Team: number; Points: [number, number, number][] };
 type Geometry = {
   Stats:{elevated:number[][];supported:number};
   Paths:{team:number;t:number;start:number[];end:number[];target:number[];arc:string;edge:string;sight:string;sightEdge:string}[];
 };
 type MapData = {
-  Geometry?:Geometry;
+  Geometry?:Geometry; Sides?:string[];
   CellMetres:number; Combat: [number,number,number,number,number,number,number][];
   Matches: number; Spawns: number[]; Samples: number[];
   Cells: [number, number, number, number][]; Routes: Track[]; Objectives: number[][];
@@ -17,13 +18,14 @@ const seconds = (ms:number) => (ms / 1000).toLocaleString('en', {maximumFraction
 const template = `
 <aside>
   <div class="gmKicker">GROUND RB &nbsp; / &nbsp; FIELD MAPS</div>
-  <h2 id="gmTitle"></h2>
-  <select id="gmScope" aria-label="Match scope"><option value="match">This match</option><option value="mission">All matches on this mission</option></select>
+  <select id="gmLayout" style="width:100%;margin:6px 0;padding:7px 2px" aria-label="Map and layout"></select>
+  <select id="gmScope" aria-label="Match scope"><option value="match">This match</option><option value="mission">All matches on this layout</option></select>
   <div id="gmCount"></div>
   <div class="gmLabel">Map layer</div>
   <div id="gmLayer">
     <button value="density"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Player density</button>
     <button value="routes"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2"/><path d="M7 18h9a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h11m-4-4 4 4-4 4"/></svg>Opening routes</button>
+    <button value="effect"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 13 4 4 8-10"/></svg>Opening effectiveness</button>
     <button value="kills"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg>Kill heatmap</button>
     <button value="deaths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/><circle cx="12" cy="12" r="10"/></svg>Death heatmap</button>
     <button value="kd"><svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V3m8 17V7" stroke-width="4"/></svg>Positional K/D</button>
@@ -43,7 +45,9 @@ const template = `
   <section id="gmOpening" hidden>
     <div class="gmLabel">From each first ground spawn</div>
     <div id="gmTime"><button value="30">30 s</button><button value="60">60 s</button><button value="120">120 s</button></div>
-    <p>Rings mark starts. Dots mark the last position recorded in this window.</p>
+    <select id="gmGroup" style="width:100%;margin-top:6px;padding:6px" aria-label="Opening players"><option value="all">Everyone</option><option value="jon">BPA_Jon</option><option value="rest">Other players</option></select>
+    <div id="gmCompare" style="font-size:12px;line-height:1.6;margin-top:6px"></div>
+    <p id="gmHint">Rings mark starts. Dots mark the last position recorded in this window.</p>
   </section>
   <section id="gmCombat" hidden>
 
@@ -121,7 +125,7 @@ function relief(s:Session, cx:number, cz:number, span:number) {
       }
       c.fill();continue;
     }
-    if(type.kind==='deck'&&!mesh)continue;
+    if(type.kind==='deck'||type.name==='abandoned_ropeway_rope')continue;
     c.setTransform(o.r[r]/step,-o.r[r+2]/step,o.r[r+6]/step,-o.r[r+8]/step,x,y);
     c.fillStyle=type.kind==='building'?'#83949c99':'#0d202877';
     c.fillRect(lo[0],lo[2],hi[0]-lo[0],hi[2]-lo[2]);
@@ -130,13 +134,57 @@ function relief(s:Session, cx:number, cz:number, span:number) {
   return image;
 }
 
+export function layoutName(mission:string){
+  const parts=mission.split('/');
+  const stem=parts.pop()!.replace(/\.blk$/,'');
+  const mode=stem.split('_').pop()!;
+  const name=parts.pop()!.replace(/_/g,' ').replace(/\b\w/g,(ch:string)=>ch.toUpperCase());
+  const variant=stem.match(/_(\d+)_/)?.[1];
+  const label=mode==='dom'?'Domination':mode==='bttl'?'Battle':mode.replace('conq','Conquest ');
+  return name+' · '+label+(variant?' · Layout '+Number(variant):'');
+}
+
 export function openGroundMaps(s:Session, title:string) {
   const dlg = document.getElementById('groundMaps') as HTMLDialogElement;
   dlg.innerHTML=template;
   const el=(id:string)=>dlg.querySelector<HTMLElement>('#gm'+id)!;
   const canvas=dlg.querySelector('canvas')!, c=canvas.getContext('2d')!;
   const caps=el('Caps') as HTMLInputElement, scope=el('Scope') as HTMLSelectElement;
-  el('Title').textContent=title;
+  const layout=el('Layout') as HTMLSelectElement, group=el('Group') as HTMLSelectElement;
+  const original=s;
+  const current=s.manifest.source.sessionId;
+  let target=current, level=s.levelName, mission=s.manifest.match.mission;
+  layout.add(new Option(title,current));
+  const layouts=new Map<string,{level:string,mission:string}>();
+  async function listLayouts(){
+    const response=await fetch('/api/sessions');
+    const entries=(await response.json()).sessions;
+    if(!dlg.open || !layout.isConnected)return;
+    const groups=new Map<string,typeof entries>();
+    for(const item of entries){
+      if(!item.mission?.includes('/tanks/')||!item.sourceId)continue;
+      const key=item.level+'|'+item.mission;
+      if(!groups.has(key))groups.set(key,[]);
+      groups.get(key).push(item);
+    }
+    const options:HTMLOptionElement[]=[];
+    for(const rows of groups.values()){
+      const item=rows.find((r:any)=>r.sourceId===current)||rows[0];
+      const opt=new Option(layoutName(item.mission)+' ('+rows.length+')',item.sourceId);
+      opt.title=item.mission.split('/').pop();
+      options.push(opt);layouts.set(item.sourceId,item);
+    }
+    if(!layouts.has(current))return;
+    layout.replaceChildren(...options.sort((a,b)=>a.text.localeCompare(b.text)));
+    layout.value=current;
+  }
+  layout.onchange=()=>{
+    target=layout.value;
+    ({level,mission}=layouts.get(target)!);
+    scope.options[0].textContent=target===current?'This match':'Latest match on this layout';
+    scope.value='mission';team=0;load();
+  };
+  group.onchange=()=>refresh();
   dlg.showModal();
   let data:MapData|undefined, base:HTMLCanvasElement, team=0, duration=60, layer='density', gridSize=10;
   let densitySize=10, combatSize=25;
@@ -245,6 +293,44 @@ export function openGroundMaps(s:Session, title:string) {
   // Re-sample the visible terrain at the new scale once zoom or drag settles.
   let detail: {x:number;z:number;span:number;image:HTMLCanvasElement}|undefined;
   let detailTimer=0;
+  const openingCells=new Map<string,Track[]>();
+  const chosen=(r:Track)=>group.value==='all'||r.Jon===(group.value==='jon');
+  const later=(r:Track)=>(r.Kills||[]).filter(t=>t>duration*1000).length;
+  function stats(rows:Track[]){
+    if(!rows.length)return 'No samples';
+    const known=rows.filter(r=>r.Result);
+    const wins=known.filter(r=>r.Result===1).length;
+    return rows.length+' starts · '+(rows.reduce((n,r)=>n+later(r),0)/rows.length).toFixed(2)+' K/start · '+wins+'/'+known.length+' W';
+  }
+  function effectiveness(routes:Track[]){
+    openingCells.clear();
+    const eligible:Track[]=[];
+    for(const r of routes){
+      // The server interpolates checkpoints only between nearby observations.
+      const p=r.Points.find(pt=>pt[2]===duration*1000);
+      if(!p)continue;
+      eligible.push(r);
+      if(!chosen(r))continue;
+      const key=Math.floor(p[0]/100/gridSize)+','+Math.floor(p[1]/100/gridSize);
+      if(!openingCells.has(key))openingCells.set(key,[]);
+      openingCells.get(key)!.push(r);
+    }
+    for(const [key,rows] of openingCells){
+      const [i,j]=key.split(',').map(Number);
+      const k=rows.reduce((n,r)=>n+later(r),0)/rows.length;
+      const x=X((i+.5)*gridSize),y=Y((j+.5)*gridSize);
+      const size=gridSize*scale;
+      c.fillStyle=k>=2?'#43f3ad':k>=1?'#58cfff':k>0?'#ffd573':'#fb826d';
+      c.globalAlpha=rows.length<3?.55:.92;
+      c.fillRect(x-size/2,y-size/2,Math.max(1,size-1),Math.max(1,size-1));c.globalAlpha=1;
+      c.strokeStyle=rows.some(r=>r.Jon)?'#fff':'#102333';c.lineWidth=rows.some(r=>r.Jon)?2:1;
+      if(size>3)c.strokeRect(x-size/2,y-size/2,size-1,size-1);
+      if(size>21)labelsOnMap.push([x,y,String(rows.length)]);
+    }
+    const jon=eligible.filter(r=>r.Jon),rest=eligible.filter(r=>!r.Jon);
+    el('Compare').innerHTML='<b>BPA_Jon</b> · '+stats(jon)+'<br><b>Others</b> · '+stats(rest);
+    el('Summary').textContent=eligible.filter(chosen).length+' mapped · '+(routes.filter(chosen).length-eligible.filter(chosen).length)+' ended early or missing';
+  }
   function draw() {
     if (!data || !dlg.open) return;
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio;
@@ -294,8 +380,10 @@ export function openGroundMaps(s:Session, title:string) {
       }
       c.globalAlpha=1;
       el('Summary').textContent=sum(data.Spawns)+' ground spawns · '+sum(data.Samples).toLocaleString('en')+' samples';
+    } else if(layer==='effect'){
+      effectiveness(data.Routes.filter(r=>!team||r.Team===team));
     } else if(layer==='routes') {
-      const selected=data.Routes.filter(r=>!team||r.Team===team);
+      const selected=data.Routes.filter(r=>chosen(r)&&(!team||r.Team===team)).sort((a,b)=>Number(a.Jon)-Number(b.Jon));
       el('Summary').textContent=selected.length+' first-spawn routes';
       c.lineJoin=c.lineCap='round';
       for(const route of selected) {
@@ -306,7 +394,7 @@ export function openGroundMaps(s:Session, title:string) {
           else c.lineTo(X(x/100),Y(z/100));
         });
         c.strokeStyle='#091623aa'; c.lineWidth=4; c.stroke();
-        c.strokeStyle=teamColor[route.Team]; c.lineWidth=1.9; c.stroke();
+        c.strokeStyle=route.Jon?'#fff':teamColor[route.Team]; c.lineWidth=route.Jon?3:1.9; c.stroke();
         for(const [i,p] of [pts[0],pts[pts.length-1]].entries()){
           c.beginPath(); c.arc(X(p[0]/100),Y(p[1]/100),i?3.6:4.2,0,Math.PI*2);
           c.fillStyle=i?teamColor[route.Team]:'#091727'; c.fill();
@@ -321,7 +409,7 @@ export function openGroundMaps(s:Session, title:string) {
       let bx=px,by=py;
       // Offset a badge that covers a count. The leader still points to the objective.
       const clear=(u:number,v:number)=>!labelsOnMap.some(([a,b])=>Math.abs(a-u)<23 && Math.abs(b-v)<19);
-      if(combat && !clear(px,py)){
+      if((combat||layer==='effect') && !clear(px,py)){
         search: for(let radius=20;radius<=96;radius+=6)for(let j=0;j<16;j++){
           const u=px+radius*Math.sin(j*Math.PI/8),v=py-radius*Math.cos(j*Math.PI/8);
           if(clear(u,v)){bx=u;by=v;break search;}
@@ -358,8 +446,10 @@ export function openGroundMaps(s:Session, title:string) {
     }
     el('Resolution').hidden=layer==='routes'||layer==='geometry';
     el('Geometry').hidden=layer!=='geometry';
-    el('Density').hidden=layer!=='density'; el('Opening').hidden=layer!=='routes';
-    el('Combat').hidden=layer==='density'||layer==='routes'||layer==='geometry';
+    el('Density').hidden=layer!=='density'; el('Opening').hidden=layer!=='routes'&&layer!=='effect';
+    el('Compare').hidden=layer!=='effect';
+    el('Hint').innerHTML=layer==='effect'?'Later ground kills on that life per start<br><span style="color:#fb826d">0</span> · <span style="color:#ffd573">&lt;1</span> · <span style="color:#58cfff">1–&lt;2</span> · <span style="color:#43f3ad">2+</span> · White border = Jon<br>Faded under 3 starts · W = wins / known':'Rings mark starts · Dots mark ends · White lines show BPA_Jon';
+    el('Combat').hidden=layer==='effect'||layer==='density'||layer==='routes'||layer==='geometry';
     el('Read').textContent='Scroll to zoom · Drag to pan';
     draw();
   }
@@ -377,11 +467,17 @@ export function openGroundMaps(s:Session, title:string) {
     clearTimeout(detailTimer);detail=undefined;data=undefined; canvas.width=1; el('Summary').textContent=el('Count').textContent='';
     const status=el('Status');status.hidden=false; status.textContent='Reading ground index…';
     try {
-      const url='/api/ground-map/'+encodeURIComponent(s.manifest.source.sessionId)+'?scope='+scope.value;
+      const url='/api/ground-map/'+encodeURIComponent(target)+'?scope='+scope.value;
       const res=await fetch(url,{signal});
       if(!res.ok)throw Error();
       const result:MapData=await res.json();
       if(signal.aborted)return;
+      const terrain=level===original.levelName?original.terrain:await loadTerrain(level,true);
+      if(signal.aborted)return;
+      s={...original,terrain};
+      result.Objectives=(briefing as Record<string,number[][]>)[mission]||result.Objectives||[];
+      result.Routes ||= [];
+      el('Teams').querySelectorAll('button').forEach((b,i)=>{if(i)b.textContent=result.Sides?.[i-1]||'Team '+i;});
       sourceSize=result.CellMetres;
       let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity;
       function include(x:number,z:number) {
@@ -395,7 +491,7 @@ export function openGroundMaps(s:Session, title:string) {
       cx=(left+right)/2; cz=(bottom+top)/2; span=Math.max(right-left,top-bottom,300)*1.12;
       base=relief(s,cx,cz,span*1.8);
       status.hidden=true;
-      el('Count').textContent=result.Matches+' indexed match'+(result.Matches===1?'':'es')+(s.terrain?'':' · No terrain');
+      el('Count').textContent=result.Matches+' indexed match'+(result.Matches===1?'':'es')+(s.terrain?'':' · No terrain')+(result.Objectives.length?'':' · No objectives');
       data=result; fit();
     } catch {
       if(signal.aborted)return;
@@ -403,8 +499,8 @@ export function openGroundMaps(s:Session, title:string) {
       const retry=document.createElement('button');retry.textContent='Retry';retry.onclick=load;status.append(retry);
     }
   }
-  el('Layer').querySelectorAll('button').forEach(b=>b.onclick=()=>{layer=b.value;gridSize=layer==='density'?densitySize:combatSize;refresh();});
-  el('Size').querySelectorAll('button').forEach(b=>b.onclick=()=>{gridSize=+b.value;if(layer==='density')densitySize=gridSize;else combatSize=gridSize;refresh();});
+  el('Layer').querySelectorAll('button').forEach(b=>b.onclick=()=>{layer=b.value;gridSize=layer==='effect'?50:layer==='density'?densitySize:combatSize;refresh();});
+  el('Size').querySelectorAll('button').forEach(b=>b.onclick=()=>{gridSize=+b.value;if(layer==='density')densitySize=gridSize;else if(layer!=='effect')combatSize=gridSize;refresh();});
   quality.onchange=duel.onchange=minThree.onchange=refresh;
   el('Teams').querySelectorAll('button').forEach(b=>b.onclick=()=>{team=+b.value;refresh();});
   el('Time').querySelectorAll('button').forEach(b=>b.onclick=()=>{duration=+b.value;refresh();});
@@ -429,6 +525,12 @@ export function openGroundMaps(s:Session, title:string) {
       }
       el('Read').textContent=read;return;
     }
+    if(layer==='effect'){
+      const rows=openingCells.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize))||[];
+      const jon=rows.filter(r=>r.Jon);
+      el('Read').textContent=rows.length?(jon.length?'BPA_Jon · '+stats(jon)+'\nOthers · '+stats(rows.filter(r=>!r.Jon)):stats(rows))+' · '+new Set(rows.map(r=>r.Match)).size+' match(es)':'Hover a colored cell · Scroll to zoom';
+      return;
+    }
     const ms=cellTimes.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize))||0;
     const cell=combatCells.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize));
     const detail=layer==='routes'?'':layer==='density'?seconds(ms):cell?
@@ -441,5 +543,5 @@ export function openGroundMaps(s:Session, title:string) {
   el('Close').onclick=()=>dlg.close();
   const observer=new ResizeObserver(draw);observer.observe(canvas);
   dlg.onclose=()=>{clearTimeout(detailTimer);controller.abort();observer.disconnect();dlg.innerHTML='';dlg.onclose=null;};
-  refresh();load();
+  refresh();load();void listLayouts().catch(()=>layout.disabled=true);
 }

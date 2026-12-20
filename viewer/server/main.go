@@ -56,7 +56,7 @@ var terrainEntries = map[string]string{
 }
 
 type sessionInfo struct {
-	SourceID string         `json:"-"`
+	SourceID string         `json:"sourceId"`
 	ID       string         `json:"id"`
 	File     string         `json:"file"`
 	Level    string         `json:"level"`

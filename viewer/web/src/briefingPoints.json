@@ -1,0 +1,3434 @@
+{
+  "gamedata/missions/cta/tanks/abandoned_factory/abandoned_factory_bttl.blk": [
+    [
+      1969.5,
+      1679.08
+    ],
+    [
+      1977.03,
+      2183.81
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_factory/abandoned_factory_conq1.blk": [
+    [
+      1686.73,
+      1939
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_factory/abandoned_factory_conq2.blk": [
+    [
+      2082.78,
+      1939
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_factory/abandoned_factory_conq3.blk": [
+    [
+      2431.58,
+      1939
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_factory/abandoned_factory_dbldom.blk": [
+    [
+      2315,
+      1770
+    ],
+    [
+      2165,
+      2442
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_factory/abandoned_factory_dom.blk": [
+    [
+      2431.58,
+      1939
+    ],
+    [
+      2082.78,
+      1939
+    ],
+    [
+      1686.73,
+      1939
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_town/abandoned_town_bttl.blk": [
+    [
+      499.32,
+      882.84
+    ],
+    [
+      863.05,
+      322.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_town/abandoned_town_conq1.blk": [
+    [
+      275.6,
+      17.45
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_town/abandoned_town_conq2.blk": [
+    [
+      631.8,
+      511.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_town/abandoned_town_conq3.blk": [
+    [
+      900.29,
+      971.91
+    ]
+  ],
+  "gamedata/missions/cta/tanks/abandoned_town/abandoned_town_dom.blk": [
+    [
+      275.6,
+      17.45
+    ],
+    [
+      631.8,
+      511.3
+    ],
+    [
+      900.29,
+      971.91
+    ]
+  ],
+  "gamedata/missions/cta/tanks/africa_desert/africa_desert_02_dom.blk": [
+    [
+      778.24,
+      837.71
+    ],
+    [
+      1285.9,
+      1327.35
+    ],
+    [
+      1769.46,
+      1735.22
+    ]
+  ],
+  "gamedata/missions/cta/tanks/africa_desert/africa_desert_bttl.blk": [
+    [
+      1941.12,
+      2537.82
+    ],
+    [
+      2570.09,
+      2057.33
+    ]
+  ],
+  "gamedata/missions/cta/tanks/africa_desert/africa_desert_conq1.blk": [
+    [
+      1285.87,
+      1327.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/africa_desert/africa_desert_conq2.blk": [
+    [
+      2051.8,
+      2043.74
+    ]
+  ],
+  "gamedata/missions/cta/tanks/africa_desert/africa_desert_conq3.blk": [
+    [
+      2569.07,
+      2627.32
+    ]
+  ],
+  "gamedata/missions/cta/tanks/africa_desert/africa_desert_dbttla.blk": [
+    [
+      1279.1,
+      3211.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/africa_desert/africa_desert_dbttlb.blk": [
+    [
+      2810.2,
+      1813.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/africa_desert/africa_desert_dom.blk": [
+    [
+      1293.75,
+      1330.85
+    ],
+    [
+      2055.55,
+      2061.3
+    ],
+    [
+      2583.75,
+      2653.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alaska_town/alaska_town_bttl.blk": [
+    [
+      1863.1,
+      1664.95
+    ],
+    [
+      1880.65,
+      2247.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alaska_town/alaska_town_conq1.blk": [
+    [
+      1525.3,
+      1974.8
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alaska_town/alaska_town_conq2.blk": [
+    [
+      1888.36,
+      1975.94
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alaska_town/alaska_town_conq3.blk": [
+    [
+      2426.1,
+      1980.64
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alaska_town/alaska_town_dom.blk": [
+    [
+      1527.76,
+      1976.14
+    ],
+    [
+      1888.36,
+      1975.94
+    ],
+    [
+      2385.8,
+      1980.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alps/alps_bttl.blk": [
+    [
+      1239.01,
+      916.0
+    ],
+    [
+      778.29,
+      1070.83
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alps/alps_conq1.blk": [
+    [
+      585.05,
+      589.51
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alps/alps_conq2.blk": [
+    [
+      1022.9,
+      1025.01
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alps/alps_conq3.blk": [
+    [
+      1396.34,
+      1425.53
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alps/alps_dbttla.blk": [
+    [
+      1175,
+      1000
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alps/alps_dbttlb.blk": [
+    [
+      618,
+      977
+    ]
+  ],
+  "gamedata/missions/cta/tanks/alps/alps_dom.blk": [
+    [
+      578.73,
+      611.41
+    ],
+    [
+      1020.36,
+      1023.71
+    ],
+    [
+      1396.25,
+      1436.32
+    ]
+  ],
+  "gamedata/missions/cta/tanks/american_valley/american_valley_bttl.blk": [
+    [
+      1938.43,
+      1859.88
+    ],
+    [
+      2104.4,
+      2170.54
+    ]
+  ],
+  "gamedata/missions/cta/tanks/american_valley/american_valley_conq1.blk": [
+    [
+      1784.5,
+      1812.41
+    ]
+  ],
+  "gamedata/missions/cta/tanks/american_valley/american_valley_conq2.blk": [
+    [
+      2041.99,
+      2043.86
+    ]
+  ],
+  "gamedata/missions/cta/tanks/american_valley/american_valley_conq3.blk": [
+    [
+      2414.43,
+      2345.45
+    ]
+  ],
+  "gamedata/missions/cta/tanks/american_valley/american_valley_dom.blk": [
+    [
+      1769.59,
+      1820.77
+    ],
+    [
+      2040.38,
+      2054.91
+    ],
+    [
+      2412.86,
+      2347.49
+    ]
+  ],
+  "gamedata/missions/cta/tanks/aral_sea/aral_sea_bttl.blk": [
+    [
+      1653.24,
+      1584.4
+    ],
+    [
+      1422.8,
+      2112.85
+    ]
+  ],
+  "gamedata/missions/cta/tanks/aral_sea/aral_sea_conq1.blk": [
+    [
+      1173.27,
+      1867.08
+    ]
+  ],
+  "gamedata/missions/cta/tanks/aral_sea/aral_sea_conq2.blk": [
+    [
+      1582.75,
+      1876.62
+    ]
+  ],
+  "gamedata/missions/cta/tanks/aral_sea/aral_sea_conq3.blk": [
+    [
+      2295.6,
+      1871.47
+    ]
+  ],
+  "gamedata/missions/cta/tanks/aral_sea/aral_sea_dom.blk": [
+    [
+      1177.35,
+      1871.46
+    ],
+    [
+      1586.92,
+      1876.31
+    ],
+    [
+      2291.62,
+      1877.26
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/arctic_02_dom.blk": [
+    [
+      2092.7,
+      1187.4
+    ],
+    [
+      2594.1,
+      1683.45
+    ],
+    [
+      3074.62,
+      2185.49
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/arctic_bttl.blk": [
+    [
+      2590.76,
+      3023.29
+    ],
+    [
+      1598.09,
+      2990.97
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/arctic_conq1.blk": [
+    [
+      2310.37,
+      2968.55
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/arctic_conq2.blk": [
+    [
+      2594.58,
+      1683.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/arctic_conq3.blk": [
+    [
+      2918.12,
+      2863.52
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/arctic_dom.blk": [
+    [
+      2654.05,
+      3256.05
+    ],
+    [
+      2816.13,
+      2735.82
+    ],
+    [
+      1759,
+      3005
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/night_arctic_02_dom.blk": [
+    [
+      2092.7,
+      1187.4
+    ],
+    [
+      2594.1,
+      1683.45
+    ],
+    [
+      3074.62,
+      2185.49
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/night_arctic_bttl.blk": [
+    [
+      2590.76,
+      3023.29
+    ],
+    [
+      1598.09,
+      2990.97
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/night_arctic_conq1.blk": [
+    [
+      2310.37,
+      2968.55
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/night_arctic_conq2.blk": [
+    [
+      2594.58,
+      1683.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/night_arctic_conq3.blk": [
+    [
+      2918.12,
+      2863.52
+    ]
+  ],
+  "gamedata/missions/cta/tanks/arctic/night_arctic_dom.blk": [
+    [
+      2654.05,
+      3256.05
+    ],
+    [
+      2816.13,
+      2735.82
+    ],
+    [
+      1759,
+      3005
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes/ardennes_02_dom.blk": [
+    [
+      1059.55,
+      2514.4
+    ],
+    [
+      1477.53,
+      2141.55
+    ],
+    [
+      1874.25,
+      1760.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes/ardennes_bttl.blk": [
+    [
+      841.1,
+      2365.5
+    ],
+    [
+      1224.74,
+      2757.24
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes/ardennes_conq1.blk": [
+    [
+      1087.97,
+      2611.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes/ardennes_conq2.blk": [
+    [
+      2848.3,
+      2304
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes/ardennes_conq3.blk": [
+    [
+      1496.85,
+      2134.59
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes/ardennes_dbttla.blk": [
+    [
+      2660.25,
+      2352.94
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes/ardennes_dbttlb.blk": [
+    [
+      1289.76,
+      2570.73
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes/ardennes_dom.blk": [
+    [
+      841.1,
+      2365.5
+    ],
+    [
+      1071.05,
+      2511.89
+    ],
+    [
+      1224.74,
+      2757.24
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes_snow/ardennes_snow_02_dom.blk": [
+    [
+      1059.55,
+      2514.4
+    ],
+    [
+      1477.53,
+      2141.55
+    ],
+    [
+      1874.25,
+      1760.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes_snow/ardennes_snow_bttl.blk": [
+    [
+      841.1,
+      2365.5
+    ],
+    [
+      1224.74,
+      2757.24
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes_snow/ardennes_snow_conq1.blk": [
+    [
+      1087.97,
+      2611.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes_snow/ardennes_snow_conq2.blk": [
+    [
+      2848.3,
+      2304
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes_snow/ardennes_snow_conq3.blk": [
+    [
+      1496.85,
+      2134.59
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes_snow/ardennes_snow_dbttla.blk": [
+    [
+      2660.25,
+      2352.94
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes_snow/ardennes_snow_dbttlb.blk": [
+    [
+      1289.76,
+      2570.73
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ardennes_snow/ardennes_snow_dom.blk": [
+    [
+      841.1,
+      2365.5
+    ],
+    [
+      1071.05,
+      2511.89
+    ],
+    [
+      1224.74,
+      2757.24
+    ]
+  ],
+  "gamedata/missions/cta/tanks/avg_rheinland_snow/rheinland_snow_dom.blk": [
+    [
+      3479.84,
+      1951.08
+    ],
+    [
+      3686.28,
+      2261.96
+    ],
+    [
+      3922.28,
+      2618.92
+    ]
+  ],
+  "gamedata/missions/cta/tanks/berlin/berlin_bttl.blk": [
+    [
+      2534.52,
+      1218.33
+    ],
+    [
+      2230.99,
+      988.08
+    ]
+  ],
+  "gamedata/missions/cta/tanks/berlin/berlin_conq1.blk": [
+    [
+      2634.87,
+      1109.83
+    ]
+  ],
+  "gamedata/missions/cta/tanks/berlin/berlin_conq2.blk": [
+    [
+      2418.8,
+      1144.89
+    ]
+  ],
+  "gamedata/missions/cta/tanks/berlin/berlin_conq3.blk": [
+    [
+      2112.1,
+      1110.57
+    ]
+  ],
+  "gamedata/missions/cta/tanks/berlin/berlin_dbldom.blk": [
+    [
+      2605,
+      1055
+    ],
+    [
+      2095.3,
+      1188.94
+    ]
+  ],
+  "gamedata/missions/cta/tanks/berlin/berlin_dom.blk": [
+    [
+      2112.85,
+      1118.7
+    ],
+    [
+      2418.55,
+      1140.85
+    ],
+    [
+      2633.15,
+      1114.81
+    ]
+  ],
+  "gamedata/missions/cta/tanks/breslau/breslau_bttl.blk": [
+    [
+      1022.46,
+      59.0
+    ],
+    [
+      198.43,
+      738.28
+    ]
+  ],
+  "gamedata/missions/cta/tanks/breslau/breslau_conq1.blk": [
+    [
+      24.87,
+      461.69
+    ]
+  ],
+  "gamedata/missions/cta/tanks/breslau/breslau_conq2.blk": [
+    [
+      468.87,
+      3.31
+    ]
+  ],
+  "gamedata/missions/cta/tanks/breslau/breslau_conq3.blk": [
+    [
+      697.02,
+      128.04
+    ]
+  ],
+  "gamedata/missions/cta/tanks/breslau/breslau_dom.blk": [
+    [
+      865.3,
+      573.88
+    ],
+    [
+      575.01,
+      282.88
+    ],
+    [
+      158.01,
+      -193.52
+    ]
+  ],
+  "gamedata/missions/cta/tanks/container_port/container_port_bttl.blk": [
+    [
+      444.5,
+      -295.65
+    ],
+    [
+      462.85,
+      293.9
+    ]
+  ],
+  "gamedata/missions/cta/tanks/container_port/container_port_conq1.blk": [
+    [
+      180.85,
+      0.04
+    ]
+  ],
+  "gamedata/missions/cta/tanks/container_port/container_port_conq2.blk": [
+    [
+      1061.49,
+      4.74
+    ]
+  ],
+  "gamedata/missions/cta/tanks/container_port/container_port_dom.blk": [
+    [
+      -268.42,
+      0.24
+    ],
+    [
+      180.85,
+      0.04
+    ],
+    [
+      1061.49,
+      4.74
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_02_dom.blk": [
+    [
+      2063.44,
+      1614.25
+    ],
+    [
+      2049.64,
+      1833
+    ],
+    [
+      2242.38,
+      1692.35
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_bto.blk": [
+    [
+      2190.85,
+      1570.45
+    ],
+    [
+      2177.62,
+      2095.72
+    ],
+    [
+      1981.85,
+      1920.75
+    ],
+    [
+      1977.75,
+      1543.35
+    ],
+    [
+      1820.1,
+      1736.35
+    ],
+    [
+      2384.6,
+      2039.85
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_bttl.blk": [
+    [
+      2469.4,
+      1587.6
+    ],
+    [
+      1982.9,
+      1849.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_conq1.blk": [
+    [
+      2137.3,
+      1902.04
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_conq2.blk": [
+    [
+      2479.3,
+      1563.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_conq3.blk": [
+    [
+      2008.33,
+      2061.38
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_dbttla.blk": [
+    [
+      2588.65,
+      1742.51
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_dbttlb.blk": [
+    [
+      1622.6,
+      1742.45
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe/eastern_europe_dom.blk": [
+    [
+      1908.09,
+      1526.23
+    ],
+    [
+      2135.36,
+      1615.03
+    ],
+    [
+      2392.65,
+      1565.85
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe_province/european_province_bttl.blk": [
+    [
+      1392.79,
+      1740.46
+    ],
+    [
+      3064.45,
+      1598.72
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe_province/european_province_conq1.blk": [
+    [
+      2099.85,
+      1710.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe_province/european_province_conq2.blk": [
+    [
+      2221.65,
+      825.0
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe_province/european_province_conq3.blk": [
+    [
+      2008.36,
+      2061.41
+    ]
+  ],
+  "gamedata/missions/cta/tanks/eastern_europe_province/european_province_dom.blk": [
+    [
+      1755.89,
+      2219.4
+    ],
+    [
+      2134.03,
+      1607.81
+    ],
+    [
+      2218.75,
+      828.55
+    ]
+  ],
+  "gamedata/missions/cta/tanks/falklands/falklands_bttl.blk": [
+    [
+      2072.15,
+      3025.73
+    ],
+    [
+      1863.63,
+      2489.91
+    ]
+  ],
+  "gamedata/missions/cta/tanks/falklands/falklands_conq1.blk": [
+    [
+      1421.68,
+      2763.19
+    ]
+  ],
+  "gamedata/missions/cta/tanks/falklands/falklands_conq2.blk": [
+    [
+      1971.2,
+      2783.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/falklands/falklands_conq3.blk": [
+    [
+      2682.67,
+      2817.06
+    ]
+  ],
+  "gamedata/missions/cta/tanks/falklands/falklands_dom.blk": [
+    [
+      1421.68,
+      2763.19
+    ],
+    [
+      1971.8,
+      2773.05
+    ],
+    [
+      2682.67,
+      2817.06
+    ]
+  ],
+  "gamedata/missions/cta/tanks/finland/finland_bttl.blk": [
+    [
+      1107.01,
+      1336.22
+    ],
+    [
+      1129.21,
+      766.46
+    ]
+  ],
+  "gamedata/missions/cta/tanks/finland/finland_conq1.blk": [
+    [
+      1587.35,
+      1099.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/finland/finland_conq2.blk": [
+    [
+      1007.8,
+      1087.1
+    ]
+  ],
+  "gamedata/missions/cta/tanks/finland/finland_conq3.blk": [
+    [
+      595.65,
+      1041.7
+    ]
+  ],
+  "gamedata/missions/cta/tanks/finland/finland_dbttla.blk": [
+    [
+      1600,
+      1335
+    ]
+  ],
+  "gamedata/missions/cta/tanks/finland/finland_dbttlb.blk": [
+    [
+      1660,
+      830
+    ]
+  ],
+  "gamedata/missions/cta/tanks/finland/finland_dom.blk": [
+    [
+      595.65,
+      1041.7
+    ],
+    [
+      1007.8,
+      1087.1
+    ],
+    [
+      1587.35,
+      1099.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fortress/fortress_conq2.blk": [
+    [
+      -99.7,
+      -1910.55
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fortress/fortress_dom.blk": [
+    [
+      -364.69,
+      -1608.06
+    ],
+    [
+      -99.7,
+      -1910.55
+    ],
+    [
+      352.38,
+      -2060.28
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_02_bttl.blk": [
+    [
+      1318.02,
+      1523.46
+    ],
+    [
+      2521.09,
+      3113.76
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_02_dom.blk": [
+    [
+      1167.63,
+      2867.5
+    ],
+    [
+      1930.03,
+      2241.81
+    ],
+    [
+      2911.44,
+      1444.48
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_bttl.blk": [
+    [
+      1795.04,
+      1782.6
+    ],
+    [
+      2328.56,
+      2509.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_conq1.blk": [
+    [
+      1162.64,
+      2863.76
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_conq2.blk": [
+    [
+      1930.03,
+      2241.81
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_conq3.blk": [
+    [
+      2911.44,
+      1444.48
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_dbttla.blk": [
+    [
+      1681,
+      1802
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_dbttlb.blk": [
+    [
+      2121,
+      2397
+    ]
+  ],
+  "gamedata/missions/cta/tanks/fulda/fulda_dom.blk": [
+    [
+      1571.96,
+      2509.75
+    ],
+    [
+      1930.01,
+      2242.28
+    ],
+    [
+      2421.87,
+      1888.83
+    ]
+  ],
+  "gamedata/missions/cta/tanks/greece/greece_conq2.blk": [
+    [
+      0,
+      0
+    ]
+  ],
+  "gamedata/missions/cta/tanks/greece/greece_dom.blk": [
+    [
+      -500,
+      0
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      500,
+      0
+    ]
+  ],
+  "gamedata/missions/cta/tanks/guadalcanal/guadalcanal_bto.blk": [
+    [
+      658.8,
+      2633.69
+    ],
+    [
+      1006.42,
+      3166.14
+    ],
+    [
+      1296.04,
+      3211.42
+    ],
+    [
+      922.09,
+      2693.76
+    ],
+    [
+      744,
+      3172.2
+    ],
+    [
+      1181.15,
+      2694.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/guadalcanal/guadalcanal_bttl.blk": [
+    [
+      693.9,
+      3022.5
+    ],
+    [
+      1259.96,
+      2826.06
+    ]
+  ],
+  "gamedata/missions/cta/tanks/guadalcanal/guadalcanal_conq1.blk": [
+    [
+      1098.25,
+      3335.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/guadalcanal/guadalcanal_conq2.blk": [
+    [
+      952.75,
+      3039.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/guadalcanal/guadalcanal_conq3.blk": [
+    [
+      897.1,
+      2702.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/guadalcanal/guadalcanal_dbttla.blk": [
+    [
+      774.73,
+      2951.87
+    ]
+  ],
+  "gamedata/missions/cta/tanks/guadalcanal/guadalcanal_dbttlb.blk": [
+    [
+      1181.2,
+      2912.62
+    ]
+  ],
+  "gamedata/missions/cta/tanks/guadalcanal/guadalcanal_dom.blk": [
+    [
+      850.6,
+      3381.9
+    ],
+    [
+      1382.25,
+      3302.35
+    ],
+    [
+      891.15,
+      2708.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_02_dom.blk": [
+    [
+      2261.67,
+      3434.69
+    ],
+    [
+      2414.52,
+      2667.01
+    ],
+    [
+      2469.2,
+      2353.94
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_bttl.blk": [
+    [
+      2089.27,
+      2415.18
+    ],
+    [
+      2824.44,
+      2624
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_conq1.blk": [
+    [
+      2278.3,
+      1929.85
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_conq2.blk": [
+    [
+      2434.49,
+      2536.57
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_conq3.blk": [
+    [
+      2237.73,
+      3461.14
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_conq4.blk": [
+    [
+      2440.69,
+      1406.35
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_dbttla.blk": [
+    [
+      833.74,
+      2668.36
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_dbttlb.blk": [
+    [
+      1903.78,
+      2435.83
+    ]
+  ],
+  "gamedata/missions/cta/tanks/hurtgen/hurtgen_dom.blk": [
+    [
+      2208.85,
+      2581.96
+    ],
+    [
+      2618.39,
+      2667.71
+    ],
+    [
+      2481.42,
+      2352.53
+    ]
+  ],
+  "gamedata/missions/cta/tanks/iberian_castle/iberian_castle_bttl.blk": [
+    [
+      2116.5,
+      1605.55
+    ],
+    [
+      1896.6,
+      2185.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/iberian_castle/iberian_castle_conq1.blk": [
+    [
+      2200,
+      2200
+    ]
+  ],
+  "gamedata/missions/cta/tanks/iberian_castle/iberian_castle_conq2.blk": [
+    [
+      1850,
+      1850
+    ]
+  ],
+  "gamedata/missions/cta/tanks/iberian_castle/iberian_castle_conq3.blk": [
+    [
+      1500,
+      1500
+    ]
+  ],
+  "gamedata/missions/cta/tanks/iberian_castle/iberian_castle_dom.blk": [
+    [
+      2200,
+      2200
+    ],
+    [
+      1850,
+      1850
+    ],
+    [
+      1500,
+      1500
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ireland/ireland_bttl.blk": [
+    [
+      1201.8,
+      1096.8
+    ],
+    [
+      760.95,
+      1114.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ireland/ireland_conq1.blk": [
+    [
+      1033.4,
+      1091.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/ireland/ireland_dom.blk": [
+    [
+      1031.5,
+      1378
+    ],
+    [
+      1033.4,
+      1091.4
+    ],
+    [
+      1000.4,
+      772.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/israel/israel_bttl.blk": [
+    [
+      1506.65,
+      1589.35
+    ],
+    [
+      1963,
+      2125.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/israel/israel_conq1.blk": [
+    [
+      1174.75,
+      1869.43
+    ]
+  ],
+  "gamedata/missions/cta/tanks/israel/israel_conq2.blk": [
+    [
+      1724.35,
+      1875.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/israel/israel_conq3.blk": [
+    [
+      2294.3,
+      1874.7
+    ]
+  ],
+  "gamedata/missions/cta/tanks/israel/israel_dom.blk": [
+    [
+      1176.91,
+      1872.81
+    ],
+    [
+      1725.7,
+      1876.37
+    ],
+    [
+      2293.64,
+      1875.02
+    ]
+  ],
+  "gamedata/missions/cta/tanks/japan/japan_conq1.blk": [
+    [
+      1465.37,
+      2371.16
+    ]
+  ],
+  "gamedata/missions/cta/tanks/japan/japan_conq2.blk": [
+    [
+      2029.3,
+      2112.57
+    ]
+  ],
+  "gamedata/missions/cta/tanks/japan/japan_conq3.blk": [
+    [
+      2598.71,
+      1880.29
+    ]
+  ],
+  "gamedata/missions/cta/tanks/japan/japan_dbttla.blk": [
+    [
+      2027.1,
+      1967.1
+    ]
+  ],
+  "gamedata/missions/cta/tanks/japan/japan_dbttlb.blk": [
+    [
+      2076.55,
+      2256.45
+    ]
+  ],
+  "gamedata/missions/cta/tanks/japan/japan_dom.blk": [
+    [
+      1465.37,
+      2371.16
+    ],
+    [
+      2029.3,
+      2112.57
+    ],
+    [
+      2598.71,
+      1880.29
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karelia/karelia_bttl.blk": [
+    [
+      5018.9,
+      -1229.25
+    ],
+    [
+      5028.65,
+      -758.75
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karelia/karelia_conq1.blk": [
+    [
+      5265.3,
+      -982.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karelia/karelia_conq2.blk": [
+    [
+      5018.9,
+      -1229.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karelia/karelia_conq3.blk": [
+    [
+      5028.65,
+      -758.75
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karelia/karelia_dom.blk": [
+    [
+      5028.65,
+      -758.75
+    ],
+    [
+      5265.3,
+      -982.65
+    ],
+    [
+      5018.9,
+      -1229.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karpaty/karpaty_bto.blk": [
+    [
+      849.15,
+      618.5
+    ],
+    [
+      1424.2,
+      1282.6
+    ],
+    [
+      902.6,
+      1234.05
+    ],
+    [
+      1445.15,
+      747.45
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karpaty/karpaty_bttl.blk": [
+    [
+      1011.45,
+      900.48
+    ],
+    [
+      1140.9,
+      1150.74
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karpaty/karpaty_conq1.blk": [
+    [
+      910.9,
+      1246.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karpaty/karpaty_conq2.blk": [
+    [
+      1129.45,
+      988.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karpaty/karpaty_conq3.blk": [
+    [
+      1435.6,
+      742.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karpaty/karpaty_dbttla.blk": [
+    [
+      1069.5,
+      869.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karpaty/karpaty_dbttlb.blk": [
+    [
+      1205.7,
+      1037.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/karpaty/karpaty_dom.blk": [
+    [
+      910.9,
+      1246.15
+    ],
+    [
+      1129.45,
+      988.95
+    ],
+    [
+      1435.6,
+      742.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/korea/korea_bttl.blk": [
+    [
+      911.7,
+      1233.27
+    ],
+    [
+      908.25,
+      782.67
+    ]
+  ],
+  "gamedata/missions/cta/tanks/korea/korea_conq1.blk": [
+    [
+      1202.85,
+      1008.02
+    ]
+  ],
+  "gamedata/missions/cta/tanks/korea/korea_conq2.blk": [
+    [
+      814.35,
+      1021.72
+    ]
+  ],
+  "gamedata/missions/cta/tanks/korea/korea_conq3.blk": [
+    [
+      1710.17,
+      983.69
+    ]
+  ],
+  "gamedata/missions/cta/tanks/korea/korea_dbttla.blk": [
+    [
+      1190.35,
+      1246.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/korea/korea_dbttlb.blk": [
+    [
+      1266.75,
+      763.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/korea/korea_dom.blk": [
+    [
+      814.35,
+      1021.72
+    ],
+    [
+      1202.85,
+      1008.02
+    ],
+    [
+      1710.17,
+      983.69
+    ]
+  ],
+  "gamedata/missions/cta/tanks/krymsk/krymsk_bto.blk": [
+    [
+      2457.8,
+      2229.05
+    ],
+    [
+      1758.72,
+      1528.66
+    ],
+    [
+      2354.58,
+      1589.31
+    ],
+    [
+      1864.66,
+      2116.78
+    ]
+  ],
+  "gamedata/missions/cta/tanks/krymsk/krymsk_bttl.blk": [
+    [
+      2394.54,
+      1931.8
+    ],
+    [
+      1979.63,
+      1513.57
+    ]
+  ],
+  "gamedata/missions/cta/tanks/krymsk/krymsk_conq1.blk": [
+    [
+      1770.62,
+      2211.45
+    ]
+  ],
+  "gamedata/missions/cta/tanks/krymsk/krymsk_conq2.blk": [
+    [
+      2616.28,
+      1304.27
+    ]
+  ],
+  "gamedata/missions/cta/tanks/krymsk/krymsk_conq3.blk": [
+    [
+      2354.62,
+      1666.89
+    ]
+  ],
+  "gamedata/missions/cta/tanks/krymsk/krymsk_dbttla.blk": [
+    [
+      2196.71,
+      2021.88
+    ]
+  ],
+  "gamedata/missions/cta/tanks/krymsk/krymsk_dbttlb.blk": [
+    [
+      1948.48,
+      1735.07
+    ]
+  ],
+  "gamedata/missions/cta/tanks/krymsk/krymsk_dom.blk": [
+    [
+      1901.4,
+      2069.59
+    ],
+    [
+      2216.79,
+      1798.62
+    ],
+    [
+      2632.63,
+      1326.19
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_02_bttl.blk": [
+    [
+      1823.7,
+      2545.5
+    ],
+    [
+      2349.85,
+      1891.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_02_dom.blk": [
+    [
+      1053.15,
+      1360.25
+    ],
+    [
+      1981.15,
+      2192.05
+    ],
+    [
+      2793.4,
+      2937.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_bttl.blk": [
+    [
+      1769.95,
+      2377.15
+    ],
+    [
+      2133.25,
+      2018.5
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_conq1.blk": [
+    [
+      2000.2,
+      2222.8
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_conq2.blk": [
+    [
+      1984.15,
+      2244.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_conq3.blk": [
+    [
+      2856.1,
+      2968.8
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_dbttla.blk": [
+    [
+      1763.88,
+      2831.23
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_dbttlb.blk": [
+    [
+      1859.93,
+      1800.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/kursk_villages/kursk_villages_dom.blk": [
+    [
+      1769.95,
+      2377.15
+    ],
+    [
+      1995.85,
+      2193.45
+    ],
+    [
+      2133.25,
+      2018.5
+    ]
+  ],
+  "gamedata/missions/cta/tanks/lazzaro_italy_new_city/lazzaro_italy_new_city_bttl.blk": [
+    [
+      -27.81,
+      116.83
+    ],
+    [
+      20.8,
+      -1182.9
+    ]
+  ],
+  "gamedata/missions/cta/tanks/lazzaro_italy_new_city/lazzaro_italy_new_city_conq1.blk": [
+    [
+      -20.8,
+      117.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/lazzaro_italy_new_city/lazzaro_italy_new_city_conq2.blk": [
+    [
+      23.77,
+      -526.86
+    ]
+  ],
+  "gamedata/missions/cta/tanks/lazzaro_italy_new_city/lazzaro_italy_new_city_dom.blk": [
+    [
+      -16.25,
+      100.76
+    ],
+    [
+      19.76,
+      -533.06
+    ],
+    [
+      49.68,
+      -1179.93
+    ]
+  ],
+  "gamedata/missions/cta/tanks/middle_east/middle_east_bttl.blk": [
+    [
+      1022.25,
+      -736.4
+    ],
+    [
+      611.96,
+      -615.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/middle_east/middle_east_conq1.blk": [
+    [
+      828.85,
+      -1004.12
+    ]
+  ],
+  "gamedata/missions/cta/tanks/middle_east/middle_east_conq2.blk": [
+    [
+      827.7,
+      -625.8
+    ]
+  ],
+  "gamedata/missions/cta/tanks/middle_east/middle_east_conq3.blk": [
+    [
+      829.47,
+      -265.27
+    ]
+  ],
+  "gamedata/missions/cta/tanks/middle_east/middle_east_dom.blk": [
+    [
+      827.6,
+      -267.55
+    ],
+    [
+      827.65,
+      -625.6
+    ],
+    [
+      828.45,
+      -1003.8
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_02_dom.blk": [
+    [
+      1132.56,
+      2084.48
+    ],
+    [
+      1672.93,
+      2647.01
+    ],
+    [
+      2106.92,
+      3142.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_bttl.blk": [
+    [
+      1675.78,
+      2193.97
+    ],
+    [
+      1180.78,
+      2563.03
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_conq1.blk": [
+    [
+      1274.15,
+      3504.61
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_conq2.blk": [
+    [
+      3197.22,
+      1536.27
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_conq3.blk": [
+    [
+      1168.9,
+      2558.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_conq4.blk": [
+    [
+      2425.55,
+      2627.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_dbttla.blk": [
+    [
+      2502.08,
+      2812.21
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_dbttlb.blk": [
+    [
+      1481.03,
+      3386.21
+    ]
+  ],
+  "gamedata/missions/cta/tanks/mozdok/mozdok_dom.blk": [
+    [
+      1474.95,
+      3026.95
+    ],
+    [
+      1898.77,
+      3112.89
+    ],
+    [
+      2312.6,
+      3014.01
+    ]
+  ],
+  "gamedata/missions/cta/tanks/netherlands/netherlands_02_dom.blk": [
+    [
+      -438.65,
+      -89.25
+    ],
+    [
+      -125.41,
+      -82.85
+    ],
+    [
+      145.15,
+      160.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/netherlands/netherlands_bttl.blk": [
+    [
+      -261.2,
+      -380.55
+    ],
+    [
+      -191.12,
+      263.97
+    ]
+  ],
+  "gamedata/missions/cta/tanks/netherlands/netherlands_conq1.blk": [
+    [
+      132.34,
+      137.09
+    ]
+  ],
+  "gamedata/missions/cta/tanks/netherlands/netherlands_conq2.blk": [
+    [
+      -131.04,
+      -84.34
+    ]
+  ],
+  "gamedata/missions/cta/tanks/netherlands/netherlands_conq3.blk": [
+    [
+      -459.28,
+      -117.12
+    ]
+  ],
+  "gamedata/missions/cta/tanks/netherlands/netherlands_dom.blk": [
+    [
+      -549.75,
+      141.15
+    ],
+    [
+      -419.65,
+      -81.61
+    ],
+    [
+      -298.37,
+      -329.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_02_bttl.blk": [
+    [
+      2767.7,
+      1795.45
+    ],
+    [
+      1420.75,
+      2246.27
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_02_dom.blk": [
+    [
+      2156.35,
+      2662.05
+    ],
+    [
+      2044.5,
+      2052.55
+    ],
+    [
+      2049.4,
+      1447.24
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_bto.blk": [
+    [
+      2217.85,
+      3413.2
+    ],
+    [
+      2467.95,
+      3098.95
+    ],
+    [
+      2381.65,
+      3390.35
+    ],
+    [
+      2056.8,
+      3166.45
+    ],
+    [
+      2641.24,
+      3635.85
+    ],
+    [
+      2058.43,
+      3726.58
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_bttl.blk": [
+    [
+      2663.7,
+      3285.05
+    ],
+    [
+      2015.55,
+      3320.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_conq1.blk": [
+    [
+      2292.65,
+      3737.23
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_conq2.blk": [
+    [
+      2289.94,
+      3393.06
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_conq3.blk": [
+    [
+      2292.08,
+      2942.43
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_dbttla.blk": [
+    [
+      2798.66,
+      2585.11
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_dbttlb.blk": [
+    [
+      1693.91,
+      3102.38
+    ]
+  ],
+  "gamedata/missions/cta/tanks/normandy/normandy_dom.blk": [
+    [
+      2292.65,
+      3737.23
+    ],
+    [
+      2289.94,
+      3393.06
+    ],
+    [
+      2292.08,
+      2942.43
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_india/northern_india_02_dom.blk": [
+    [
+      -2286.15,
+      -2047.46
+    ],
+    [
+      -1567.33,
+      -2061.12
+    ],
+    [
+      -1004.38,
+      -2051.27
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_india/northern_india_bttl.blk": [
+    [
+      -1937.88,
+      -1825.88
+    ],
+    [
+      -1456.34,
+      -2268.57
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_india/northern_india_dom.blk": [
+    [
+      -2708.57,
+      -2049.4
+    ],
+    [
+      -2286.15,
+      -2047.46
+    ],
+    [
+      -1567.33,
+      -2061.12
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_valley/northern_valley_02_bttl.blk": [
+    [
+      400.2,
+      -272.08
+    ],
+    [
+      -516.31,
+      -314.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_valley/northern_valley_02_dom.blk": [
+    [
+      -76.7,
+      586.7
+    ],
+    [
+      -57.25,
+      -317.65
+    ],
+    [
+      -38.4,
+      -1218.45
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_valley/northern_valley_bttl.blk": [
+    [
+      234.39,
+      -105.76
+    ],
+    [
+      -359.0,
+      -140.84
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_valley/northern_valley_conq1.blk": [
+    [
+      -76.7,
+      586.7
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_valley/northern_valley_conq2.blk": [
+    [
+      -57.25,
+      118.17
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_valley/northern_valley_conq3.blk": [
+    [
+      -38.4,
+      -344.62
+    ]
+  ],
+  "gamedata/missions/cta/tanks/northern_valley/northern_valley_dom.blk": [
+    [
+      -76.7,
+      586.7
+    ],
+    [
+      -57.25,
+      118.17
+    ],
+    [
+      -38.4,
+      -344.62
+    ]
+  ],
+  "gamedata/missions/cta/tanks/nuclear_incident/nuclear_incident_bttl.blk": [
+    [
+      1863.1,
+      1664.95
+    ],
+    [
+      1880.65,
+      2247.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/nuclear_incident/nuclear_incident_conq1.blk": [
+    [
+      1525.3,
+      1974.8
+    ]
+  ],
+  "gamedata/missions/cta/tanks/nuclear_incident/nuclear_incident_conq2.blk": [
+    [
+      1888.36,
+      1975.94
+    ]
+  ],
+  "gamedata/missions/cta/tanks/nuclear_incident/nuclear_incident_conq3.blk": [
+    [
+      2426.1,
+      1980.64
+    ]
+  ],
+  "gamedata/missions/cta/tanks/nuclear_incident/nuclear_incident_dom.blk": [
+    [
+      1527.76,
+      1976.14
+    ],
+    [
+      1888.36,
+      1975.94
+    ],
+    [
+      2385.8,
+      1980.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland/poland_bto.blk": [
+    [
+      1727.85,
+      1960.6
+    ],
+    [
+      1502.75,
+      2850.8
+    ],
+    [
+      2224.9,
+      2114.25
+    ],
+    [
+      2312.6,
+      1115.75
+    ],
+    [
+      1331.8,
+      1493.7
+    ],
+    [
+      2352.35,
+      2752
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland/poland_bttl.blk": [
+    [
+      2360.15,
+      2048.75
+    ],
+    [
+      1594.7,
+      2016.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland/poland_conq1.blk": [
+    [
+      2034.75,
+      2271.55
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland/poland_conq2.blk": [
+    [
+      2045.41,
+      1770.75
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland/poland_conq3.blk": [
+    [
+      2224.97,
+      1372.7
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland/poland_dbttla.blk": [
+    [
+      2347.25,
+      2148.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland/poland_dbttlb.blk": [
+    [
+      1623.3,
+      2066.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland/poland_dom.blk": [
+    [
+      2030.3,
+      2271.8
+    ],
+    [
+      2045.55,
+      1770.65
+    ],
+    [
+      2225.05,
+      1372.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_fields/poland_02_bttl.blk": [
+    [
+      2709.93,
+      2017.63
+    ],
+    [
+      952.27,
+      1946.39
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_fields/poland_02_conq1.blk": [
+    [
+      2010.75,
+      3410.9
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_fields/poland_02_conq2.blk": [
+    [
+      2237.05,
+      1327.91
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_fields/poland_02_conq3.blk": [
+    [
+      1894.89,
+      2008.64
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_fields/poland_02_dom.blk": [
+    [
+      2011,
+      3403
+    ],
+    [
+      2011,
+      2047
+    ],
+    [
+      2011,
+      804
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_bttl.blk": [
+    [
+      2360.15,
+      2048.75
+    ],
+    [
+      1594.7,
+      2016.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_conq1.blk": [
+    [
+      2034.75,
+      2271.55
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_conq2.blk": [
+    [
+      2045.41,
+      1770.75
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_conq3.blk": [
+    [
+      2224.97,
+      1372.7
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_deepdefa.blk": [
+    [
+      1643.2,
+      2052.8
+    ],
+    [
+      2133.15,
+      2049.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_deepdefb.blk": [
+    [
+      2151.6,
+      2037.15
+    ],
+    [
+      1653.65,
+      2037.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_dom.blk": [
+    [
+      2030.3,
+      2271.8
+    ],
+    [
+      2045.55,
+      1770.65
+    ],
+    [
+      2225.05,
+      1372.65
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_v1_dbttla.blk": [
+    [
+      1684.15,
+      2166.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_v1_dbttlb.blk": [
+    [
+      2346.95,
+      2148.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_v2_dbttla.blk": [
+    [
+      1684.15,
+      2166.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow/poland_snow_v2_dbttlb.blk": [
+    [
+      2346.95,
+      2148.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow_fields/poland_snow_02_bttl.blk": [
+    [
+      2709.93,
+      2017.63
+    ],
+    [
+      952.27,
+      1946.39
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow_fields/poland_snow_02_conq1.blk": [
+    [
+      2011.15,
+      3410.55
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow_fields/poland_snow_02_conq2.blk": [
+    [
+      2237.05,
+      1327.91
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow_fields/poland_snow_02_conq3.blk": [
+    [
+      1894.89,
+      2008.64
+    ]
+  ],
+  "gamedata/missions/cta/tanks/poland_snow_fields/poland_snow_02_dom.blk": [
+    [
+      2011.25,
+      3403.8
+    ],
+    [
+      2010.95,
+      2047.5
+    ],
+    [
+      2011.05,
+      804.45
+    ]
+  ],
+  "gamedata/missions/cta/tanks/port_novorossiysk/port_novorossiysk_02_bttl.blk": [
+    [
+      1598.6,
+      2527.2
+    ],
+    [
+      1222.75,
+      2190.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/port_novorossiysk/port_novorossiysk_aslt_dom.blk": [
+    [
+      1190.38,
+      866.81
+    ],
+    [
+      708.51,
+      1572.45
+    ],
+    [
+      1268.83,
+      2221.56
+    ]
+  ],
+  "gamedata/missions/cta/tanks/port_novorossiysk/port_novorossiysk_bttl.blk": [
+    [
+      1192.62,
+      666.08
+    ],
+    [
+      866.47,
+      1011.99
+    ]
+  ],
+  "gamedata/missions/cta/tanks/port_novorossiysk/port_novorossiysk_conq1.blk": [
+    [
+      1329.42,
+      2489.04
+    ]
+  ],
+  "gamedata/missions/cta/tanks/port_novorossiysk/port_novorossiysk_conq2.blk": [
+    [
+      2283.52,
+      2761.72
+    ]
+  ],
+  "gamedata/missions/cta/tanks/port_novorossiysk/port_novorossiysk_conq3.blk": [
+    [
+      1176.58,
+      869.11
+    ]
+  ],
+  "gamedata/missions/cta/tanks/port_novorossiysk/port_novorossiysk_dbttla.blk": [
+    [
+      1018.7,
+      1364.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/port_novorossiysk/port_novorossiysk_dbttlb.blk": [
+    [
+      1259.06,
+      2128.22
+    ]
+  ],
+  "gamedata/missions/cta/tanks/red_desert/red_desert_bttl.blk": [
+    [
+      2490.5,
+      1677.2
+    ],
+    [
+      2420.84,
+      2439.36
+    ]
+  ],
+  "gamedata/missions/cta/tanks/red_desert/red_desert_conq1.blk": [
+    [
+      682.79,
+      2048.38
+    ]
+  ],
+  "gamedata/missions/cta/tanks/red_desert/red_desert_conq2.blk": [
+    [
+      1967.12,
+      2046.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/red_desert/red_desert_conq3.blk": [
+    [
+      3621.39,
+      2045.61
+    ]
+  ],
+  "gamedata/missions/cta/tanks/red_desert/red_desert_dom.blk": [
+    [
+      687.48,
+      2052.54
+    ],
+    [
+      2138.37,
+      2037.36
+    ],
+    [
+      3624.09,
+      2038.59
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_bttl.blk": [
+    [
+      3835.17,
+      1801.64
+    ],
+    [
+      3922.03,
+      2222.59
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_conq1.blk": [
+    [
+      3416.35,
+      2135.01
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_conq2.blk": [
+    [
+      3835.65,
+      1802.06
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_conq3.blk": [
+    [
+      3922.55,
+      2222.86
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_conq4.blk": [
+    [
+      3797.69,
+      2020.06
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_dbldom.blk": [
+    [
+      3803.21,
+      2032.43
+    ],
+    [
+      3358,
+      2219.95
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_dbttla.blk": [
+    [
+      3483.8,
+      1910.66
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_dbttlb.blk": [
+    [
+      3518.3,
+      2239.66
+    ]
+  ],
+  "gamedata/missions/cta/tanks/rheinland/rheinland_dom.blk": [
+    [
+      3416.35,
+      2135.01
+    ],
+    [
+      3922.55,
+      2222.86
+    ],
+    [
+      3835.65,
+      1802.06
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy/sector_montmedy_02_bttl.blk": [
+    [
+      -2091.05,
+      1510.95
+    ],
+    [
+      -2486.8,
+      3009.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy/sector_montmedy_02_dom.blk": [
+    [
+      -3299.68,
+      2138.81
+    ],
+    [
+      -2305.77,
+      2322.99
+    ],
+    [
+      -1318.15,
+      2528.23
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy/sector_montmedy_aslt_dom.blk": [
+    [
+      -2009.32,
+      1158.28
+    ],
+    [
+      -2721.15,
+      1965.19
+    ],
+    [
+      -3154.49,
+      2692.88
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy/sector_montmedy_bttl.blk": [
+    [
+      -2221.9,
+      2124.8
+    ],
+    [
+      -2421.15,
+      2567.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy/sector_montmedy_conq1.blk": [
+    [
+      -1794.12,
+      2537.21
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy/sector_montmedy_conq2.blk": [
+    [
+      -2263.78,
+      2342.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy/sector_montmedy_conq3.blk": [
+    [
+      -2773.85,
+      2300.12
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy/sector_montmedy_dom.blk": [
+    [
+      -2803.21,
+      2275.3
+    ],
+    [
+      -2305.77,
+      2322.99
+    ],
+    [
+      -1814.65,
+      2510.92
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_02_bttl.blk": [
+    [
+      -2091.05,
+      1510.95
+    ],
+    [
+      -2486.8,
+      3009.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_02_dom.blk": [
+    [
+      -3299.68,
+      2138.81
+    ],
+    [
+      -2305.77,
+      2322.99
+    ],
+    [
+      -1318.15,
+      2528.23
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_bttl.blk": [
+    [
+      -2221.9,
+      2124.8
+    ],
+    [
+      -2421.15,
+      2567.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_conq1.blk": [
+    [
+      -1321.4,
+      2528.14
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_conq2.blk": [
+    [
+      -2276.42,
+      2335.19
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_conq3.blk": [
+    [
+      -3294.25,
+      2139.36
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_dbttla.blk": [
+    [
+      -2146.88,
+      1935.39
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_dbttlb.blk": [
+    [
+      -2446.06,
+      2668.5
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sector_montmedy_snow/sector_montmedy_snow_dom.blk": [
+    [
+      -2803.21,
+      2275.3
+    ],
+    [
+      -2305.77,
+      2322.99
+    ],
+    [
+      -1814.65,
+      2510.92
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai/sinai_bttl.blk": [
+    [
+      3166.3,
+      2645.15
+    ],
+    [
+      3031.3,
+      1773.35
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai/sinai_conq1.blk": [
+    [
+      3800,
+      2186.9
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai/sinai_conq2.blk": [
+    [
+      3116.7,
+      2189.1
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai/sinai_conq3.blk": [
+    [
+      2722.75,
+      2189.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai/sinai_dbttla.blk": [
+    [
+      3027.4,
+      2377.27
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai/sinai_dbttlb.blk": [
+    [
+      2991.04,
+      1942.88
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai/sinai_dom.blk": [
+    [
+      2722.75,
+      2189.2
+    ],
+    [
+      3116.7,
+      2189.1
+    ],
+    [
+      3800,
+      2186.9
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai_sands/sinai_02_bttl.blk": [
+    [
+      1558.86,
+      3220.08
+    ],
+    [
+      1582.34,
+      1429.86
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai_sands/sinai_02_conq1.blk": [
+    [
+      932,
+      2354.75
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai_sands/sinai_02_conq2.blk": [
+    [
+      1726,
+      2386.9
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai_sands/sinai_02_conq3.blk": [
+    [
+      2123.45,
+      2335.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai_sands/sinai_02_dbttla.blk": [
+    [
+      1807.95,
+      2654.7
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai_sands/sinai_02_dbttlb.blk": [
+    [
+      1615.7,
+      1973.85
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sinai_sands/sinai_02_dom.blk": [
+    [
+      932,
+      2354.75
+    ],
+    [
+      1726,
+      2386.9
+    ],
+    [
+      2123.45,
+      2335.05
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_range/soviet_range_dom.blk": [
+    [
+      1536.45,
+      2036.22
+    ],
+    [
+      1991.27,
+      2037.45
+    ],
+    [
+      2428.88,
+      2007.5
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban/soviet_suburban_bttl.blk": [
+    [
+      2112.25,
+      1651.95
+    ],
+    [
+      1894.95,
+      2364.89
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban/soviet_suburban_conq1.blk": [
+    [
+      2556.14,
+      1867.43
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban/soviet_suburban_conq2.blk": [
+    [
+      2001.33,
+      2022.98
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban/soviet_suburban_conq3.blk": [
+    [
+      1516.2,
+      2124.12
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban/soviet_suburban_dom.blk": [
+    [
+      1449.59,
+      2128.46
+    ],
+    [
+      1999.21,
+      2030.14
+    ],
+    [
+      2553.22,
+      1868.17
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban_snow/soviet_suburban_snow_bttl.blk": [
+    [
+      2112.25,
+      1651.95
+    ],
+    [
+      1894.95,
+      2364.89
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban_snow/soviet_suburban_snow_conq1.blk": [
+    [
+      2556.14,
+      1867.43
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban_snow/soviet_suburban_snow_conq2.blk": [
+    [
+      2001.33,
+      2022.98
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban_snow/soviet_suburban_snow_conq3.blk": [
+    [
+      1516.2,
+      2124.12
+    ]
+  ],
+  "gamedata/missions/cta/tanks/soviet_suburban_snow/soviet_suburban_snow_dom.blk": [
+    [
+      1449.59,
+      2128.46
+    ],
+    [
+      1999.21,
+      2030.14
+    ],
+    [
+      2553.22,
+      1868.17
+    ]
+  ],
+  "gamedata/missions/cta/tanks/stalingrad_factory/stalingrad_factory_bttl.blk": [
+    [
+      3097.76,
+      1865.94
+    ],
+    [
+      3381.78,
+      2247.21
+    ]
+  ],
+  "gamedata/missions/cta/tanks/stalingrad_factory/stalingrad_factory_conq1.blk": [
+    [
+      3246.85,
+      2417.26
+    ]
+  ],
+  "gamedata/missions/cta/tanks/stalingrad_factory/stalingrad_factory_conq2.blk": [
+    [
+      3291.32,
+      2124.39
+    ]
+  ],
+  "gamedata/missions/cta/tanks/stalingrad_factory/stalingrad_factory_conq3.blk": [
+    [
+      3309.5,
+      1696.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/stalingrad_factory/stalingrad_factory_dom.blk": [
+    [
+      3283.57,
+      2575.7
+    ],
+    [
+      3307.75,
+      2128.53
+    ],
+    [
+      3324.91,
+      1667.06
+    ]
+  ],
+  "gamedata/missions/cta/tanks/stalingrad_factory/stalingrad_factory_ny_ctf.blk": [
+    [
+      3285.02,
+      2550.67
+    ],
+    [
+      3341.61,
+      1632.37
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sweden/sweden_bttl.blk": [
+    [
+      59.53,
+      -298.5
+    ],
+    [
+      -277.27,
+      161.66
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sweden/sweden_conq1.blk": [
+    [
+      380.93,
+      -86.46
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sweden/sweden_conq2.blk": [
+    [
+      -157.97,
+      -94.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sweden/sweden_conq3.blk": [
+    [
+      -662.9,
+      -84.57
+    ]
+  ],
+  "gamedata/missions/cta/tanks/sweden/sweden_dom.blk": [
+    [
+      -661.25,
+      -86.41
+    ],
+    [
+      -148.76,
+      -91.28
+    ],
+    [
+      380.23,
+      -89.2
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_02_bttl.blk": [
+    [
+      2220.31,
+      886.55
+    ],
+    [
+      2350,
+      2900
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_02_dbttla.blk": [
+    [
+      2235.04,
+      1439.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_02_dbttlb.blk": [
+    [
+      2097.08,
+      2534.53
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_02_dom.blk": [
+    [
+      822.73,
+      2066.81
+    ],
+    [
+      2134.5,
+      1936.9
+    ],
+    [
+      3300,
+      2132.01
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_bttl.blk": [
+    [
+      2154.96,
+      1742.28
+    ],
+    [
+      2857.07,
+      2339
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_conq1.blk": [
+    [
+      3305.65,
+      2113.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_conq2.blk": [
+    [
+      2679.67,
+      2110.78
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_conq3.blk": [
+    [
+      2142.95,
+      1937.4
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_dbttla.blk": [
+    [
+      2150.28,
+      1744.53
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_dbttlb.blk": [
+    [
+      2856.18,
+      2342.34
+    ]
+  ],
+  "gamedata/missions/cta/tanks/tunisia/tunisia_dom.blk": [
+    [
+      2142.95,
+      1937.4
+    ],
+    [
+      2703.35,
+      2117.1
+    ],
+    [
+      3305.65,
+      2113.6
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_02_bttl.blk": [
+    [
+      511.7,
+      -514.3
+    ],
+    [
+      -462.8,
+      -587.8
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_02_dom.blk": [
+    [
+      -29.12,
+      117.3
+    ],
+    [
+      19.57,
+      -526.09
+    ],
+    [
+      51.72,
+      -1165.66
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_bttl.blk": [
+    [
+      432.31,
+      -892.89
+    ],
+    [
+      8.27,
+      -941.55
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_conq1.blk": [
+    [
+      -29.02,
+      118.54
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_conq2.blk": [
+    [
+      23.77,
+      -526.86
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_conq3.blk": [
+    [
+      45.72,
+      -1162.98
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_dbttla.blk": [
+    [
+      431.75,
+      -610.3
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_dbttlb.blk": [
+    [
+      -232.1,
+      -778.15
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vietnam_hills/vietnam_hills_dom.blk": [
+    [
+      164.07,
+      -247.78
+    ],
+    [
+      212.77,
+      -891.17
+    ],
+    [
+      244.91,
+      -1530.74
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vlaanderen/vlaanderen_bttl.blk": [
+    [
+      832.38,
+      584.91
+    ],
+    [
+      1201.48,
+      1453.04
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vlaanderen/vlaanderen_conq1.blk": [
+    [
+      512.5,
+      1017.5
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vlaanderen/vlaanderen_conq2.blk": [
+    [
+      1027,
+      1023.51
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vlaanderen/vlaanderen_conq3.blk": [
+    [
+      1512,
+      1025.5
+    ]
+  ],
+  "gamedata/missions/cta/tanks/vlaanderen/vlaanderen_dom.blk": [
+    [
+      512.5,
+      1017.5
+    ],
+    [
+      1027.75,
+      1026.23
+    ],
+    [
+      1512.23,
+      1026.81
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_bttl.blk": [
+    [
+      -152.13,
+      -308.19
+    ],
+    [
+      -608.37,
+      -174.47
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_conq1.blk": [
+    [
+      -397.46,
+      -176.11
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_conq2.blk": [
+    [
+      -228.71,
+      1134.48
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_conq3.blk": [
+    [
+      1461.75,
+      -1021.25
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_deepdefa.blk": [
+    [
+      -920.6,
+      -1.64
+    ],
+    [
+      -433.47,
+      -196.31
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_deepdefb.blk": [
+    [
+      -490.79,
+      777.5
+    ],
+    [
+      -230.92,
+      1133.47
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_dom.blk": [
+    [
+      -1845.36,
+      439.11
+    ],
+    [
+      -1332.24,
+      407.56
+    ],
+    [
+      -864.95,
+      500.74
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_v1_aslt_dom.blk": [
+    [
+      501.04,
+      -176.95
+    ],
+    [
+      -722.87,
+      -134.68
+    ],
+    [
+      -1593.47,
+      448.19
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_v1_dbttla.blk": [
+    [
+      -294.94,
+      -109.64
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_v1_dbttlb.blk": [
+    [
+      -130,
+      964.35
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_v2_dbttla.blk": [
+    [
+      -294.94,
+      -109.64
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk/volokolamsk_v2_dbttlb.blk": [
+    [
+      -130,
+      964.35
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk_surroundings/volokolamsk_02_bttl.blk": [
+    [
+      -226.65,
+      -287.79
+    ],
+    [
+      -355.6,
+      1215.1
+    ]
+  ],
+  "gamedata/missions/cta/tanks/volokolamsk_surroundings/volokolamsk_02_dom.blk": [
+    [
+      -235.17,
+      1151.83
+    ],
+    [
+      -295.88,
+      -218.24
+    ],
+    [
+      222.13,
+      -1513.35
+    ]
+  ],
+  "gamedata/missions/cta/tanks/western_europe/western_europe_bttl.blk": [
+    [
+      -96.59,
+      24.85
+    ],
+    [
+      828.3,
+      -863.12
+    ]
+  ],
+  "gamedata/missions/cta/tanks/western_europe/western_europe_conq1.blk": [
+    [
+      -99.09,
+      25.07
+    ]
+  ],
+  "gamedata/missions/cta/tanks/western_europe/western_europe_conq2.blk": [
+    [
+      378.26,
+      -413.13
+    ]
+  ],
+  "gamedata/missions/cta/tanks/western_europe/western_europe_conq3.blk": [
+    [
+      829.54,
+      -861.97
+    ]
+  ],
+  "gamedata/missions/cta/tanks/western_europe/western_europe_dom.blk": [
+    [
+      -100,
+      27.6
+    ],
+    [
+      368.4,
+      -414.4
+    ],
+    [
+      831.7,
+      -863.1
+    ]
+  ]
+}

@@ -619,7 +619,8 @@ export class Viewer {
       // Keep a single draw call per collision model. A missing bridge mesh
       // must not create a solid box across an underpass.
       const model=ob.collision?.get(ty.name);
-      if(ty.kind==='deck'&&!model)continue;
+      // A cable's bounds cover most of the town. Never render them as a solid building.
+      if((ty.kind==='deck'||ty.name==='abandoned_ropeway_rope')&&!model)continue;
       const key=model?'model:'+ty.name:ty.kind;
       let l = byKind.get(key); if (!l) { l = []; byKind.set(key, l); } l.push(i);
     }

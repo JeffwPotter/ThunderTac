@@ -89,3 +89,57 @@ func TestGeometryBoundToIndexedConversion(t *testing.T) {
 		t.Fatal("stale geometry")
 	}
 }
+
+func TestOpeningCheckpoint(t *testing.T) {
+	var route openingTrack
+	route.addPoint(-100, 0, 29900)
+	route.addPoint(100, 200, 30100)
+	route.addPoint(500, 500, 62000)
+	route.addPoint(100, 200, 119800)
+	route.addPoint(400, 500, 120100)
+	if len(route.Points) != 6 || route.Points[1] != [3]int{0, 100, 30000} || route.Points[5] != [3]int{300, 400, 120000} {
+		t.Fatalf("checkpoint interpolation or gap handling: %v", route.Points)
+	}
+}
+
+func TestGroundOpeningSides(t *testing.T) {
+	db, err := openGroundDB(filepath.Join(t.TempDir(), "sides.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.close()
+	if err = setupGround(db); err != nil {
+		t.Fatal(err)
+	}
+	run := func(sql string, args ...any) {
+		t.Helper()
+		if _, err := db.run(sql, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i := 1; i <= 2; i++ {
+		run("INSERT INTO matches(session_id,map,mission,winner,winner_confidence,fingerprint,enriched) VALUES(?,'m','layout',?,'high','x',1)", i, i)
+		for unit := 1; unit <= 2; unit++ {
+			team := i
+			if unit == 2 {
+				team = 3 - i
+			}
+			run("INSERT INTO players(session_id,slot,team,user_id) VALUES(?,?,?,?)", i, unit, team, 8760633+unit)
+			run("INSERT INTO spawns(session_id,unit,slot,spawn_no) VALUES(?,?,?,1)", i, unit, unit)
+			run("INSERT INTO positions VALUES(?,?,500,0,0,?)", i, unit, 300-200*unit)
+		}
+		run("INSERT INTO engagements(session_id,event_no,t_ms,killer_unit,victim_slot,victim_kind,team_kill) VALUES(?,1,60501,1,2,'ground',0),(?,2,80000,1,1,'ground',1)", i, i)
+	}
+	m, err := readGroundMap(db, "1", true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(m.Routes) != 4 || len(m.Sides) != 2 || m.Sides[0] != "North" {
+		t.Fatalf("sides: %+v", m)
+	}
+	for _, r := range m.Routes {
+		if r.Jon && (r.Team != 1 || r.Result != 1 || len(r.Kills) != 1 || r.Kills[0] != 60001) || !r.Jon && (r.Team != 2 || r.Result != -1 || len(r.Kills) > 0) {
+			t.Fatalf("incorrect route %+v", r)
+		}
+	}
+}

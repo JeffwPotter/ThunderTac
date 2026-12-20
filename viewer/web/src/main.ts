@@ -1,4 +1,4 @@
-import { openGroundMaps } from './groundMaps';
+import { openGroundMaps, layoutName } from './groundMaps';
 import { engagements, type Engagement } from './engagements';
 import { preferences } from './preferences';
 import { bindPanels, layoutLayers } from './layers';
@@ -74,7 +74,7 @@ async function boot() {
   for (const s of list.sessions) {
     const o = document.createElement('option'); o.value = s.id;
     const when = s.startTimeUtc ? new Date(s.startTimeUtc).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-    o.textContent = prettyLevel(s.level) + ' — ' + when + (s.terrain ? '' : ' (no terrain)');
+    o.textContent = (s.mission?.includes('/tanks/') ? layoutName(s.mission) : prettyLevel(s.level)) + ' — ' + when + (s.terrain ? '' : ' (no terrain)');
     sel.appendChild(o);
   }
   const want = new URLSearchParams(location.search).get('s');

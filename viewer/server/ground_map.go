@@ -8,9 +8,31 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
+// Interpolate only across short, observed intervals. In particular, the
+// sample after 120 seconds normally falls outside the route payload.
+func (r *openingTrack) addPoint(x, z, ms int) {
+	if n := len(r.Points); n > 0 {
+		prev := r.Points[n-1]
+		for _, at := range [...]int{30000, 60000, 120000} {
+			if prev[2] < at && ms > at && at-prev[2] <= 1000 && ms-at <= 1000 {
+				coord := func(a, b int) int { return a + int(math.Round(float64(b-a)*float64(at-prev[2])/float64(ms-prev[2]))) }
+				r.Points = append(r.Points, [3]int{coord(prev[0], x), coord(prev[1], z), at})
+			}
+		}
+	}
+	if ms <= 120000 {
+		r.Points = append(r.Points, [3]int{x, z, ms})
+	}
+}
+
 type openingTrack struct {
+	Jon    bool
+	Result int   // +1 verified win, -1 verified loss, zero unknown
+	Kills  []int // elapsed ms, opposing ground players on this life
+	Match  int
 	Team   int
 	Points [][3]int // x and z in centimetres, elapsed milliseconds
 }
@@ -43,6 +65,7 @@ func readGeometry(db groundDB, dir, id string) *geometryReport {
 }
 
 type groundMap struct {
+	Sides      []string
 	Geometry   *geometryReport `json:"Geometry,omitempty"`
 	Matches    int
 	CellMetres float64
@@ -108,7 +131,69 @@ func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
 	if err != nil {
 		return out, err
 	}
-	if err = readCombatCells(db, filter, id, &out); err != nil {
+	// Replay team numbers can reverse. Project each match's two spawn
+	// centroids onto the same axis before combining any team statistics.
+	tracks := map[[2]int]*openingTrack{}
+	type centre struct{ x, z, n float64 }
+	centres := map[int][2]centre{}
+	const first = `SELECT m.rowid,s.unit,p.team,p.user_id=?,
+ CASE WHEN m.winner_confidence='high' AND m.winner IN (1,2) THEN CASE WHEN m.winner=p.team THEN 1 ELSE -1 END ELSE 0 END,
+ round(pos.x),round(pos.z),coalesce(e.t_ms-pos.t_ms,-1)
+ FROM matches m JOIN spawns s USING(session_id) JOIN players p USING(session_id,slot)
+ JOIN positions pos USING(session_id,unit)
+ LEFT JOIN engagements e ON e.session_id=s.session_id AND e.killer_unit=s.unit AND e.team_kill=0 AND e.victim_kind='ground'
+ AND EXISTS(SELECT 1 FROM players v WHERE v.session_id=e.session_id AND v.slot=e.victim_slot AND v.team=3-p.team)
+ WHERE s.spawn_no=1 AND p.team IN (1,2) AND %s AND pos.t_ms=(SELECT min(t_ms) FROM positions WHERE session_id=s.session_id AND unit=s.unit)`
+	err = db.rows(fmt.Sprintf(first, filter), 8, func(r []int) {
+		key := [2]int{r[0], r[1]}
+		if tracks[key] == nil {
+			tracks[key] = &openingTrack{Match: r[0], Jon: r[3] == 1, Result: r[4]}
+			cs := centres[r[0]]
+			c := &cs[r[2]-1]
+			c.x += float64(r[5])
+			c.z += float64(r[6])
+			c.n++
+			centres[r[0]] = cs
+		}
+		if r[7] >= 0 {
+			tracks[key].Kills = append(tracks[key].Kills, r[7])
+		}
+	}, "8760634", id) // BPA_Jon's stable player ID, independent of display name
+	if err != nil {
+		return out, err
+	}
+	teamExpr := "p.team"
+	if mission {
+		vectors := map[int][2]float64{}
+		var horizontal, vertical float64
+		for k, pair := range centres {
+			a, b := pair[0], pair[1]
+			if a.n*b.n == 0 {
+				continue
+			}
+			dx, dz := a.x/a.n-b.x/b.n, a.z/a.n-b.z/b.n
+			vectors[k] = [2]float64{dx, dz}
+			horizontal += math.Abs(dx)
+			vertical += math.Abs(dz)
+		}
+		if len(vectors) == n {
+			out.Sides = []string{"North", "South"}
+			if horizontal > vertical {
+				out.Sides = []string{"West", "East"}
+			}
+			var swaps []string
+			for k, v := range vectors {
+				if (horizontal > vertical && v[0] > 0) || (horizontal <= vertical && v[1] < 0) {
+					swaps = append(swaps, fmt.Sprint(k))
+				}
+			}
+			sort.Strings(swaps)
+			if len(swaps) > 0 {
+				teamExpr = "(CASE WHEN m.rowid IN (" + strings.Join(swaps, ",") + ") THEN 3-p.team ELSE p.team END)"
+			}
+		}
+	}
+	if err = readCombatCells(db, filter, id, teamExpr, &out); err != nil {
 		return out, err
 	}
 	cells := map[[2]int][2]int{}
@@ -122,14 +207,16 @@ func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
  JOIN positions pos USING(session_id,unit)
  WHERE p.team IN (1,2) AND %s ORDER BY m.session_id,s.unit,pos.t_ms`
 	start := 0
-	err = db.rows(fmt.Sprintf(query, filter), 7, func(row []int) {
+	err = db.rows(fmt.Sprintf(strings.Replace(query, "p.team", teamExpr, 1), filter), 7, func(row []int) {
 		team := row[2] - 1
 		out.Samples[team]++
 		if !valid || last[0] != row[0] || last[1] != row[1] {
 			out.Spawns[team]++
 			start = row[4]
 			if row[3] == 1 {
-				out.Routes = append(out.Routes, openingTrack{Team: row[2]})
+				track := *tracks[[2]int{row[0], row[1]}]
+				track.Team = row[2]
+				out.Routes = append(out.Routes, track)
 			}
 		} else if dt := row[4] - last[4]; dt > 0 && dt <= 2000 {
 			// Charge observed time to the preceding cell. Never give a stationary
@@ -139,9 +226,9 @@ func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
 			ms[team] += dt
 			cells[key] = ms
 		}
-		if row[3] == 1 && row[4]-start <= 120000 {
+		if row[3] == 1 && row[4]-start <= 121000 {
 			route := &out.Routes[len(out.Routes)-1]
-			route.Points = append(route.Points, [3]int{row[5], row[6], row[4] - start})
+			route.addPoint(row[5], row[6], row[4]-start)
 		}
 		copy(last[:], row)
 		valid = true
@@ -161,7 +248,7 @@ func readGroundMap(db groundDB, id string, mission bool) (groundMap, error) {
 
 // Attribute each side independently. A missing attacker position must not
 // discard a known death, or put a phantom kill at the origin.
-func readCombatCells(db groundDB, filter, id string, out *groundMap) error {
+func readCombatCells(db groundDB, filter, id, teamExpr string, out *groundMap) error {
 	for side, role := range []string{"killer", "victim"} {
 		other := "killer"
 		if side == 0 {
@@ -170,7 +257,7 @@ func readCombatCells(db groundDB, filter, id string, out *groundMap) error {
 		// SQLite casts towards zero. Subtract one for negative fractional indices.
 		const query = `WITH events AS (
  SELECT (CASE WHEN %[4]d=0 THEN coalesce(f.shooter_x,e.killer_x) ELSE e.victim_x END)*2 AS east,
- (CASE WHEN %[4]d=0 THEN coalesce(f.shooter_z,e.killer_z) ELSE e.victim_z END)*2 AS north,p.team,
+ (CASE WHEN %[4]d=0 THEN coalesce(f.shooter_z,e.killer_z) ELSE e.victim_z END)*2 AS north,p.team AS team,
  CASE f.attribution WHEN 'aligned' THEN 2 WHEN 'matched' THEN 1 ELSE 0 END AS quality,
    CASE WHEN e.team_kill=0 AND e.%[2]s_kind='ground' AND opponent.team=3-p.team THEN 1 ELSE 0 END AS duel
  FROM matches m JOIN engagements e USING(session_id) LEFT JOIN firing_positions f USING(session_id,event_no)
@@ -184,7 +271,7 @@ func readCombatCells(db groundDB, filter, id string, out *groundMap) error {
  SELECT CAST(east AS INTEGER)-(east<CAST(east AS INTEGER)),
  CAST(north AS INTEGER)-(north<CAST(north AS INTEGER)),team,count(*),sum(duel),quality
  FROM events GROUP BY 1,2,3,6 ORDER BY 1,2,3,6`
-		err := db.rows(fmt.Sprintf(query, role, other, filter, side), 6, func(r []int) {
+		err := db.rows(fmt.Sprintf(strings.Replace(query, "p.team", teamExpr, 1), role, other, filter, side), 6, func(r []int) {
 			out.Combat = append(out.Combat, [7]int{r[0], r[1], r[2], side, r[3], r[4], r[5]})
 		}, id)
 		if err != nil {
