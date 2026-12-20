@@ -78,7 +78,8 @@ export interface Terrain {
 // (local x, y, z axes in world space, scale included). Game coordinates.
 export interface MapObjects {
   n: number;
-  types: { name: string, kind: 'building' | 'wall' | 'rock' | 'tree', min: number[], max: number[] }[];
+  types: { name: string, kind: 'building' | 'wall' | 'rock' | 'tree' | 'deck', min: number[], max: number[] }[];
+  collision?: Map<string,Float32Array>;
   t: Uint16Array; p: Float32Array; r: Float32Array;
 }
 
@@ -211,7 +212,8 @@ export async function loadSession(id: string, progress: (s: string) => void): Pr
 
   const levelName = String(manifest.match.level || '').split('/').pop()!.replace(/\.bin$/, '');
   progress('Reading terrain…');
-  const terrain = await loadTerrain(levelName);
+  const ground = units.some(u => u.kind === 'ground' && u.player >= 0);
+  const terrain = await loadTerrain(levelName, ground);
 
   const kills = (events as GameEvent[]).filter(e => e.type === 'kill');
   // launch records exist in files converted by decoder 0.3.0 and later
@@ -224,19 +226,44 @@ export async function loadSession(id: string, progress: (s: string) => void): Pr
   const launchByMissile = new Map<number, any>(); for (const l of launches) launchByMissile.set(l.missile, l);
   let shots: Shots | null = null;
   try { const r = await fetch(base + 'shots.json'); if (r.ok) shots = readShots(await r.json(), tracksBuf); } catch (e) { /* older file */ }
-  const ground = units.some(u => u.kind === 'ground' && u.player >= 0);
   return {
     id, manifest, players, playerBySlot, units, events, kills, launches, launchByMissile, map, stats, radars: radarCatalog,
     t0: manifest.match.tFirstMs, t1: manifest.match.tLastMs, terrain, levelName, shots, ground,
   };
 }
 
-export async function loadTerrain(level: string): Promise<Terrain | null> {
+async function collisionModels(base:string) {
+  const models=new Map<string,Float32Array>();
+  try {
+    const response=await fetch(base+'collision.bin');
+    if(response.status!==200)return models;
+    const buffer=await response.arrayBuffer(), dv=new DataView(buffer), decoder=new TextDecoder();
+    if(dv.getUint32(0)!==0x54544331)return models;
+    let offset=4;
+    while(offset<buffer.byteLength){
+      const n=dv.getUint32(offset,true), size=dv.getUint32(offset+4,true);
+      if(!n || !size || size%9 || n>4096)throw Error();
+      offset+=8;
+      const name=decoder.decode(new Uint8Array(buffer,offset,n));
+      offset+=Math.ceil(n/4)*4;
+      models.set(name,new Float32Array(buffer,offset,size));
+      offset+=size*4;
+    }
+  }catch{models.clear();}
+  return models;
+}
+
+export async function loadTerrain(level: string, ground = false): Promise<Terrain | null> {
   try {
     const base = '/api/terrain/' + encodeURIComponent(level) + '/';
     const mr = await fetch(base + 'terrain.json');
     if (!mr.ok) return null;
     const m = await mr.json();
+    // Replay altitude is relative to water. Move the static world once,
+    // including object origins, leaving all recorded tracks and arcs intact.
+    const datum = ground && Number.isFinite(m.waterLevel) ? m.waterLevel : 0;
+    m.hMin -= datum; m.hMax -= datum;
+    if (m.detail) { m.detail.hMin -= datum; m.detail.hMax -= datum; }
     const hb = await (await fetch(base + 'height.u16')).arrayBuffer();
     const raw = new Uint16Array(hb);
     const n = m.gridSize;
@@ -269,13 +296,14 @@ export async function loadTerrain(level: string): Promise<Terrain | null> {
             const o = i * 52;
             t[i] = dv.getUint16(o, true);
             for (let k = 0; k < 3; k++) p[i * 3 + k] = dv.getFloat32(o + 4 + 4 * k, true);
+            p[i * 3 + 1] -= datum;
             for (let k = 0; k < 9; k++) r[i * 9 + k] = dv.getFloat32(o + 16 + 4 * k, true);
           }
-          objects = { n: cnt, types: m.objects.types || [], t, p, r };
+          objects = { n: cnt, types: m.objects.types || [], t, p, r, collision:ground?await collisionModels(base):undefined };
         }
       } catch (e) { /* none */ }
     }
-    return { n, x0: m.x0, z0: m.z0, x1: m.x1, z1: m.z1, cell: m.cellM, hMin: m.hMin, hMax: m.hMax, water: m.waterLevel, h, detail, objects };
+    return { n, x0: m.x0, z0: m.z0, x1: m.x1, z1: m.z1, cell: m.cellM, hMin: m.hMin, hMax: m.hMax, water: m.waterLevel - datum, h, detail, objects };
   } catch (e) {
     return null;
   }

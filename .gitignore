@@ -28,3 +28,8 @@ Thumbs.db
 # Local Ground RB index and SQLite journals
 ground.sqlite
 ground.sqlite-*
+
+# Local collision caches and per-match geometry outputs
+*.collision.bin
+*.geometry.json
+/tools/__pycache__/

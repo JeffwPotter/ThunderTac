@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 )
@@ -55,5 +56,36 @@ func TestGroundMapScopeAndGaps(t *testing.T) {
 		if len(result.Cells) != 2 || result.Cells[0] != [4]int{-50, 0, 250, 250 * bit(all)} || result.Cells[1] != [4]int{-1, 49, 3010, 3010 * bit(all)} {
 			t.Fatalf("negative coordinates, time gaps or team totals incorrect %+v", result.Cells)
 		}
+	}
+}
+
+func TestGeometryBoundToIndexedConversion(t *testing.T) {
+	dir := t.TempDir()
+	db, err := openGroundDB(filepath.Join(dir, "ground.sqlite"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.close()
+	if err = setupGround(db); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.run("INSERT INTO matches(session_id,map,mission,fingerprint,enriched) VALUES('abc','sinai','dom','stamp',1)"); err != nil {
+		t.Fatal(err)
+	}
+	if readGeometry(db, dir, "abc") != nil {
+		t.Fatal("unexpected geometry")
+	}
+	data := []byte(`{"version":1,"session":"abc","level":"sinai","fingerprint":"stamp","paths":[],"stats":{}}`)
+	if err = os.WriteFile(filepath.Join(dir, "abc.geometry.json"), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	if readGeometry(db, dir, "abc") == nil {
+		t.Fatal("missing geometry")
+	}
+	if _, err = db.run("UPDATE matches SET fingerprint='new'"); err != nil {
+		t.Fatal(err)
+	}
+	if readGeometry(db, dir, "abc") != nil {
+		t.Fatal("stale geometry")
 	}
 }

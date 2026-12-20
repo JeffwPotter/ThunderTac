@@ -1,7 +1,12 @@
 import { groundHeight, type Session } from './data';
 
 type Track = { Team: number; Points: [number, number, number][] };
+type Geometry = {
+  Stats:{elevated:number[][];supported:number};
+  Paths:{team:number;t:number;start:number[];end:number[];target:number[];arc:string;edge:string;sight:string;sightEdge:string}[];
+};
 type MapData = {
+  Geometry?:Geometry;
   CellMetres:number; Combat: [number,number,number,number,number,number,number][];
   Matches: number; Spawns: number[]; Samples: number[];
   Cells: [number, number, number, number][]; Routes: Track[]; Objectives: number[][];
@@ -22,6 +27,7 @@ const template = `
     <button value="kills"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v7m0 8v7M1 12h7m8 0h7"/></svg>Kill heatmap</button>
     <button value="deaths"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/><circle cx="12" cy="12" r="10"/></svg>Death heatmap</button>
     <button value="kd"><svg viewBox="0 0 24 24"><path d="M4 20V10m8 10V3m8 17V7" stroke-width="4"/></svg>Positional K/D</button>
+    <button value="geometry"><svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="3"/><path d="M7 16L20 3m-8 0h8v8"/></svg>Cover checks</button>
   </div>
   <div class="gmLabel">Team</div>
   <div id="gmTeams"><button value="0">Both</button><button value="1">Team 1</button><button value="2">Team 2</button></div>
@@ -47,6 +53,14 @@ const template = `
     <label title="Filter both sides of the engagement by confidence in the firing position">Shot data<select id="gmQuality"><option value="0">All events</option><option value="1">Matched shots</option><option value="2">Arc aligned</option></select></label>
     <label title="Only kills between opposing players in ground vehicles">Ground vs ground only<input type="checkbox" id="gmDuel"></label>
     <label title="At least three kills and deaths combined in this cell">Hide cells under 3 events<input type="checkbox" id="gmMin"></label>
+  </section>
+  <section id="gmGeometry" hidden>
+    <label>Test<select id="gmRay"><option value="arc">Shell path</option><option value="sight">Sightline at firing</option></select></label>
+    <label>Only sensitive or unknown<input type="checkbox" id="gmEdges"></label>
+    <p><span style="color:#42e7be">● Clear</span> · <span style="color:#ff737e">● Intersects</span><br>
+    <span style="color:#ffd35c">┄ Sensitive within 1 m</span><br>
+    <span style="color:#bec7d0">┄ Unknown</span> · <span style="color:#61bafa">■ Deck</span></p>
+    <p>Dots mark shooters. Hover a line for details. Tests use static cover and estimated heights. A hit may penetrate or destroy cover.</p>
   </section>
   <div id="gmSummary"></div>
   <label>Objective markers<input type="checkbox" id="gmCaps" checked></label>
@@ -85,9 +99,29 @@ function relief(s:Session, cx:number, cz:number, span:number) {
   const o = tr.objects;
   if (o) for(let i=0; i<o.n; i++) {
     const type=o.types[o.t[i]], x=n/2+(o.p[3*i]-cx)/step, y=n/2-(o.p[3*i+2]-cz)/step;
-    if (!type || x<0 || y<0 || x>n || y>n) continue;
+    if (!type || x < -100/step || y < -100/step || x>n+100/step || y>n+100/step) continue;
     if(type.kind==='tree') { c.fillStyle='#0a212a88'; c.fillRect(x-1,y-1,3,3); continue; }
     const r=i*9, lo=type.min, hi=type.max;
+    const mesh=o.collision?.get(type.name);
+    // At close zoom project the actual triangular footprint. Force a
+    // consistent winding so overlapping faces do not punch false holes.
+    if(mesh && step<.22){
+      c.fillStyle=type.kind==='deck'?'#688eaa':type.kind==='rock'?'#172a32':'#667984';
+      c.beginPath();
+      const east=(k:number)=>x+(mesh[k]*o.r[r]+mesh[k+1]*o.r[r+3]+mesh[k+2]*o.r[r+6])/step;
+      const north=(k:number)=>y-(mesh[k]*o.r[r+2]+mesh[k+1]*o.r[r+5]+mesh[k+2]*o.r[r+8])/step;
+      for(let k=0;k<mesh.length;k+=9){
+        const a=east(k),b=north(k),d=east(k+3),e=north(k+3),f=east(k+6),g=north(k+6);
+        if(Math.max(a,d,f)<0||Math.max(b,e,g)<0||Math.min(a,d,f)>n||Math.min(b,e,g)>n)continue;
+        c.moveTo(a,b);
+        if((d-a)*(g-b)>(e-b)*(f-a)){c.lineTo(d,e);c.lineTo(f,g);}
+        else{c.lineTo(f,g);c.lineTo(d,e);}
+        c.closePath();
+        if(k%2304===2295){c.fill();c.beginPath();}
+      }
+      c.fill();continue;
+    }
+    if(type.kind==='deck'&&!mesh)continue;
     c.setTransform(o.r[r]/step,-o.r[r+2]/step,o.r[r+6]/step,-o.r[r+8]/step,x,y);
     c.fillStyle=type.kind==='building'?'#83949c99':'#0d202877';
     c.fillRect(lo[0],lo[2],hi[0]-lo[0],hi[2]-lo[2]);
@@ -127,6 +161,42 @@ export function openGroundMaps(s:Session, title:string) {
   const kills = ['#218b85','#22c795','#66ec91','#bef562','#fff69a'];
   const deaths = ['#ac466e','#e24c63','#ff7548','#ffa344','#ffdf89'];
   const kd = ['#f25169','#ff9c69','#e4ddaa','#55d6aa','#53c8ff'];
+  const rayMode=el('Ray') as HTMLSelectElement;
+  const edges=el('Edges') as HTMLInputElement;
+  const lines:{x:number;y:number;dx:number;dy:number;label:string}[]=[];
+  function drawGeometry(report: Geometry|undefined) {
+    lines.length=0;
+    if(!report){
+      el('Summary').textContent=scope.value==='mission'?'Select This match to inspect its paths.':'No geometry report for this conversion. Run the ground geometry tool.';
+      return;
+    }
+    const sight=rayMode.value==='sight';
+    let uncertain=0;
+    c.fillStyle='#61bafa';
+    for(const [i,j] of report.Stats.elevated){
+      const size=Math.max(2,.5*scale);
+      c.fillRect(X(i/2)-size/2,Y(j/2)-size/2,size,size);
+    }
+    for(const p of report.Paths){
+      if(team && p.team!==team)continue;
+      const result=sight?p.sight:p.arc, edge=sight?p.sightEdge:p.edge;
+      if(edges.checked && edge==='stable')continue;
+      const [a,b]=p.start,[u,v]=sight?p.target:p.end;
+      const x=X(a),y=Y(b),dx=X(u)-x,dy=Y(v)-y;
+      const unknown=edge==='unknown'||result.includes('unknown');
+      const sensitive=edge!=='stable'&&!unknown;
+      if(sensitive)uncertain++;
+      const color=unknown?'#bec7d0':sensitive?'#ffd35c':result==='clear'?'#42e7be':'#ff737e';
+      c.strokeStyle=color;c.lineWidth=1.7;
+      if(unknown||sensitive)c.setLineDash([5,4]);
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.stroke();c.setLineDash([]);
+      c.fillStyle=color;c.beginPath();c.arc(x,y,3.4,0,2*Math.PI);c.fill();
+      const time=Math.floor(p.t/1000);
+      const note=unknown?'incomplete geometry':sensitive?'changes at '+edge+' m':'stable through 1 m';
+      lines.push({x,y,dx,dy,label:Math.floor(time/60)+':'+String(time%60).padStart(2,'0')+' · Team '+p.team+' · '+result+' · '+note});
+    }
+    el('Summary').textContent=lines.length+' paths · '+uncertain+' sensitive · '+report.Stats.supported.toLocaleString()+' deck samples (both teams)';
+  }
   function drawCombat(map:MapData) {
     const isKD = layer==='kd', isKill = layer==='kills';
     const field = isKill ? 'kills' : 'deaths';
@@ -243,7 +313,8 @@ export function openGroundMaps(s:Session, title:string) {
           c.strokeStyle=i?'#081729':teamColor[route.Team]; c.lineWidth=1.6;c.stroke();
         }
       }
-    } else drawCombat(data);
+    } else if(layer==='geometry')drawGeometry(data.Geometry);
+    else drawCombat(data);
     if(caps.checked) for(const [i,[x,z]] of (data.Objectives||[]).entries()){
       c.save();
       const px=X(x),py=Y(z);
@@ -285,9 +356,10 @@ export function openGroundMaps(s:Session, title:string) {
     for(const [id,value] of [['Layer',layer],['Size',String(gridSize)],['Teams',String(team)],['Time',String(duration)]]){
       el(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.value===value)));
     }
-    el('Resolution').hidden=layer==='routes';
+    el('Resolution').hidden=layer==='routes'||layer==='geometry';
+    el('Geometry').hidden=layer!=='geometry';
     el('Density').hidden=layer!=='density'; el('Opening').hidden=layer!=='routes';
-    el('Combat').hidden=layer==='density'||layer==='routes';
+    el('Combat').hidden=layer==='density'||layer==='routes'||layer==='geometry';
     el('Read').textContent='Scroll to zoom · Drag to pan';
     draw();
   }
@@ -347,6 +419,16 @@ export function openGroundMaps(s:Session, title:string) {
       shiftY=Math.min(max,Math.max(-max,shiftY+e.movementY));draw();
     }
     const x=cx+(e.offsetX-ox)/scale,z=cz-(e.offsetY-oy)/scale;
+    if(layer==='geometry'){
+      let best=8,read='Hover a path · Scroll to zoom';
+      for(const p of lines){
+        const u=e.offsetX-p.x,v=e.offsetY-p.y;
+        const f=Math.max(0,Math.min(1,(u*p.dx+v*p.dy)/(p.dx*p.dx+p.dy*p.dy||1)));
+        const distance=Math.hypot(u-f*p.dx,v-f*p.dy);
+        if(distance<best){read=p.label;best=distance;}
+      }
+      el('Read').textContent=read;return;
+    }
     const ms=cellTimes.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize))||0;
     const cell=combatCells.get(Math.floor(x/gridSize)+','+Math.floor(z/gridSize));
     const detail=layer==='routes'?'':layer==='density'?seconds(ms):cell?
@@ -354,6 +436,7 @@ export function openGroundMaps(s:Session, title:string) {
     el('Read').textContent=(detail?detail+'  ·  ':'')+Math.round(x)+' E   '+Math.round(z)+' N';
   };
   canvas.onpointerleave=()=>el('Read').textContent='Scroll to zoom · Drag to pan';
+  rayMode.onchange=edges.onchange=refresh;
   scope.onchange=load; caps.onchange=draw;
   el('Close').onclick=()=>dlg.close();
   const observer=new ResizeObserver(draw);observer.observe(canvas);

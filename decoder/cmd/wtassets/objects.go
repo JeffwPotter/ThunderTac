@@ -372,7 +372,7 @@ func objectsDebug(args []string) error {
 // objType is what we keep of an object type from riDesc.bin.
 type objType struct {
 	Name string     `json:"name"`
-	Kind string     `json:"kind"` // building | wall | rock | tree
+	Kind string     `json:"kind"` // building | wall | rock | tree | deck
 	Min  [3]float64 `json:"min"`  // local bounding box (x right, y up, z forward)
 	Max  [3]float64 `json:"max"`
 }
@@ -451,7 +451,7 @@ func classifyObject(name string, d map[string]any) (objType, bool) {
 	// not solid, or drawn by something else: destruction pieces ("_dp_"),
 	// things vehicles drive over or through
 	for _, skip := range []string{"_dp_", "_dmg_part", "snowdrift", "trench", "awning", "tent", "camo_net", "sunshade", "canopy",
-		"decal", "soil", "debris", "bridge", "pontoon", "road_", "rails", "sleeper", "puddle", "crater", "grass", "flower"} {
+		"decal", "soil", "debris", "rails", "sleeper", "puddle", "crater", "grass", "flower"} {
 		if strings.Contains(n, skip) {
 			return t, false
 		}
@@ -476,6 +476,12 @@ func classifyObject(name string, d map[string]any) (objType, bool) {
 	w, h, l := mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]
 	long, short := math.Max(w, l), math.Min(w, l)
 	switch {
+	case strings.Contains(n, "bridge") || strings.Contains(n, "pontoon") || strings.Contains(n, "overpass"):
+		// Keep the authored transform for multi-level surfaces. A bounding
+		// box is never a substitute for the deck in a collision query.
+		t.Kind = "deck"
+	case strings.Contains(n, "road_"):
+		return t, false
 	case tree:
 		if h < 1.2 {
 			return t, false

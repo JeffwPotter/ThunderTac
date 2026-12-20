@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"net/http"
@@ -13,7 +14,36 @@ type openingTrack struct {
 	Team   int
 	Points [][3]int // x and z in centimetres, elapsed milliseconds
 }
+type geometryReport struct {
+	Version                     int
+	Session, Fingerprint, Level string
+	Water                       float64
+	Stats                       json.RawMessage
+	Paths                       json.RawMessage
+}
+
+// Reports are optional local products. Never attach one to a different
+// conversion, or mix a single replay's paths into mission totals.
+func readGeometry(db groundDB, dir, id string) *geometryReport {
+	name := filepath.Join(dir, id+".geometry.json")
+	info, err := os.Stat(name)
+	if err != nil || info.Size() > 8<<20 {
+		return nil
+	}
+	b, err := os.ReadFile(name)
+	var report geometryReport
+	if err != nil || json.Unmarshal(b, &report) != nil || report.Version != 1 || report.Session != id || len(report.Paths) == 0 || report.Paths[0] != '[' || len(report.Stats) == 0 || report.Stats[0] != '{' {
+		return nil
+	}
+	n, err := db.run("SELECT count(*) FROM matches WHERE session_id=? AND fingerprint=? AND map=?", id, report.Fingerprint, report.Level)
+	if err != nil || n != 1 {
+		return nil
+	}
+	return &report
+}
+
 type groundMap struct {
+	Geometry   *geometryReport `json:"Geometry,omitempty"`
 	Matches    int
 	CellMetres float64
 	Combat     [][7]int // half-metre east/north, team, 0 kill or 1 death, total, ground PvP subset, shot quality
@@ -50,6 +80,9 @@ func (g *groundIndexer) mapHandler(w http.ResponseWriter, r *http.Request) {
 	if result.Matches == 0 {
 		http.Error(w, "Match not indexed", 404)
 		return
+	}
+	if r.URL.Query().Get("scope") != "mission" {
+		result.Geometry = readGeometry(db, g.dir, id)
 	}
 	writeJSON(w, result)
 }

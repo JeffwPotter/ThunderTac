@@ -601,9 +601,13 @@ export class Viewer {
   // own transform. Game x,y,z -> drawn at x,y,-z: M3 = F·M·F with F = diag(1,1,-1)
   // keeps the transform a proper rotation (no mirroring).
   private buildObjects(tr: Terrain | null) {
+    for(const {mesh} of this.objMeshes){
+      mesh.dispose();mesh.geometry.dispose();(mesh.material as THREE.Material).dispose();
+    }
     this.objMeshes = [];
     const ob = tr ? tr.objects : null; if (!ob) return;
     const STYLE: { [k: string]: { color: number, geo: THREE.BufferGeometry } } = {
+      deck: { color: 0x8597a0, geo: new THREE.BoxGeometry(1, 1, 1) },
       building: { color: 0xc9bfae, geo: new THREE.BoxGeometry(1, 1, 1) },
       wall: { color: 0x9a948a, geo: new THREE.BoxGeometry(1, 1, 1) },
       rock: { color: 0x8a8070, geo: new THREE.DodecahedronGeometry(0.5, 0) },
@@ -612,14 +616,39 @@ export class Viewer {
     const byKind = new Map<string, number[]>();
     for (let i = 0; i < ob.n; i++) {
       const ty = ob.types[ob.t[i]]; if (!ty) continue;
-      let l = byKind.get(ty.kind); if (!l) { l = []; byKind.set(ty.kind, l); } l.push(i);
+      // Keep a single draw call per collision model. A missing bridge mesh
+      // must not create a solid box across an underpass.
+      const model=ob.collision?.get(ty.name);
+      if(ty.kind==='deck'&&!model)continue;
+      const key=model?'model:'+ty.name:ty.kind;
+      let l = byKind.get(key); if (!l) { l = []; byKind.set(key, l); } l.push(i);
     }
     const m = new THREE.Matrix4();
-    for (const [kind, list] of byKind) {
+    let budget=2500000;
+    for (const list of byKind.values()) {
+      const type=ob.types[ob.t[list[0]]],kind=type.kind;
       const st = STYLE[kind]; if (!st) continue;
-      const mesh = new THREE.InstancedMesh(st.geo, new THREE.MeshLambertMaterial({ color: st.color, flatShading: true }), list.length);
+      const vertices=ob.collision?.get(type.name);
+      const cost=vertices?list.length*vertices.length/9:0;
+      const detailed=vertices && (kind==='deck'||cost<=budget);
+      let geo=st.geo;
+      if(detailed){
+        budget-=cost;
+        geo=new THREE.BufferGeometry();
+        const coords=vertices.slice();
+        for(let i=2;i<coords.length;i+=3)coords[i]*=-1;
+        geo.setAttribute('position',new THREE.BufferAttribute(coords,3));
+        geo.computeVertexNormals();
+      }
+      const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: st.color, flatShading: true, side: detailed?THREE.DoubleSide:THREE.FrontSide }), list.length);
       list.forEach((i, k) => {
         const ty = ob.types[ob.t[i]], r = ob.r, b = i * 9, p = ob.p;
+        if(detailed){
+          m.set(r[b],r[b+3],-r[b+6],p[i*3],
+            r[b+1],r[b+4],-r[b+7],p[i*3+1],
+            -r[b+2],-r[b+5],r[b+8],-p[i*3+2],0,0,0,1);
+          mesh.setMatrixAt(k,m);return;
+        }
         const sx = ty.max[0] - ty.min[0], sy = ty.max[1] - ty.min[1], sz = ty.max[2] - ty.min[2];
         const cx = (ty.max[0] + ty.min[0]) / 2, cy = (ty.max[1] + ty.min[1]) / 2, cz = (ty.max[2] + ty.min[2]) / 2;
         // A = F R F (columns: x axis, y axis, z axis), centre offset F R c

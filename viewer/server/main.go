@@ -178,6 +178,18 @@ func main() {
 			http.NotFound(w, r)
 			return
 		}
+		if parts[1] == "collision.bin" {
+			file := filepath.Join(*terrDir, parts[0]+".collision.bin")
+			cache, err := os.Stat(file)
+			tr, tErr := os.Stat(filepath.Join(*terrDir, parts[0]+".wtt"))
+			if err != nil || tErr != nil || cache.ModTime().Before(tr.ModTime()) {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+			w.Header().Set("Content-Type", "application/octet-stream")
+			http.ServeFile(w, r, file)
+			return
+		}
 		ct, ok := terrainEntries[parts[1]]
 		if !ok {
 			http.NotFound(w, r)
