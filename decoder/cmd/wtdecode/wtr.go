@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/maxsupermanhd/wrpl-inspector/v3/wrpl"
+	packetaward "github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/award"
 	packetecs2 "github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/ecs2"
 	packetkill "github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/kill"
 	"github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/projectiles"
@@ -56,26 +57,27 @@ type wtrColumn struct {
 }
 
 type wtrUnit struct {
-	ID         int         `json:"id"`
-	Kind       string      `json:"kind"` // aircraft | missile | countermeasure | bomb | ground
-	Name       string      `json:"name"`
-	Class      string      `json:"class,omitempty"`
-	Player     *int        `json:"player,omitempty"` // player slot
-	Team       int         `json:"team"`             // 1, 2, or 0 when unknown
-	AI         bool        `json:"ai,omitempty"`
-	Parent     *int        `json:"parent,omitempty"`
-	ReplayUID  uint64      `json:"replayUid"`
-	TStart     uint32      `json:"tStart"`
-	TEnd       uint32      `json:"tEnd"`
-	Destroyed  bool        `json:"destroyed,omitempty"`
-	EndReason  string      `json:"endReason,omitempty"` // "ground": track ended where the aircraft hit the terrain
-	Estimated  bool        `json:"estimated,omitempty"`
-	Static     bool        `json:"static,omitempty"`
-	Samples    int         `json:"samples"`
-	Columns    []wtrColumn `json:"columns"`
-	Missile    *wtrMissile `json:"missile,omitempty"`
-	CM         *wtrCM      `json:"countermeasure,omitempty"`
-	BombNoPath bool        `json:"bombReleasePointOnly,omitempty"`
+	GroundRating *vehicleRating `json:"groundRating,omitempty"`
+	ID           int            `json:"id"`
+	Kind         string         `json:"kind"` // aircraft | missile | countermeasure | bomb | ground
+	Name         string         `json:"name"`
+	Class        string         `json:"class,omitempty"`
+	Player       *int           `json:"player,omitempty"` // player slot
+	Team         int            `json:"team"`             // 1, 2, or 0 when unknown
+	AI           bool           `json:"ai,omitempty"`
+	Parent       *int           `json:"parent,omitempty"`
+	ReplayUID    uint64         `json:"replayUid"`
+	TStart       uint32         `json:"tStart"`
+	TEnd         uint32         `json:"tEnd"`
+	Destroyed    bool           `json:"destroyed,omitempty"`
+	EndReason    string         `json:"endReason,omitempty"` // "ground": track ended where the aircraft hit the terrain
+	Estimated    bool           `json:"estimated,omitempty"`
+	Static       bool           `json:"static,omitempty"`
+	Samples      int            `json:"samples"`
+	Columns      []wtrColumn    `json:"columns"`
+	Missile      *wtrMissile    `json:"missile,omitempty"`
+	CM           *wtrCM         `json:"countermeasure,omitempty"`
+	BombNoPath   bool           `json:"bombReleasePointOnly,omitempty"`
 }
 
 type wtrMissile struct {
@@ -95,13 +97,14 @@ type wtrCM struct {
 }
 
 type wtrPlayer struct {
-	Slot   int    `json:"slot"`
-	Name   string `json:"name"`
-	Clan   string `json:"clan,omitempty"`
-	Title  string `json:"title,omitempty"`
-	Team   int    `json:"team"`
-	UserID uint64 `json:"userId,omitempty"`
-	Units  []int  `json:"units"`
+	GroundInfo *playerGroundInfo `json:"groundInfo,omitempty"`
+	Slot       int               `json:"slot"`
+	Name       string            `json:"name"`
+	Clan       string            `json:"clan,omitempty"`
+	Title      string            `json:"title,omitempty"`
+	Team       int               `json:"team"`
+	UserID     uint64            `json:"userId,omitempty"`
+	Units      []int             `json:"units"`
 	// Vehicles lists the player's ground vehicles in time order (one per spawn).
 	Vehicles []int          `json:"vehicles,omitempty"`
 	Results  map[string]any `json:"results,omitempty"`
@@ -142,6 +145,7 @@ type wtrCheck struct {
 }
 
 type wtrInput struct {
+	awards      []packetaward.Award
 	header      wrpl.WRPLHeader
 	directory   *wrpl.ReplayDirectoryInfo
 	results     []byte
@@ -738,6 +742,12 @@ func writeWTR(path string, in wtrInput) ([]wtrCheck, map[string]int, error) {
 		}
 		if v, ok := results["status"]; ok {
 			match["status"] = v
+		}
+	}
+	for _, p := range players {
+		if in.header.Difficulty == 117 && len(p.Vehicles) > 0 && strings.Contains(strings.ToLower(match["mission"].(string)), "/tanks/") {
+			match["groundInfo"] = groundInfo(players, units, results, in.awards, in.directory != nil && !in.directory.Incomplete && in.header.IsServer(), loadRatings())
+			break
 		}
 	}
 	manifest := map[string]any{

@@ -10,7 +10,7 @@ if not exist "%GAME%\aces.vromfs.bin" (
   set /p "GAME=Type the War Thunder folder and press Enter: "
 )
 echo Reading game files from "%GAME%" (this takes a minute and uses about 800 MB in gamedata\)...
-"%ROOT%\bin\wtassets.exe" unpack -game "%GAME%" -out "%ROOT%\gamedata" -archives aces,mis,lang
+"%ROOT%\bin\wtassets.exe" unpack -game "%GAME%" -out "%ROOT%\gamedata" -archives aces,mis,lang,char
 if errorlevel 1 goto fail
 "%ROOT%\bin\wtassets.exe" catalog -data "%ROOT%\gamedata" -out "%ROOT%\assets\catalog"
 if errorlevel 1 goto fail

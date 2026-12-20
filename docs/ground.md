@@ -104,6 +104,36 @@ yet, and buildings destroyed during the match still show.
 - Ground maps open on the battle area from about 3 km; the camera can go down to
   a few metres above the ground.
 
+## Ground RB result and battle ratings
+
+For tank missions with difficulty 117 and player vehicles, WTR adds three
+optional fields. Older files can omit all three.
+
+- `manifest.json` stores `match.groundInfo`. A complete server replay with
+  both teams present can identify a likely winner from unique player slots
+  receiving `hidden_win_streak`. Full coverage on one side alone gives high
+  confidence. A strict majority on one side alone gives provisional confidence.
+  Mixed evidence, unknown recipients, duplicate roster slots or insufficient
+  evidence leave `winningTeam` absent. The award is an inference. Keep the
+  confidence, team sizes and recipient counts with any downstream result.
+- `players.json` stores `groundInfo` with the inferred outcome, highest
+  lineup BR including aircraft, and effective BR after applying the highest
+  known lineup in a same-team premade squad. Automatic squads stay independent.
+  `stepsBelowObservedMax` uses integer economic rank steps. The observed
+  minimum and maximum describe rated players only. Missing lineups remain
+  unrated. The exact matchmaking ceiling is unknown.
+- `units.json` stores `groundRating` for each player ground spawn. The
+  player's matching craft rank takes precedence. A missing rank may use
+  `economicRankHistorical` from the game catalogue with source
+  `catalogueEstimate`. Balance changes can make this differ from the BR
+  on match day. Unknown ranks omit both rank and BR. The class comes from
+  tank model data. Rank zero is BR 1.0 and each step adds one third before
+  rounding to one decimal.
+
+The game data update includes the char archive for the ratings catalogue.
+The decoder uses the embedded snapshot when the local catalogue is absent
+or unreadable.
+
 ## Not done yet
 - A ground debrief (deaths: who, from where, angle, could you see them; hit rate;
   positions vs capture zones; heatmaps).

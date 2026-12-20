@@ -277,6 +277,11 @@ func catalog(args []string) error {
 	if err := write("mission_areas.json", map[string]any{"missions": missions}); err != nil {
 		return err
 	}
+	if ratings := groundRatings(*data); len(ratings) > 0 {
+		if err := write("ground_ratings.json", map[string]any{"vehicles": ratings}); err != nil {
+			return err
+		}
+	}
 	tanks, nWeapons := groundCatalog(*data)
 	if len(tanks) > 0 {
 		if err := write("ground.json", map[string]any{"vehicles": tanks}); err != nil {

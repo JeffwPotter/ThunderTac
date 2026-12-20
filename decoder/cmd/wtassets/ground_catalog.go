@@ -154,3 +154,32 @@ func readGroundWeapon(path, stem string) *groundWeapon {
 	}
 	return gw
 }
+
+// groundRatings keeps RB economic ranks separate from research rank and
+// ammunition data. A partial game unpack can still supply class names.
+func groundRatings(data string) map[string]map[string]any {
+	prices := readJSON(filepath.Join(data, "char", "config", "wpcost.blk.json"))
+	ranks := map[string]int{}
+	for model, raw := range prices {
+		v, _ := raw.(map[string]any)
+		if n, ok := v["economicRankHistorical"].(float64); ok && n >= 0 && n <= 100 && n == math.Trunc(n) {
+			ranks[strings.ToLower(model)] = int(n)
+		}
+	}
+	out := map[string]map[string]any{}
+	for _, p := range globJSON(filepath.Join(data, "aces", "gamedata", "units", "tankmodels")) {
+		key := blkStem(p)
+		class, _ := readJSON(p)["type"].(string)
+		row := map[string]any{}
+		if class != "" {
+			row["class"] = class
+		}
+		if rank, ok := ranks[key]; ok {
+			row["rank"] = rank
+		}
+		if len(row) > 0 {
+			out[key] = row
+		}
+	}
+	return out
+}

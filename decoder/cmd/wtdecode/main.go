@@ -20,6 +20,7 @@ import (
 	"github.com/maxsupermanhd/wrpl-inspector/v3/internal/terrainmap"
 	"github.com/maxsupermanhd/wrpl-inspector/v3/wrpl"
 	"github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet"
+	packetaward "github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/award"
 	packetecs2 "github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/ecs2"
 	packetfm "github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/fm"
 	"github.com/maxsupermanhd/wrpl-inspector/v3/wrpl/packet/parser/groundmeta"
@@ -326,6 +327,10 @@ func runACMIMain() (retErr error) {
 		parsers = append(parsers, ecs)
 	}
 	parsers = append(parsers, slot, fm, paths)
+	awards := &packetaward.PacketAwardParser{}
+	if *wtrPath != "" {
+		parsers = append(parsers, awards)
+	}
 	if missileMetadata != nil {
 		parsers = append(parsers, missileMetadata)
 	}
@@ -439,8 +444,8 @@ func runACMIMain() (retErr error) {
 			tracks: tracks, slot: slot, names: names, kills: kills.Kills, timeline: messageEvents,
 			killAliases: killAliases,
 			cm:          cmExport, radarLocks: radarExport, radarModes: radarModesExport, ecs: ecs,
-			airfields:   airportMarkers,
-			groundPoses: paths.GroundPoses, groundShots: paths.GroundShots,
+			airfields: airportMarkers,
+			awards:    awards.Awards, groundPoses: paths.GroundPoses, groundShots: paths.GroundShots,
 		})
 		if err != nil {
 			return fmt.Errorf("writing session file: %w", err)
