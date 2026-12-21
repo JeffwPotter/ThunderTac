@@ -1100,26 +1100,40 @@ func wtrSelfChecks(in wtrInput, units []wtrUnit, players []wtrPlayer, events []w
 
 	// 8. missile first sample near its launcher
 	var launchDist []float64
-	missiles := 0
+	missiles, missingParent, missingSamples := 0, 0, 0
 	for _, u := range units {
 		if u.Kind != "missile" {
 			continue
 		}
 		missiles++
-		if u.Parent == nil || units[*u.Parent].Kind != "aircraft" {
+		if u.Parent == nil || *u.Parent < 0 || *u.Parent >= len(units) {
+			missingParent++
+			continue
+		}
+		if units[*u.Parent].Kind != "aircraft" {
 			continue
 		}
 		s := live[u.ID]
+		if len(s) == 0 {
+			missingSamples++
+			continue
+		}
 		pp, ok := wtrInterpolate(live[*u.Parent], s[0].t)
 		if !ok {
+			missingSamples++
 			continue
 		}
 		launchDist = append(launchDist, math.Sqrt((s[0].x-pp[0])*(s[0].x-pp[0])+(s[0].y-pp[1])*(s[0].y-pp[1])+(s[0].z-pp[2])*(s[0].z-pp[2])))
+	}
+	if missingParent+missingSamples > 0 {
+		add("missile_links", "Missile launcher coverage", "warn", fmt.Sprintf("%d missing launcher links, %d missing launch positions", missingParent, missingSamples), "launcher and position available", "Check launcher associations and track coverage.")
 	}
 	med = wtrMedian(launchDist)
 	switch {
 	case missiles == 0:
 		add("missile_launch", "Missiles start at their launching aircraft", "warn", "no missiles decoded", "median under 150 m", "No missile tracks: WeaponSync (message 0xF11A, wrpl/packet/parser/projectiles) may have changed, or no missiles were fired.")
+	case len(launchDist) == 0:
+		add("missile_launch", "Missiles start at their launching aircraft", "skipped", "no measurable aircraft launches", "median under 150 m", "")
 	case math.IsNaN(med) || med > 150:
 		add("missile_launch", "Missiles start at their launching aircraft", "fail", fmt.Sprintf("median %.0f m over %d missiles", med, len(launchDist)), "median under 150 m", "Missile positions (0xF11A) or launcher linking (rocket construction records) changed: wrpl/packet/parser/projectiles.")
 	default:
