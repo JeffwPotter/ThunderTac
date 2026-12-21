@@ -124,6 +124,7 @@ function loading(msg: string | null) { $('loading').style.display = msg === null
 
 let latestOpen = 0;
 async function open(id: string) {
+  debrief.invalidate();
   selectReplay(id);
   const request = ++latestOpen;
   playing = false; setPlayIcon();
@@ -785,7 +786,8 @@ function bindTabs() { for (const b of Array.from(document.querySelectorAll('.tab
 
 // ---------- debrief and library pages ----------
 function showPage(name: '' | 'debrief' | 'library') {
-  $('debrief').hidden = name !== 'debrief'; $('library').hidden = name !== 'library';
+  if (name !== 'debrief') debrief.close();
+  $('library').hidden = name !== 'library';
   $('btnDebrief').classList.toggle('on', name === 'debrief'); $('btnLibrary').classList.toggle('on', name === 'library');
   if (name === 'debrief') debrief.open(); else if (name === 'library') library.open();
 }

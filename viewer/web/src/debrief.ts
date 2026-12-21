@@ -36,24 +36,31 @@ export class Debrief {
 
   constructor(root: HTMLElement, host: DebriefHost) { this.root = root; this.host = host; }
 
+  private request?: AbortController;
+
   async open() {
+    this.request?.abort();
+    const request = this.request = new AbortController();
     const ses = this.host.ses(); if (!ses) return;
+    const current = () => !request.signal.aborted && this.host.ses() === ses && !this.root.hidden;
     this.root.hidden = false;
     if (this.anaFor !== ses.id) {
       this.root.innerHTML = ''; this.root.appendChild(h('div', 'pageMsg', 'Analysing the match… (the first time takes a few seconds)'));
       try {
-        const r = await fetch('/api/analysis/' + encodeURIComponent(ses.id));
+        const r = await fetch('/api/analysis/' + encodeURIComponent(ses.id), { signal: request.signal });
         if (!r.ok) throw new Error(await r.text());
-        this.ana = await r.json(); this.anaFor = ses.id;
-      } catch (e: any) { this.root.innerHTML = ''; this.root.appendChild(h('div', 'pageMsg', 'Could not analyse this match: ' + (e && e.message || e))); return; }
+        const analysis = await r.json();
+        if (!current()) return;
+        this.ana = analysis; this.anaFor = ses.id;
+      } catch (e: any) { if (!current()) return; this.root.innerHTML = ''; this.root.appendChild(h('div', 'pageMsg', 'Could not analyse this match: ' + (e && e.message || e))); return; }
       this.slot = this.host.meSlot();
       if (!this.ana.players.some((p: any) => p.slot === this.slot) && this.ana.players.length) this.slot = this.ana.players[0].slot;
     }
-    if (!this.lib) loadLibrary().then(lib => { this.lib = usableShots(lib); if (!this.root.hidden && this.tab === 'shots') this.render(); });
+    if (!this.lib) loadLibrary().then(lib => { this.lib = usableShots(lib); if (current() && this.tab === 'shots') this.render(); });
     this.build();
   }
-  close() { this.root.hidden = true; }
-  invalidate() { this.anaFor = ''; }
+  close() { this.request?.abort(); this.root.hidden = true; }
+  invalidate() { this.request?.abort(); this.anaFor = ''; }
 
   private player(): any { return this.ana.players.find((p: any) => p.slot === this.slot); }
   private unit(id: number): Unit | null { const s = this.host.ses(); return s && id >= 0 ? s.units[id] || null : null; }
