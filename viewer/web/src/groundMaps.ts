@@ -1,5 +1,5 @@
 import briefing from './briefingPoints.json';
-import { loadTerrain, groundHeight, type Session } from './data';
+import { needsFootprint, loadTerrain, groundHeight, type Session } from './data';
 
 type Track = { Match:number; Jon:boolean; Result:number; Kills:number[]|null; Team: number; Points: [number, number, number][] };
 type Geometry = {
@@ -103,13 +103,15 @@ function relief(s:Session, cx:number, cz:number, span:number) {
   const o = tr.objects;
   if (o) for(let i=0; i<o.n; i++) {
     const type=o.types[o.t[i]], x=n/2+(o.p[3*i]-cx)/step, y=n/2-(o.p[3*i+2]-cz)/step;
-    if (!type || x < -100/step || y < -100/step || x>n+100/step || y>n+100/step) continue;
+    if (!type) continue;
+    const exact=needsFootprint(type.name);
+    if (!exact && (x < -100/step || y < -100/step || x>n+100/step || y>n+100/step)) continue;
     if(type.kind==='tree') { c.fillStyle='#0a212a88'; c.fillRect(x-1,y-1,3,3); continue; }
     const r=i*9, lo=type.min, hi=type.max;
     const mesh=o.collision?.get(type.name);
     // At close zoom project the actual triangular footprint. Force a
     // consistent winding so overlapping faces do not punch false holes.
-    if(mesh && step<.22){
+    if(mesh && (exact || step<.22)){
       c.fillStyle=type.kind==='deck'?'#688eaa':type.kind==='rock'?'#172a32':'#667984';
       c.beginPath();
       const east=(k:number)=>x+(mesh[k]*o.r[r]+mesh[k+1]*o.r[r+3]+mesh[k+2]*o.r[r+6])/step;
@@ -125,7 +127,7 @@ function relief(s:Session, cx:number, cz:number, span:number) {
       }
       c.fill();continue;
     }
-    if(type.kind==='deck'||type.name==='abandoned_ropeway_rope')continue;
+    if(type.kind==='deck'||exact)continue;
     c.setTransform(o.r[r]/step,-o.r[r+2]/step,o.r[r+6]/step,-o.r[r+8]/step,x,y);
     c.fillStyle=type.kind==='building'?'#83949c99':'#0d202877';
     c.fillRect(lo[0],lo[2],hi[0]-lo[0],hi[2]-lo[2]);

@@ -2,7 +2,7 @@
 // right-handed, so everything is drawn at (x, y, -z).
 import * as THREE from 'three';
 import { OrbitControls } from '../vendor/three/OrbitControls.js';
-import { Session, Unit, Sample, Terrain, Shot, sampleAt, radarAt, groundHeight, lerpCol, idxAt, scanPattern } from './data';
+import { needsFootprint, Session, Unit, Sample, Terrain, Shot, sampleAt, radarAt, groundHeight, lerpCol, idxAt, scanPattern } from './data';
 import { Trail, Segments } from './lines';
 import { envelope, physFor, Phys } from './envelope';
 
@@ -619,19 +619,21 @@ export class Viewer {
       // Keep a single draw call per collision model. A missing bridge mesh
       // must not create a solid box across an underpass.
       const model=ob.collision?.get(ty.name);
-      // A cable's bounds cover most of the town. Never render them as a solid building.
-      if((ty.kind==='deck'||ty.name==='abandoned_ropeway_rope')&&!model)continue;
+      if((ty.kind==='deck'||needsFootprint(ty.name))&&!model)continue;
       const key=model?'model:'+ty.name:ty.kind;
       let l = byKind.get(key); if (!l) { l = []; byKind.set(key, l); } l.push(i);
     }
     const m = new THREE.Matrix4();
     let budget=2500000;
-    for (const list of byKind.values()) {
+    // Reserve detail for irregular landmarks before spending the budget on props.
+    const priority = (list:number[]) => Number(needsFootprint(ob.types[ob.t[list[0]]].name));
+    for (const list of [...byKind.values()].sort((a,b)=>priority(b)-priority(a))) {
       const type=ob.types[ob.t[list[0]]],kind=type.kind;
       const st = STYLE[kind]; if (!st) continue;
       const vertices=ob.collision?.get(type.name);
       const cost=vertices?list.length*vertices.length/9:0;
       const detailed=vertices && (kind==='deck'||cost<=budget);
+      if(!detailed && needsFootprint(type.name))continue;
       let geo=st.geo;
       if(detailed){
         budget-=cost;
@@ -641,7 +643,7 @@ export class Viewer {
         geo.setAttribute('position',new THREE.BufferAttribute(coords,3));
         geo.computeVertexNormals();
       }
-      const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: st.color, flatShading: true, side: detailed?THREE.DoubleSide:THREE.FrontSide }), list.length);
+      const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: type.name.startsWith('coastal_island_') ? 0x899466 : st.color, flatShading: true, side: detailed?THREE.DoubleSide:THREE.FrontSide }), list.length);
       list.forEach((i, k) => {
         const ty = ob.types[ob.t[i]], r = ob.r, b = i * 9, p = ob.p;
         if(detailed){

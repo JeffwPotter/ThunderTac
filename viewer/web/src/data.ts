@@ -83,6 +83,15 @@ export interface MapObjects {
   t: Uint16Array; p: Float32Array; r: Float32Array;
 }
 
+// These bounds span open water, courtyards or large stretches of sky.
+// A solid box would invent cover. Use the mesh or omit the proxy.
+export function needsFootprint(name: string): boolean {
+  return name === 'abandoned_ropeway_rope' || name.startsWith('coastal_island_') ||
+    name.startsWith('greek_acropolis_') || name.startsWith('greek_parthenon_') ||
+    name.startsWith('ancient_amphitheater_epidaurus_') ||
+    name.startsWith('ancient_palestra_') || name.startsWith('ancient_delphic_');
+}
+
 export interface TerrainDetail {
   w: number; h: number; x0: number; z0: number; cell: number; hMin: number; hMax: number;
   v: Float32Array;   // w*h, rows south to north; samples at x0 + col*cell
