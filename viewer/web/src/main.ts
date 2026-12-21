@@ -58,6 +58,34 @@ function weaponName(e: GameEvent): string {
 }
 
 // ---------- session list ----------
+// A ground unit count also includes AI vehicles in Air RB missions.
+const modeOptions = { ground: [] as HTMLOptionElement[], air: [] as HTMLOptionElement[] };
+type BattleMode = keyof typeof modeOptions;
+const lastReplay: Partial<Record<BattleMode,string>> = {};
+let currentMode: BattleMode | undefined;
+
+function selectReplay(id: string) {
+  const sel = $('session') as HTMLSelectElement;
+  const button = $('battleMode') as HTMLButtonElement;
+  const mode: BattleMode = modeOptions.ground.some(o => o.value === id) ? 'ground' : 'air';
+  if (mode !== currentMode) {
+    currentMode = mode;
+    const other = mode === 'ground' ? 'air' : 'ground';
+    sel.replaceChildren(...modeOptions[mode]);
+    button.hidden = false;
+    button.disabled = modeOptions[other].length === 0;
+    button.textContent = mode === 'ground' ? 'Ground RB' : 'Air RB';
+    button.classList.toggle('ground', mode === 'ground');
+    const target = other === 'ground' ? 'Ground RB' : 'Air RB';
+    button.title = button.disabled ? 'No saved ' + target + ' matches' :
+      'Switch to ' + target + ' (' + modeOptions[other].length + ' matches)';
+    button.setAttribute('aria-label', button.textContent + '. ' + button.title);
+    button.onclick = () => open(lastReplay[other] || modeOptions[other][0].value);
+  }
+  sel.value = id;
+  lastReplay[mode] = id;
+}
+
 async function boot() {
   await prefs.load();
   if (settings.liveRecord) setLive(true);
@@ -75,12 +103,12 @@ async function boot() {
     const o = document.createElement('option'); o.value = s.id;
     const when = s.startTimeUtc ? new Date(s.startTimeUtc).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
     o.textContent = (s.mission?.includes('/tanks/') ? layoutName(s.mission) : prettyLevel(s.level)) + ' — ' + when + (s.terrain ? '' : ' (no terrain)');
-    sel.appendChild(o);
+    const ground = s.mission ? s.mission.includes('/tanks/') : s.level?.startsWith('avg_');
+    modeOptions[ground ? 'ground' : 'air'].push(o);
   }
   const want = new URLSearchParams(location.search).get('s');
-  if (want && list.sessions.some((s: any) => s.id === want)) sel.value = want;
   sel.onchange = () => open(sel.value);
-  await open(sel.value);
+  await open(list.sessions.find((s: any) => s.id === want)?.id || list.sessions[0].id);
   requestAnimationFrame(frame);
 }
 function prettyLevel(l: string): string { return (l || '').replace(/^(air|avg)_/, '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
@@ -88,6 +116,7 @@ function loading(msg: string | null) { $('loading').style.display = msg === null
 
 let latestOpen = 0;
 async function open(id: string) {
+  selectReplay(id);
   const request = ++latestOpen;
   playing = false; setPlayIcon();
   loading('Loading…');
@@ -765,7 +794,7 @@ const debrief = new Debrief($('debrief'), {
 const library = new Library($('library'), {
   settings, saveSettings: () => save(),
   close: () => showPage(''),
-  openMatch: async (id: string) => { showPage(''); const s = $('session') as HTMLSelectElement; if (s.value !== id) { s.value = id; await open(id); } },
+  openMatch: async (id: string) => { showPage(''); const s = $('session') as HTMLSelectElement; if (s.value !== id) await open(id); },
 });
 
 // ---------- main loop ----------

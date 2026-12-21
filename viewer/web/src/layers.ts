@@ -21,10 +21,6 @@ export function bindPanels() {
 
 // Move the actual controls so each setting keeps one label and one binding.
 export function layoutLayers(ground: boolean) {
-  const badge = byId('battleMode');
-  badge.hidden = false;
-  badge.textContent = ground ? 'Ground RB' : 'Air RB';
-  badge.classList.toggle('ground', ground);
   const groups = byId('groups');
   for (const field of fields.values()) byId('layerFields').append(field);
   groups.replaceChildren();

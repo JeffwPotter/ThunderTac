@@ -8,6 +8,7 @@ If bin\wtviewer.exe is missing, see the build instructions in README.md.
 
 Choose a match
 --------------
+Click Ground RB or Air RB beside the match list to switch modes.
 Select a saved match from the top bar. To add a new one, choose Import
 latest or + Add match. You can browse recent battles or paste a War
 Thunder replay link or session ID. Importing requires internet access.

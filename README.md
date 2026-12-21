@@ -6,7 +6,7 @@ ThunderTac is a Windows replay viewer for War Thunder Air RB and Ground RB. Repl
 
 1. Extract the complete Windows build to a writable folder. Keep `bin`, `assets` and `tools` together. If you cloned the source repository, follow [Build from source](#build-from-source) first.
 2. Double-click **Open ThunderTac.bat**.
-3. Select a saved match, choose **Import latest**, or open **+ Add match** to browse recent battles. An imported battle shows **Open**.
+3. Select a saved match, choose **Import latest**, or open **+ Add match** to browse recent battles. Click **Ground RB** or **Air RB** next to the match list to switch modes. The viewer remembers your last selection in each mode until you close it. An imported battle shows **Open**.
 4. Select a player. Enter your in-game name in **Me** and optionally add comma-separated names in **Wingmen**.
 
 For a shorter walkthrough, open [Start here.txt](Start%20here.txt). See the [viewer guide](viewer/README.md) for playback controls.
