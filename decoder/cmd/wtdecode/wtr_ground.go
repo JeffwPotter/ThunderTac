@@ -534,9 +534,9 @@ func (c shotCtx) fly(shooter int, t0 uint32, pos [3]float64, bearingDeg, elevDeg
 		tt := float64(step) * shotIntegrateDt
 		tms := t0 + uint32(math.Round(tt*1000))
 		if c.terrain != nil {
-			if g := c.terrain.heightFine(p[0], p[2]); p[1] < g {
+			if g := c.terrain.shellSurface(p[0], p[2]); p[1] < g {
 				// back up to the surface along the last step
-				gp := c.terrain.heightFine(prev[0], prev[2])
+				gp := c.terrain.shellSurface(prev[0], prev[2])
 				f := 1.0
 				if d := (prev[1] - gp) - (p[1] - g); d > 0 {
 					f = math.Max(0, math.Min(1, (prev[1]-gp)/d))
@@ -549,7 +549,7 @@ func (c shotCtx) fly(shooter int, t0 uint32, pos [3]float64, bearingDeg, elevDeg
 		// Buildings and rocks stop a shell, except within 15 m of the gun (a tank
 		// sitting behind cover starts inside the object's box) and for shots
 		// known to have killed (the box is coarser than the object).
-		if victim < 0 && travelled > 15 && c.terrain != nil && c.terrain.obstacles != nil && c.terrain.obstacles.inside(p) {
+		if victim < 0 && travelled > 15 && c.terrain != nil && c.terrain.obstacles != nil && c.terrain.shellObstacle(p) {
 			pts = append(pts, p)
 			return pts, "object", -1, tms, miss
 		}
@@ -781,4 +781,15 @@ func guessShell(w *groundCatWeapon, slot int) *groundCatShell {
 		}
 	}
 	return &w.Shells[0]
+}
+
+// Ground replay tracks use water-relative heights. Both the terrain grids
+// and the obstacle transforms are stored in the map's absolute datum.
+func (t *wtrTerrain) shellSurface(x, z float64) float64 {
+	return t.heightFine(x, z) - t.water
+}
+
+func (t *wtrTerrain) shellObstacle(p [3]float64) bool {
+	p[1] += t.water
+	return t.obstacles.inside(p)
 }
