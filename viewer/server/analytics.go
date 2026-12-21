@@ -46,6 +46,24 @@ type groundManifest struct {
 	}
 }
 
+// A mission path identifies a vehicle mode, not difficulty or completeness.
+// Keep other recordings playable without counting them as verified RB sessions.
+func (m groundManifest) replayMode() string {
+	if m.Format != "wtr" || m.Schema != 1 || m.Match.Difficulty != 117 || !m.Source.Server || !m.Source.Complete ||
+		!reHex16.MatchString(m.Source.SessionID) || m.Source.SessionID == "0000000000000000" {
+		return "other"
+	}
+	mission := strings.ToLower(m.Match.Mission)
+	switch {
+	case strings.Contains(mission, "/tanks/"):
+		return "ground"
+	case strings.Contains(mission, "/planes/"):
+		return "air"
+	default:
+		return "other"
+	}
+}
+
 type groundFile struct {
 	path, fingerprint string
 	manifest          groundManifest
@@ -92,11 +110,8 @@ func inspectGround(path string, markers []byte) (*groundFile, error) {
 	if m.Format != "wtr" || m.Schema != 1 {
 		return nil, errors.New("unsupported WTR manifest")
 	}
-	if m.Match.Difficulty != 117 || !strings.Contains(strings.ToLower(m.Match.Mission), "/tanks/") || !m.Source.Server || !m.Source.Complete {
+	if m.replayMode() != "ground" {
 		return nil, nil
-	}
-	if !reHex16.MatchString(m.Source.SessionID) || m.Source.SessionID == "0000000000000000" {
-		return nil, errors.New("missing replay identity")
 	}
 	m.Source.SessionID = strings.ToLower(m.Source.SessionID)
 	return &groundFile{path, fmt.Sprintf("%x", h.Sum(nil)), m}, nil

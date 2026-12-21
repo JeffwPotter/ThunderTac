@@ -280,3 +280,29 @@ func readCombatCells(db groundDB, filter, id, teamExpr string, out *groundMap) e
 	}
 	return nil
 }
+
+// Pick only anchors that exist in the index. A newer pending import must
+// not hide a playable layout. Totals include retained historical matches.
+func groundLayouts(dir string, list []sessionInfo) []sessionInfo {
+	out := []sessionInfo{}
+	path := filepath.Join(dir, "ground.sqlite")
+	if _, err := os.Stat(path); err != nil {
+		return out
+	}
+	db, err := openGroundDB(path)
+	if err != nil {
+		return out
+	}
+	defer db.close()
+	for _, item := range list {
+		if item.Mode != "ground" {
+			continue
+		}
+		count, err := db.run(`SELECT count(*) FROM matches WHERE (map,mission)=(SELECT map,mission FROM matches WHERE session_id=? AND map=? AND mission=?)`, item.SourceID, item.Level, item.Mission)
+		if err == nil && count > 0 {
+			item.LayoutCount = count
+			out = append(out, item)
+		}
+	}
+	return out
+}

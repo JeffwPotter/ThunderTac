@@ -159,12 +159,12 @@ export function openGroundMaps(s:Session, title:string) {
   layout.add(new Option(title,current));
   const layouts=new Map<string,{level:string,mission:string}>();
   async function listLayouts(){
-    const response=await fetch('/api/sessions');
+    const response=await fetch('/api/sessions?layouts=1');
     const entries=(await response.json()).sessions;
     if(!dlg.open || !layout.isConnected)return;
     const groups=new Map<string,typeof entries>();
     for(const item of entries){
-      if(!item.mission?.includes('/tanks/')||!item.sourceId)continue;
+      if(item.mode!=='ground'||!item.layoutCount)continue;
       const key=item.level+'|'+item.mission;
       if(!groups.has(key))groups.set(key,[]);
       groups.get(key).push(item);
@@ -172,17 +172,17 @@ export function openGroundMaps(s:Session, title:string) {
     const options:HTMLOptionElement[]=[];
     for(const rows of groups.values()){
       const item=rows.find((r:any)=>r.sourceId===current)||rows[0];
-      const opt=new Option(layoutName(item.mission)+' ('+rows.length+')',item.sourceId);
+      const opt=new Option(layoutName(item.mission)+' ('+item.layoutCount+')',item.sourceId);
       opt.title=item.mission.split('/').pop();
       options.push(opt);layouts.set(item.sourceId,item);
     }
-    if(!layouts.has(current))return;
+    if(!layouts.has(current))options.push(new Option(title+' · Pending index',current));
     layout.replaceChildren(...options.sort((a,b)=>a.text.localeCompare(b.text)));
     layout.value=current;
   }
   layout.onchange=()=>{
     target=layout.value;
-    ({level,mission}=layouts.get(target)!);
+    ({level,mission}=layouts.get(target) || {level:original.levelName,mission:original.manifest.match.mission});
     scope.options[0].textContent=target===current?'This match':'Latest match on this layout';
     scope.value='mission';team=0;load();
   };

@@ -59,22 +59,29 @@ function weaponName(e: GameEvent): string {
 
 // ---------- session list ----------
 // A ground unit count also includes AI vehicles in Air RB missions.
-const modeOptions = { ground: [] as HTMLOptionElement[], air: [] as HTMLOptionElement[] };
+const modeOptions = { other: [] as HTMLOptionElement[], ground: [] as HTMLOptionElement[], air: [] as HTMLOptionElement[] };
 type BattleMode = keyof typeof modeOptions;
 const lastReplay: Partial<Record<BattleMode,string>> = {};
+const replayModes = new Map<string,BattleMode>();
 let currentMode: BattleMode | undefined;
+let lastRB: 'ground' | 'air' = 'ground';
 
 function selectReplay(id: string) {
   const sel = $('session') as HTMLSelectElement;
   const button = $('battleMode') as HTMLButtonElement;
-  const mode: BattleMode = modeOptions.ground.some(o => o.value === id) ? 'ground' : 'air';
+  const mode = replayModes.get(id) || 'other';
   if (mode !== currentMode) {
     currentMode = mode;
-    const other = mode === 'ground' ? 'air' : 'ground';
+    const other = mode === 'other' ? (modeOptions[lastRB].length ? lastRB : 'air') :
+      mode === 'ground' ? 'air' : 'ground';
+    if (mode !== 'other') lastRB = mode;
+    const extra = $('otherReplays');
+    extra.hidden = mode === 'other' || !modeOptions.other.length;
+    extra.onclick = () => open(lastReplay.other || modeOptions.other[0].value);
     sel.replaceChildren(...modeOptions[mode]);
     button.hidden = false;
     button.disabled = modeOptions[other].length === 0;
-    button.textContent = mode === 'ground' ? 'Ground RB' : 'Air RB';
+    button.textContent = mode === 'other' ? 'Other' : mode === 'ground' ? 'Ground RB' : 'Air RB';
     button.classList.toggle('ground', mode === 'ground');
     const target = other === 'ground' ? 'Ground RB' : 'Air RB';
     button.title = button.disabled ? 'No saved ' + target + ' matches' :
@@ -103,12 +110,13 @@ async function boot() {
     const o = document.createElement('option'); o.value = s.id;
     const when = s.startTimeUtc ? new Date(s.startTimeUtc).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
     o.textContent = (s.mission?.includes('/tanks/') ? layoutName(s.mission) : prettyLevel(s.level)) + ' — ' + when + (s.terrain ? '' : ' (no terrain)');
-    const ground = s.mission ? s.mission.includes('/tanks/') : s.level?.startsWith('avg_');
-    modeOptions[ground ? 'ground' : 'air'].push(o);
+    const mode: BattleMode = s.mode === 'ground' || s.mode === 'air' ? s.mode : 'other';
+    replayModes.set(s.id, mode);
+    modeOptions[mode].push(o);
   }
   const want = new URLSearchParams(location.search).get('s');
   sel.onchange = () => open(sel.value);
-  await open(list.sessions.find((s: any) => s.id === want)?.id || list.sessions[0].id);
+  await open(list.sessions.find((s: any) => s.id === want)?.id || list.sessions.find((s:any)=>s.mode==='ground'||s.mode==='air')?.id || list.sessions[0].id);
   requestAnimationFrame(frame);
 }
 function prettyLevel(l: string): string { return (l || '').replace(/^(air|avg)_/, '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()); }
@@ -128,7 +136,7 @@ async function open(id: string) {
     if (request !== latestOpen) return;
     loading('Could not open this match.\n' + (e && e.message || e)); return; }
   ($('playerSearch') as HTMLInputElement).value = '';
-  $('btnGroundMaps').hidden = !ses.ground || ses.manifest.match.difficulty !== 117;
+  $('btnGroundMaps').hidden = !ses.ground || replayModes.get(id)!=='ground';
   prefs.enter(ses.ground);
   layoutLayers(ses.ground); showTab('display');
   viewer.setSession(ses); syncFollowBtn();
@@ -714,7 +722,7 @@ function bindTop() {
   $('btn3d').onclick = () => setMode('3d'); $('btn2d').onclick = () => setMode('2d');
   $('btnDebrief').onclick = () => showPage($('debrief').hidden ? 'debrief' : '');
   $('btnGroundMaps').onclick = () => {
-    if (!ses?.ground) return;
+    if (!ses?.ground || replayModes.get(ses.id)!=='ground') return;
     playing = false; setPlayIcon();
     openGroundMaps(ses, prettyLevel(ses.levelName));
   };

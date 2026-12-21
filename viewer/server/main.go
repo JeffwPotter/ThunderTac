@@ -56,16 +56,18 @@ var terrainEntries = map[string]string{
 }
 
 type sessionInfo struct {
-	SourceID string         `json:"sourceId"`
-	ID       string         `json:"id"`
-	File     string         `json:"file"`
-	Level    string         `json:"level"`
-	Mission  string         `json:"mission"`
-	StartUTC string         `json:"startTimeUtc"`
-	PlayedS  float64        `json:"timePlayedS"`
-	Counts   map[string]int `json:"counts"`
-	Terrain  bool           `json:"terrain"`
-	Checks   map[string]int `json:"checks"`
+	Mode        string         `json:"mode"`
+	LayoutCount int            `json:"layoutCount,omitempty"`
+	SourceID    string         `json:"sourceId"`
+	ID          string         `json:"id"`
+	File        string         `json:"file"`
+	Level       string         `json:"level"`
+	Mission     string         `json:"mission"`
+	StartUTC    string         `json:"startTimeUtc"`
+	PlayedS     float64        `json:"timePlayedS"`
+	Counts      map[string]int `json:"counts"`
+	Terrain     bool           `json:"terrain"`
+	Checks      map[string]int `json:"checks"`
 }
 
 func main() {
@@ -127,6 +129,9 @@ func main() {
 
 	mux.HandleFunc("/api/sessions", func(w http.ResponseWriter, r *http.Request) {
 		list := listSessions(*sessDir, *terrDir)
+		if r.URL.Query().Get("layouts") == "1" {
+			list = groundLayouts(*sessDir, list)
+		}
 		writeJSON(w, map[string]any{"version": version, "sessionsFolder": *sessDir, "sessions": list})
 	})
 	mux.HandleFunc("GET /api/discovery", func(w http.ResponseWriter, r *http.Request) {
@@ -367,15 +372,7 @@ func listSessions(sessDir, terrDir string) []sessionInfo {
 			continue
 		}
 		var man struct {
-			Source struct {
-				SessionID string `json:"sessionId"`
-			} `json:"source"`
-			Match struct {
-				Level    string  `json:"level"`
-				Mission  string  `json:"mission"`
-				StartUTC string  `json:"startTimeUtc"`
-				PlayedS  float64 `json:"timePlayedS"`
-			} `json:"match"`
+			groundManifest
 			Counts     map[string]int `json:"counts"`
 			SelfChecks []struct {
 				Status string `json:"status"`
@@ -390,8 +387,8 @@ func listSessions(sessDir, terrDir string) []sessionInfo {
 			}
 		}
 		zr.Close()
-		info := sessionInfo{SourceID: man.Source.SessionID, ID: id, File: filepath.Base(p), Level: levelName(man.Match.Level),
-			Mission: man.Match.Mission, StartUTC: man.Match.StartUTC, PlayedS: man.Match.PlayedS,
+		info := sessionInfo{Mode: man.replayMode(), SourceID: strings.ToLower(man.Source.SessionID), ID: id, File: filepath.Base(p), Level: levelName(man.Match.Level),
+			Mission: man.Match.Mission, StartUTC: man.Match.StartTimeUTC, PlayedS: man.Match.TimePlayedS,
 			Counts: man.Counts, Checks: map[string]int{}}
 		for _, c := range man.SelfChecks {
 			info.Checks[c.Status]++
