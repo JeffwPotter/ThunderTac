@@ -1,5 +1,5 @@
 ﻿# Windows PowerShell 5.1. Keep the originals until the new archive passes checks.
-param([string]$Replay, [string]$ReplayFolder = "$env:USERPROFILE\War Thunder Replay Tacview",
+param([string]$Replay, [switch]$ImportOnly, [string]$ReplayFolder = "$env:USERPROFILE\War Thunder Replay Tacview",
       [string]$DesktopCopy = "$env:USERPROFILE\Desktop\wt-replay-viewer-v0.10.1-update\wt-replay-viewer")
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -10,7 +10,8 @@ $lib = Join-Path $data 'sessions'
 $run = Join-Path $data ('backups\v0.12.0-preview-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
 $work = Join-Path $run 'work'
 New-Item -ItemType Directory -Force -Path $work,$lib | Out-Null
-if (Get-Process -Name wtviewer,wtviewer-console -ErrorAction SilentlyContinue) {
+if ($ImportOnly -and !$Replay) { throw 'Choose a replay to import.' }
+if (!$ImportOnly -and (Get-Process -Name wtviewer,wtviewer-console -ErrorAction SilentlyContinue)) {
     throw 'Close all viewer windows before reconverting.'
 }
 function Read-MatchManifest([string]$Path) {
@@ -25,10 +26,10 @@ function Find-MatchName([string]$Id) {
     $found = @(@($Id,$short) | Select-Object -Unique | Where-Object { Test-Path -LiteralPath "$lib\$_.wtr" })
     if ($found.Count -gt 1) { throw "Two copies of $Id in the library. Neither was changed." }
     if ($found.Count) { return $found[0] }
-    return $short
+    return $Id
 }
 function Convert-Match([string]$Source,[string]$Expected) {
-    $tag = [IO.Path]::GetFileNameWithoutExtension($Source)
+    $tag = [guid]::NewGuid().ToString()
     $tmp = Join-Path $work ([guid]::NewGuid().ToString())
     $log = "$work\$tag.log"
     $err = "$work\$tag.err"
@@ -47,6 +48,16 @@ function Convert-Match([string]$Source,[string]$Expected) {
     }
     $name = Find-MatchName $id
     $dst = "$lib\$name.wtr"
+    if ($ImportOnly) {
+        # File.Move will also refuse a competing import that wins the race.
+        if ((Test-Path -LiteralPath $dst) -or (Test-Path -LiteralPath "$lib\$name.checks.json")) {
+            throw "Session $id already exists. Use Reconvert My Matches.bat for a backed-up replacement."
+        }
+        [IO.File]::Move("$tmp.wtr",$dst)
+        [IO.File]::Move("$tmp.json","$lib\$name.checks.json")
+        Write-Host "Imported $id.wtr"
+        return
+    }
     if (Test-Path -LiteralPath $dst) {
         if ((Read-MatchManifest $dst).source.sessionId.TrimStart('0') -ne $id.TrimStart('0')) {
             throw "The existing file belongs to another match. Kept $dst"

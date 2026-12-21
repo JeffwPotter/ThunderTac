@@ -9,10 +9,8 @@ if "%~1"=="" (
   pause
   exit /b 1
 )
-set "ROOT=%~dp0.."
-set "LIB=%LocalAppData%\WTReplayViewer\sessions"
-if not exist "%LIB%" mkdir "%LIB%"
-"%ROOT%\bin\wtdecode.exe" -in "%~1" -wtr "%LIB%\%~n1.wtr" -check-report "%LIB%\%~n1.checks.json"
-echo.
-if errorlevel 1 (echo Conversion FAILED. See the message above.) else (echo Done. Match saved to %LIB%\%~n1.wtr)
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0reconvert.ps1" -ImportOnly -Replay "%~1"
+set "RC=%errorlevel%"
+if not "%RC%"=="0" echo Conversion failed. The original match was preserved.
 pause
+exit /b %RC%
