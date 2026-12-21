@@ -21,9 +21,15 @@ Review a battle
 Air RB: Select a player and use Debrief to review launches and engagements.
 Enter your in-game name in Me to identify your own flights.
 
-Ground RB: Open Ground maps. Choose This match or All matches on this
-mission, then select density, opening routes, kills, deaths or positional
-K/D. Scroll to zoom and drag to pan.
+Ground RB: Open Ground maps. Use the top dropdown to switch layouts.
+Choose This match or All matches on this layout. Combined maps use
+spawn sides because team numbers can change between matches.
+
+Try Opening effectiveness at 60 seconds. Colors show average ground
+kills after that point on the same life. White borders mark BPA_Jon.
+Switch between Everyone, BPA_Jon and Other players to compare them.
+Use Opening routes to see how they got there. Scroll to zoom and
+drag to pan.
 
 For Cover checks, choose This match. Hover over a path for details.
 Yellow dashes mean a shift of 1 metre or less changed the result.

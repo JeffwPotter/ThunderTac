@@ -29,7 +29,13 @@ For optional flight telemetry, enable **Record my flight data while I play** and
 
 ## Ground RB
 
-ThunderTac automatically indexes supported, complete Ground RB server matches in a local SQLite database. Open **Ground maps** and select **This match** or **All matches on this mission**. Mission scope combines the same map and mission variant. Use the team and time filters to compare opening routes, or adjust cell size for player density, kills, deaths and positional K/D.
+ThunderTac automatically indexes supported, complete Ground RB server matches in a local SQLite database. Open **Ground maps** and use the top dropdown to switch maps and layouts without changing the replay playing behind the window. Choose **This match** or **All matches on this layout**. When you switch layouts, the single-match option opens the latest match on that layout. Combined maps group players by physical spawn side because team numbers can switch between matches.
+
+**Opening routes** shows the first 30, 60 or 120 seconds of each first ground spawn. White lines highlight BPA_Jon. Filter to everyone, BPA_Jon or the other players.
+
+**Opening effectiveness** places each player at the chosen checkpoint and colors the cell by average subsequent kills against opposing ground players on that same life. The number in a cell counts starts. White borders mark cells that include BPA_Jon. Cells with fewer than three starts appear faded. Hover for sample counts and wins among matches with a high-confidence result. Players without a position at the checkpoint are excluded. A strong player can raise a cell's average, so compare the other players before drawing conclusions about a spot.
+
+Use the cell size controls for a closer look at density, kills, deaths and positional K/D. Scroll to zoom and drag to pan.
 
 **Cover checks** works on one match at a time. Choose **Shell path** for the reconstructed trajectory or **Sightline at firing** for the straight line to the target's estimated position at that instant. Hover over a line for the time and obstruction details.
 
