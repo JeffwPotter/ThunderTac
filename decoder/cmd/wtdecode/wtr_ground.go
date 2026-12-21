@@ -549,9 +549,17 @@ func (c shotCtx) fly(shooter int, t0 uint32, pos [3]float64, bearingDeg, elevDeg
 		// Buildings and rocks stop a shell, except within 15 m of the gun (a tank
 		// sitting behind cover starts inside the object's box) and for shots
 		// known to have killed (the box is coarser than the object).
-		if victim < 0 && travelled > 15 && c.terrain != nil && c.terrain.obstacles != nil && c.terrain.shellObstacle(p) {
-			pts = append(pts, p)
-			return pts, "object", -1, tms, miss
+		if victim < 0 && travelled > 15 && c.terrain != nil && c.terrain.obstacles != nil {
+			if at, hit := c.terrain.surfaceHit(prev, p); hit {
+				for axis := range p {
+					p[axis] = prev[axis] + at*(p[axis]-prev[axis])
+				}
+				return append(pts, p), "object", -1, t0 + uint32(math.Round((tt-shotIntegrateDt*(1-at))*1000)), miss
+			}
+			if c.terrain.shellObstacle(p) {
+				pts = append(pts, p)
+				return pts, "object", -1, tms, miss
+			}
 		}
 		if step%2 == 0 { // vehicle checks every 10 ms (a 1,700 m/s round moves 17 m)
 			for _, cd := range cands {

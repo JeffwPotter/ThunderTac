@@ -9,6 +9,8 @@ import (
 )
 
 type obstacleType struct {
+	exact    bool
+	mesh     []float32
 	Kind     string
 	Min, Max [3]float64
 }
@@ -20,9 +22,10 @@ type obstacle struct {
 }
 
 type obstacleIndex struct {
-	cell  float64
-	cells map[[2]int][]int32
-	obs   []obstacle
+	surfaces map[[2]int][]*shellTriangle
+	cell     float64
+	cells    map[[2]int][]int32
+	obs      []obstacle
 }
 
 const obstacleCell = 32.0
@@ -40,6 +43,10 @@ func newObstacleIndex(types []obstacleType, raw []byte) *obstacleIndex {
 			continue // trees, walls and fences: shells often pass through or break them
 		}
 		f := func(k int) float64 { return float64(math.Float32frombits(le.Uint32(raw[o+4+4*k:]))) }
+		if ty.exact {
+			ix.addSurface(ty.mesh, f)
+			continue
+		}
 		var ob obstacle
 		ob.pos = [3]float64{f(0), f(1), f(2)}
 		// columns c0 = (f3,f4,f5), c1 = (f6,f7,f8), c2 = (f9,f10,f11); M = [c0 c1 c2]
@@ -74,7 +81,7 @@ func newObstacleIndex(types []obstacleType, raw []byte) *obstacleIndex {
 			}
 		}
 	}
-	if len(ix.obs) == 0 {
+	if len(ix.obs) == 0 && len(ix.surfaces) == 0 {
 		return nil
 	}
 	return ix

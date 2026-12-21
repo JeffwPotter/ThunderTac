@@ -124,9 +124,10 @@ func wtrLoadTerrain(level string) *wtrTerrain {
 		}
 	}
 	if meta.Objects != nil && len(objectsRaw) >= 52 {
+		meshes := shellMeshes(filepath.Join(dir, base+".collision.bin"))
 		var types []obstacleType
 		for _, ty := range meta.Objects.Types {
-			types = append(types, obstacleType{Kind: ty.Kind, Min: ty.Min, Max: ty.Max})
+			types = append(types, obstacleType{exact: needsFootprint(ty.Name), mesh: meshes[ty.Name], Kind: ty.Kind, Min: ty.Min, Max: ty.Max})
 		}
 		t.obstacles = newObstacleIndex(types, objectsRaw)
 	}
