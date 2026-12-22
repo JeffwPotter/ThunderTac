@@ -11,13 +11,15 @@ ThunderTac is a Windows replay viewer for War Thunder Air RB and Ground RB. Repl
 
 For a shorter walkthrough, open [Start here.txt](Start%20here.txt). See the [viewer guide](viewer/README.md) for playback controls.
 
+**Other** appears when the library contains client, incomplete or non-RB recordings. These stay available for playback outside the Air RB and Ground RB lists. Ground map counts come from the analytics index, including retained history.
+
 ## Import a battle
 
 | What you have | How to import it |
 | --- | --- |
 | A recent local recording | Choose **+ Add match** and select **Import** beside the map and start time. ThunderTac reads the local recording's session ID to fetch the full server replay. |
 | A [War Thunder replay](https://warthunder.com/en/tournament/replay/) link or session ID | Paste it into **+ Add match**. The viewer accepts a replay link, the numeric replay page ID or a 16-character hexadecimal session ID. |
-| A complete server replay ZIP or folder of `.wrpl` pieces | Drag it onto `tools\convert.bat`. The output uses the source name, so choose a unique name to avoid overwriting an existing conversion. |
+| A complete server replay ZIP or folder of `.wrpl` pieces | Drag it onto `tools\convert.bat`. The importer verifies the session ID and refuses to overwrite an existing match. Use `Reconvert My Matches.bat` for a backed-up replacement. |
 
 Discovery checks standard game and Steam folders. For a custom location, set `WTRV_REPLAYS` to the game's Replays folder or launch `bin\wtviewer.exe -replays "D:\Games\War Thunder\Replays"`. Unfinished and unsupported recordings may be skipped. Newly finished matches can take time to appear on the server, and older matches may expire.
 

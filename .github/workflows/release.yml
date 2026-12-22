@@ -35,7 +35,7 @@ jobs:
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           mkdir -p sessions
-          zip -r "WarThunderReplayViewer-${TAG}.zip" bin assets tools docs golden "Open ThunderTac.bat" "Start here.txt" README.md sessions
+          zip -r "WarThunderReplayViewer-${TAG}.zip" bin assets tools docs golden "Open ThunderTac.bat" "Reconvert My Matches.bat" "Start here.txt" README.md sessions
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

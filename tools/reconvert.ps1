@@ -33,7 +33,7 @@ function Convert-Match([string]$Source,[string]$Expected) {
     $tmp = Join-Path $work ([guid]::NewGuid().ToString())
     $log = "$work\$tag.log"
     $err = "$work\$tag.err"
-    Write-Host "Converting $tag ..."
+    Write-Host "Converting $Source ..."
     $proc = Start-Process -WindowStyle Hidden -Wait -PassThru -FilePath $decoder -ArgumentList (
         '-allow-incomplete=false -in "{0}" -wtr "{1}.wtr" -check-report "{1}.json"' -f $Source,$tmp
     ) -RedirectStandardOutput $log -RedirectStandardError $err
@@ -41,8 +41,8 @@ function Convert-Match([string]$Source,[string]$Expected) {
     $report = Get-Content -LiteralPath "$tmp.json" -Raw -Encoding UTF8 | ConvertFrom-Json
     $id = [string]$report.session
     $manifest = Read-MatchManifest "$tmp.wtr"
-    if ($id -notmatch '^[a-f0-9]{16}$' -or ($Expected -and $id -ne $Expected) -or
-        $manifest.source.sessionId -ne $id -or $manifest.source.complete -ne $true -or
+    if ($id -notmatch '^[a-f0-9]{16}$' -or $id -eq '0000000000000000' -or ($Expected -and $id -ne $Expected) -or
+        $manifest.source.sessionId -ne $id -or $manifest.source.server -ne $true -or $manifest.source.complete -ne $true -or
         $manifest.decoder.version -ne '0.12.0-preview' -or !$report.checks -or ($report.checks.status -contains 'fail')) {
         throw "Incomplete, mismatched or failed match. Check $tmp.json"
     }
